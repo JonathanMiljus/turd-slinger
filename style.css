@@ -46,3 +46,5 @@ section{position:absolute;inset:0;touch-action:auto}
 #bark{position:absolute;left:50%;bottom:calc(9% + var(--sb));transform:translateX(-50%);width:max-content;max-width:40%;text-align:center;opacity:0;transition:opacity .18s;pointer-events:none;font-size:clamp(17px,5.2vmin,24px);line-height:1.2;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 2px #000;text-wrap:balance}#bark.on{opacity:1}#bark b{display:block;font-size:14px;color:var(--gold)}#bark.slinger b{display:none}#bark.slinger{color:#d9ffae}.cut #bark{opacity:0}
 .chap button{border-color:rgba(224,176,74,.25);color:var(--dim)}.chap button.on{color:#f4ecd8;border-color:var(--gold);background:rgba(90,50,10,.75)}
 #title.ch3 .art.r{background-image:url(assets/title_countess.webp);background-position:50% 10%}
+#home ol{margin:0;padding:0 0 0 22px;text-align:left;display:grid;gap:7px;max-width:46ch;font-size:18px}#home svg{vertical-align:-3px}#home p{color:var(--ink)}
+@media(max-height:360px){.panel{gap:6px}.panel h2{font-size:27px}#home ol{gap:3px;font-size:16px}#home p{font-size:15px}}

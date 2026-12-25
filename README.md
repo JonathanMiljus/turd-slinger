@@ -19,6 +19,8 @@ Progress saves at every outhouse. The pause menu gives a short code that continu
 | Super attack, at half the gold bar | Gold button | F or R | Y |
 | Reckoning, when the gold bar is full | Gold button | F or R | Y |
 
+Full screen: on Android, iPad and computers use the Full screen button (phones enter by themselves). On iPhone, Share, then Add to Home Screen, and open the game from its icon.
+
 Spells evolve through three forms as you deal damage with them.
 
 To host it, upload this folder to any static web host. To change it, start with `AGENTS.md`.

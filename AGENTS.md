@@ -37,6 +37,7 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 - Walking: frames are locked to distance through `STRIDE` in `js/config.js`, never to time. Feet land on frames 0 and 4 (hero) or 0 and 3 (foes). A light stick push walks, a full push runs. While he casts, only the outstretched arm is laid over the full stride.
 - Every attack farts: `Snd.fart('s'|'w'|'h'|'r'|'huge')`.
 - `#controls` covers the screen and must stay `pointer-events:none`, or it swallows taps on the pause button.
+- Full screen is `Full` in `js/ui.js`. Phones that allow it enter by themselves when a game starts. iPhone browsers do not allow it, so there the button shows the Home Screen steps (`#home`). `manifest.webmanifest` makes the installed icon open with no browser.
 - After changing any script or the stylesheet, raise the `?v=` number in `index.html`, or phones keep the old files.
 - Readability first: stains hold about 1.3 seconds (`STAIN_HOLD` in `js/engine.js`), then dissolve into motes that fly to the hero. Nothing permanent may cover the path.
 - Edit in place with small patches. Do not reformat, minify or bundle.

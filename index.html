@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07050e">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Grenze+Gotisch:wght@700&display=swap">
-<link rel="icon" type="image/webp" href="assets/icon.webp"><link rel="apple-touch-icon" href="assets/icon.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="icon" type="image/webp" href="assets/icon.webp"><link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Turd Slinger">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="stage">
@@ -34,12 +34,15 @@
       <div class="two"><button id="codebtn">Save code</button><button id="mute1">Sound on</button><button id="full">Full screen</button></div></div>
   </section>
   <section id="pause" class="panel" hidden><h2>Paused</h2><div id="mapwrap" class="scroll"><canvas id="map"></canvas></div><p id="mapnote"></p>
-    <div class="two"><button id="resume" class="main">Resume</button><button id="pcode">Save code</button><button id="mute2">Sound on</button><button id="quit">Save and quit</button></div></section>
+    <div class="two"><button id="resume" class="main">Resume</button><button id="pcode">Save code</button><button id="mute2">Sound on</button><button id="full2">Full screen</button><button id="quit">Save and quit</button></div></section>
   <section id="codes" class="panel" hidden><h2>Save code</h2><div id="codebox"><p>Your progress in one short code. Type it on any device to continue there.</p><div class="two"><output id="code"></output><button id="copy" class="main">Copy</button></div></div>
     <label for="codein">Have a code? Three letters alone open the same descent a friend is in.</label><div class="two"><input id="codein" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDEF-GHJKLM"><button id="load">Load it</button></div><p id="codemsg" role="status"></p><button id="codeback">Back</button></section>
+  <section id="home" class="panel" hidden><h2>Play without the browser</h2><p>iPhone browsers do not let a page fill the screen. An icon on your Home Screen does.</p>
+    <ol><li>Tap <b>Share</b> <svg width="17" height="20" viewBox="0 0 17 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 7H2v11h13V7h-3M8.5 13V2M5 5l3.5-3.5L12 5"/></svg>. If you do not see it, it is behind the <b>…</b> button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on and tap <b>Add</b>. Then open the game from its icon.</li></ol>
+    <p id="homenote">The icon keeps its own save. Bring your progress across with a save code.</p><div class="two"><button id="homecode">Save code</button><button id="homeback" class="main">Back</button></div></section>
   <section id="results" class="panel" hidden><h2>The cat is safe</h2><p class="rank" id="rank"></p><dl><div><dt>Strays saved</dt><dd id="rcats"></dd></div><div><dt>Deaths</dt><dd id="rdeaths"></dd></div><div><dt>Time</dt><dd id="rtime"></dd></div></dl><p id="endnote"></p><div class="two"><button id="below" class="main">Go down</button><button id="again">Return to title</button></div></section>
   <div id="loading"><h1>The Turd Slinger</h1><div class="b"><i id="bar"></i></div><p id="loadmsg">The flies arrive first.</p></div>
 </div>
-<script src="js/config.js?v=4"></script><script src="js/sprites.js?v=4"></script><script src="js/sprites2.js?v=4"></script><script src="js/level1.js?v=4"></script><script src="js/audio.js?v=4"></script><script src="js/input.js?v=4"></script><script src="js/save.js?v=4"></script><script src="js/engine.js?v=4"></script><script src="js/hero.js?v=4"></script><script src="js/supers.js?v=4"></script><script src="js/foes.js?v=4"></script><script src="js/bosses.js?v=4"></script><script src="js/story.js?v=4"></script><script src="js/barks.js?v=4"></script><script src="js/descent.js?v=4"></script><script src="js/vespers.js?v=4"></script><script src="js/ui.js?v=4"></script><script src="js/main.js?v=4"></script>
+<script src="js/config.js?v=5"></script><script src="js/sprites.js?v=5"></script><script src="js/sprites2.js?v=5"></script><script src="js/level1.js?v=5"></script><script src="js/audio.js?v=5"></script><script src="js/input.js?v=5"></script><script src="js/save.js?v=5"></script><script src="js/engine.js?v=5"></script><script src="js/hero.js?v=5"></script><script src="js/supers.js?v=5"></script><script src="js/foes.js?v=5"></script><script src="js/bosses.js?v=5"></script><script src="js/story.js?v=5"></script><script src="js/barks.js?v=5"></script><script src="js/descent.js?v=5"></script><script src="js/vespers.js?v=5"></script><script src="js/ui.js?v=5"></script><script src="js/main.js?v=5"></script>
 </body>
 </html>

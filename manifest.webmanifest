@@ -1,0 +1,37 @@
+{
+ "name": "The Turd Slinger",
+ "short_name": "Turd Slinger",
+ "description": "A gothic action platformer in which everyone takes themselves completely seriously.",
+ "id": "/turd-slinger/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#07050e",
+ "theme_color": "#07050e",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
