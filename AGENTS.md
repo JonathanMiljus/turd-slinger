@@ -39,5 +39,5 @@ Never open `js/sprites.js` (generated numbers) or anything in `assets/`.
 - New sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.
 
 ## Backlog
-1. Swap in the Suno tracks `TS_01_Aqueduct_Stage` (stage) and `TS_02_Boss_Fight` (boss).
-2. Chapter II as `js/level2.js` with the same shape as `level1.js`, plus a level picker in `js/main.js`.
+1. Swap in the Suno music for `stage` and `boss`.
+2. Chapter II as `js/level2.js`. First make `zoneAt()`, the boss arenas in `js/story.js` and the checkpoint list come from the level file, so the game can hold more than one level.

@@ -1,5 +1,5 @@
 """Slices the raw generated sheets in RAW into assets/atlas.webp + js/sprites.js.
-Run: python3 tools/build_assets.py RAW_DIR   (only needed when art changes)"""
+Run: python3 tools/build_assets.py RAW_DIR   (only needed when art changes; needs pillow, numpy, scipy)"""
 import sys,json,os
 import numpy as np
 from PIL import Image
@@ -7,12 +7,12 @@ from scipy import ndimage as nd
 RAW=sys.argv[1]; HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # name: file, cols, rows, reference frame, its height in game units, anchor mode, frames to flip
 S={
- 'hero':('F0QC77TBkE8lctDGdNIV',6,3,0,48,'body',[]),
- 'enemy':('MpWD66hVEtGuC7CM0JP4',6,4,0,46,'mid',[]),
- 'frank':('USytnSuxxQmMgl4ejsFK',4,3,0,92,'mid',[]),
- 'drac':('cnzdeYrW4NUusfPNPxmR',4,3,0,78,'mid',[2]),
- 'prop':('c8IAJDhUVoIZIv1UmTNh',6,3,0,88,'mid',[]),
- 'fx':('Jo6zbXC7ozR6thPLWVLt',6,3,0,26,'mid',[]),
+ 'hero':('hero.png',6,3,0,48,'body',[]),
+ 'enemy':('enemies.png',6,4,0,46,'mid',[]),
+ 'frank':('frankula.png',4,3,0,92,'mid',[]),
+ 'drac':('dracenstein.png',4,3,0,78,'mid',[2]),
+ 'prop':('props.png',6,3,0,88,'mid',[]),
+ 'fx':('effects.png',6,3,0,26,'mid',[]),
 }
 D=2 # stored pixels per game unit
 OVER={'prop':{6:20,7:27,8:20,9:20,10:20,11:24,12:34,13:30,14:30,15:28,16:46,17:62},
@@ -65,14 +65,18 @@ def bg(src,dst,size=None,q=82,crop=None):
     if crop: im=im.crop(crop)
     if size: im=im.resize(size,Image.LANCZOS)
     im.save(f'{HERE}/assets/{dst}.webp',quality=q,method=5)
-bg(f'{RAW}/lgkw9IzTLfFjLR7CZjwx','sky');bg(f'{RAW}/S9pmnNkqxSm1zky9RLiQ','aqueduct')
-bg(f'{RAW}/AKBILmoTP7kIweQGSNB4','sewer');bg(f'{RAW}/s4BhEaNyNDHnqsVcCfwY','lab')
-bg(f'{RAW}/mqvWCuNNzaeYunJU2SK1','stone',(256,256),90)
-U='/mnt/user-data/uploads/'
-hero,vil=U+'ba32ca13-image.png',U+'46902f4b-image.png'
+bg(f'{RAW}/sky.png','sky');bg(f'{RAW}/aqueduct.png','aqueduct')
+bg(f'{RAW}/sewer.png','sewer');bg(f'{RAW}/lab.png','lab')
+bg(f'{RAW}/stone.png','stone',(256,256),90)
+hero,vil=RAW+'/title_hero.png',RAW+'/title_villains.png'
 from PIL import Image as I
 a=I.open(hero).size;print('hero art',a,'vil',I.open(vil).size,'atlas',A.size,len(imgs))
 k=a[0]/1024
 def C(*b): return tuple(round(v*k) for v in b)
 bg(hero,'title_hero',(720,1080),84);bg(vil,'title_villains',(720,1080),84)
 bg(hero,'face_slinger',(256,256),86,C(250,60,610,420));bg(vil,'face_frankula',(256,256),86,C(200,10,560,370));bg(vil,'face_dracenstein',(256,256),86,C(640,370,980,710))
+
+# the big log for the Monolith super, cut from the effects sheet
+e=np.array(Image.open(f'{RAW}/effects.png').convert('RGBA'));H,W=e.shape[:2];c=e[0:H//3,2*W//6:3*W//6].copy()
+lab,n=nd.label(c[...,3]>24);m=lab==(np.argmax(nd.sum(np.ones_like(lab),lab,range(1,n+1)))+1);c[~m]=0;ys,xs=np.where(m)
+Image.fromarray(c[ys.min():ys.max()+1,xs.min():xs.max()+1]).save(f'{HERE}/assets/log.webp',quality=90)
