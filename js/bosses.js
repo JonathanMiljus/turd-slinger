@@ -2,7 +2,7 @@
 const wave=(x,y,d,v=3.1)=>G.bolts.push({k:'wave',x,y,vx:d*v,vy:0,r:9,dmg:12,life:110});
 // a befouled boss drops hearts, so aggression heals
 const mercy=f=>{for(const d of[-1,1])G.items.push({k:'heart',x:clamp(f.x+d*46,G.arena.x0*T+20,G.arena.x1*T),y:f.y-40,vy:-2.5,t:0})};
-function makeFrankula(x,y,second){const f={k:'frankula',name:'FRANKULA',boss:1,x,y,w:46,h:80,vx:0,vy:0,face:-1,hp:second?150:720,max:second?150:720,dmg:second?9:13,soil:0,soilMax:second?170:230,foul:0,flash:0,t:0,st:'idle',ground:true,anim:0,n:0};
+function makeFrankula(x,y,second){const f={k:'frankula',name:'FRANKULA',boss:1,x,y,w:46,h:80,vx:0,vy:0,face:-1,hp:second?300:1500,max:second?300:1500,dmg:second?9:13,soil:0,soilMax:second?300:420,foul:0,flash:0,t:0,st:'idle',ground:true,anim:0,n:0};
   const go=s=>{f.st=s;f.t=0};
   f.onFoul=()=>{if(f.st!=='jump')go('sick');Snd.play('roar');mercy(f)};
   f.onDeath=()=>{f.ghost=1;go('sat');f.vx=0;f.soil=f.soilMax;splat(f.x,f.y-40,18,true);Snd.play('roar');second?0:Story.frankDown()};
@@ -28,7 +28,7 @@ function makeFrankula(x,y,second){const f={k:'frankula',name:'FRANKULA',boss:1,x
     const br=f.st==='idle'||f.st==='sick'?1+Math.sin(G.t*.09)*.012:1,tell=(f.st==='chain'||f.st==='leap')&&f.t<26;
     spr(g,'frank',i,f.x+(tell?Math.sin(G.t*1.7)*1.2:0),f.y+1,{flip:f.face>0,sy:br,flash:f.flash>1?'rgba(255,255,255,.6)':tell&&G.t%8<4?'rgba(255,60,60,.35)':null,soil:f.soil/f.soilMax})};
   return f}
-function makeDracenstein(x,y){const f={k:'dracenstein',name:'DRACENSTEIN',boss:1,x,y,w:22,h:68,vx:0,vy:0,face:-1,hp:600,max:600,dmg:10,soil:0,soilMax:240,foul:0,flash:0,t:0,st:'stand',ground:false,a:1,phase:1,seq:0,harmless:0};
+function makeDracenstein(x,y){const f={k:'dracenstein',name:'DRACENSTEIN',boss:1,x,y,w:22,h:68,vx:0,vy:0,face:-1,hp:2100,max:2100,dmg:10,soil:0,soilMax:480,foul:0,flash:0,t:0,st:'stand',ground:false,a:1,phase:1,seq:0,harmless:0};
   const A=G.arena,go=s=>{f.st=s;f.t=0},floor=y,fast=()=>f.phase===3?.68:f.phase===2?.85:1;
   f.onFoul=()=>{f.a=1;f.ghost=0;go('fall');Snd.play('roar');mercy(f)};
   f.onDeath=()=>{f.ghost=1;f.a=1;go('dying');Story.dracDown()};

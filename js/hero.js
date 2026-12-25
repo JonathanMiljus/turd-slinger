@@ -4,11 +4,11 @@ const bits=n=>{let c=0;while(n){c+=n&1;n>>=1}return c};
 const spells=()=>SPELLS.filter(s=>s.id==='sling'||G.save[s.id]);
 function heroStep(){const p=G.hero,s=G.save;
   if(p.dead){p.dead++;p.vy=Math.min(p.vy+CFG.gravity,6);p.vx*=.93;moveBody(p);if(p.dead===110)respawn();return}
-  const free=!G.cut&&!G.reck,ix=free?In.x:0,iy=free?In.y:0;
+  const free=!G.cut&&!G.reck&&!(G.sup&&G.sup.k==='sling'),ix=free?In.x:0,iy=free?In.y:0;
   if(p.inv)p.inv--;if(p.hurt)p.hurt--;if(p.cool)p.cool--;if(p.cast)p.cast--;if(p.dashCd)p.dashCd--;if(p.kneel)p.kneel--;
   p.bile=Math.min(100,p.bile+CFG.bileRegen);
-  if(free&&In.hit('spell')){const L=spells();if(L.length>1){p.spell=(p.spell+1)%L.length;Snd.play('ui');float(p.x,p.y-56,L[p.spell].name)}}
-  if(free&&p.rage>=100&&In.hit('reckon'))return reckon();
+  if(free&&In.hit('spell')){const L=spells();if(L.length>1){p.spell=(p.spell+1)%L.length;Snd.play('ui');float(p.x,p.y-56,L[p.spell].names[form(L[p.spell].id)])}}
+  if(free&&p.rage>=SUPER_COST&&!G.sup&&In.hit('reckon')){if(p.rage>=100)return reckon();superStart()}
   // run
   const tgt=p.hurt>12?p.vx:Math.abs(ix)>.3?sgn(ix)*CFG.run:0;
   if(!p.dash){if(Math.abs(ix)>.3&&!p.hurt)p.face=sgn(ix);const a=tgt?CFG.accel:CFG.friction;p.vx+=clamp(tgt-p.vx,-a,a)}
@@ -22,7 +22,7 @@ function heroStep(){const p=G.hero,s=G.save;
   if(free&&In.edge.jump>0){
     if(p.ground&&iy>.5&&onLedge(p)){In.edge.jump=0;p.dropT=9}
     else if(p.coy){In.edge.jump=0;p.vy=-CFG.jump;p.coy=0;p.ground=false;p.dash=0;Snd.play('jump')}
-    else if(s.gas&&!p.air){In.edge.jump=0;p.air=1;p.vy=-CFG.gasJump;p.dash=0;Snd.play('gas');for(let i=0;i<6;i++)gas(p.x+rnd(-8,8),p.y-2,.6);for(const f of G.foes)if(Math.hypot(f.x-p.x,f.y-p.y)<44)harm(f,3,22)}
+    else if(!p.air){In.edge.jump=0;p.air=1;p.vy=-CFG.gasJump;p.dash=0;Snd.play('gas');for(let i=0;i<6;i++)gas(p.x+rnd(-8,8),p.y-2,.6);for(const f of G.foes)if(Math.hypot(f.x-p.x,f.y-p.y)<44)harm(f,3,22)}
   }
   if(p.vy<-2.2&&!In.held.jump&&!p.air&&!p.dash&&!G.cut)p.vy+=.34;
   if(p.dropT){p.dropT--;drop=true}
@@ -46,25 +46,29 @@ function sling(ix,iy){const p=G.hero,L=spells(),s=L[p.spell]||L[0];if(p.bile<s.c
   // gentle aim help
   let best=.42,ba=null;for(const f of G.foes){if(f.dead||f.ghost)continue;const ex=f.x-ox,ey=f.y-f.h*.55-oy,d=Math.hypot(ex,ey);if(d>250)continue;const a=Math.atan2(dx*ey-dy*ex,dx*ex+dy*ey);if(Math.abs(a)<best){best=Math.abs(a);ba=[ex/d,ey/d]}}
   if(ba&&s.id!=='weight'){dx=ba[0];dy=ba[1]}
-  if(s.id==='sling'){G.shots.push({k:'sling',x:ox,y:oy,vx:dx*7.2+p.vx*.25,vy:dy*7.2,g:.035,r:6,dmg:4,soil:9,life:70});Snd.play('sling')}
-  if(s.id==='spatter'){for(let i=-2;i<=2;i++){const a=Math.atan2(dy,dx)+i*.15,v=rnd(5,6.6);G.shots.push({k:'spatter',x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.6,g:.17,r:5,dmg:4,soil:15,life:46,s:.65})}Snd.play('spatter');p.vx-=p.face*.8}
-  if(s.id==='weight'){G.shots.push({k:'weight',x:ox,y:oy,vx:dx*4.6+p.vx*.3,vy:dy*5.4-(dy<0?1.5:1.7),g:.15,r:11,dmg:30,soil:36,life:130});Snd.play('weight');p.vx-=p.face*1.6;G.shake=Math.max(G.shake,3)}
+  const lv=form(s.id);
+  if(s.id==='sling'){const a0=Math.atan2(dy,dx);for(const o of[[0],[-.075,.075],[0,-.13,.13]][lv]){const a=a0+o;G.shots.push({k:'sling',lv,x:ox,y:oy,vx:Math.cos(a)*7.2+p.vx*.25,vy:Math.sin(a)*7.2,g:lv>1?.01:.035,r:6+lv*2,dmg:lv?3:4,soil:lv?7:9,life:70,s:1+lv*.12,pierce:lv>1?1:0,home:lv>1})}Snd.play('sling')}
+  if(s.id==='spatter'){for(let i=-2-lv;i<=2+lv;i++){const a=Math.atan2(dy,dx)+i*(.15-lv*.012),v=rnd(5,6.6+lv*.5);G.shots.push({k:'spatter',lv,x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.6,g:.17,r:5,dmg:4,soil:15,life:46,s:.65})}Snd.play('spatter');p.vx-=p.face*.8}
+  if(s.id==='weight'){G.shots.push({k:'weight',lv,x:ox,y:oy,vx:dx*4.6+p.vx*.3,vy:dy*5.4-(dy<0?1.5:1.7),g:.15,r:11,dmg:30,soil:36,life:130});Snd.play('weight');p.vx-=p.face*1.6;G.shake=Math.max(G.shake,3)}
   part({sheet:'fx',i:7,x:ox,y:oy,life:12,s:s.id==='weight'?1.1:.62,mid:1,fade:1,add:1,vr:.12});part({sheet:'fx',i:4,x:ox+dx*8,y:oy+dy*8,life:7,s:1.05,rot:rnd(0,6),mid:1});
   for(let i=0;i<(s.id==='sling'?6:16);i++)part({c:i%2?DUNG[i%4]:BILE[i%3],r:rnd(1,2.8),x:ox,y:oy,vx:dx*rnd(1,6)+rnd(-1.3,1.3),vy:dy*rnd(1,6)+rnd(-1.8,.8),g:.2,life:rnd(14,32),[i%2?'chunk':'drop']:1});if(s.id!=='sling')gas(ox,oy,.8);
 }
-function shotStep(){const S=G.shots;let n=0;for(const b of S){if(!b.h){b.h=[];b.i=[0,2,1,3][G.lump=(G.lump||0)+1&3]}b.h.unshift([b.x,b.y]);if(b.h.length>(b.k==='weight'?14:b.k==='spatter'?6:9))b.h.pop();
+function shotStep(){const S=G.shots;G.shots=[];let n=0;for(const b of S){if(!b.h){b.h=[];b.i=[0,2,1,3][G.lump=(G.lump||0)+1&3]}b.h.unshift([b.x,b.y]);if(b.h.length>(b.k==='weight'?14:b.k==='spatter'?6:9))b.h.pop();
     if(b.life%2===0)part({c:b.life%4?BILE[b.life%3]:DUNG[b.life%4],r:rnd(1,b.k==='weight'?3.6:2.2),x:b.x-b.vx*rnd(0,3),y:b.y-b.vy*rnd(0,3)+3,vx:b.vx*.15+rnd(-.5,.5),vy:rnd(0,1.2),g:.2,life:rnd(16,34),[b.life%4?'drop':'chunk']:1});
+    if(b.home){let t=null,bd=130;for(const f of G.foes){if(f.dead||f.ghost||f===b.hit)continue;const d=Math.hypot(f.x-b.x,f.y-f.h*.5-b.y);if(d<bd){bd=d;t=f}}if(t){const a=Math.atan2(t.y-t.h*.5-b.y,t.x-b.x);b.vx+=(Math.cos(a)*7.2-b.vx)*.11;b.vy+=(Math.sin(a)*7.2-b.vy)*.11}}
     b.life--;b.vy+=b.g;b.x+=b.vx;b.y+=b.vy;let end=b.life<=0;
     if(solidAt(b.x,b.y)){end=true;landed(b)}
-    if(!end)for(const f of G.foes){if(f.dead||f.ghost)continue;if(Math.abs(b.x-f.x)<f.w/2+b.r&&b.y>f.y-f.h-b.r&&b.y<f.y+b.r){if(b.k==='weight')landed(b);else{harm(f,b.dmg,b.soil,b.vx);splat(b.x,b.y,4,false,4)}end=true;break}}
+    if(!end)for(const f of G.foes){if(f.dead||f.ghost||f===b.hit)continue;if(Math.abs(b.x-f.x)<f.w/2+b.r&&b.y>f.y-f.h-b.r&&b.y<f.y+b.r){if(b.k==='weight')landed(b);else{harm(f,b.dmg,b.soil,b.vx);if(b.k!=='chunk')gain(b.k,b.dmg);splat(b.x,b.y,4,false,4);if(b.k==='spatter'&&b.lv>1)bloom(b)}if(b.pierce){b.pierce--;b.hit=f}else end=true;break}}
     if(!end)for(const u of G.items)if(u.k==='urn'&&!u.gone&&Math.abs(b.x-u.x)<14&&b.y>u.y-26&&b.y<u.y+4){breakUrn(u);end=b.k!=='weight';break}
-    if(!end)S[n++]=b}S.length=n}
+    if(!end)S[n++]=b}S.length=n;G.shots=S.concat(G.shots)}
 function landed(b){if(b.k==='weight'){splat(b.x,b.y,18,true,6);splat(b.x,b.y-8,8,true);surface(b,2.3);for(let i=0;i<4;i++)stain(b.x+rnd(-34,34),b.y+rnd(-22,2),false,rnd(.7,1.2));blast(b.x,b.y,46);Snd.play('boom');G.shake=Math.max(G.shake,8);for(let i=0;i<5;i++)gas(b.x+rnd(-20,20),b.y+rnd(-14,8),.7);
-    for(const f of G.foes)if(!f.dead&&!f.ghost&&Math.hypot(f.x-b.x,f.y-f.h/2-b.y)<44+f.w/2)harm(f,b.dmg,b.soil,b.vx);
+    for(const f of G.foes)if(!f.dead&&!f.ghost&&Math.hypot(f.x-b.x,f.y-f.h/2-b.y)<44+b.lv*12+f.w/2){harm(f,b.dmg+b.lv*8,b.soil,b.vx);gain('weight',b.dmg)}
+    for(let i=0;i<b.lv*3;i++)G.shots.push({k:'chunk',lv:0,x:b.x-b.vx*2,y:b.y-b.vy*2-6,vx:rnd(-3.6,3.6),vy:rnd(-6,-3.4),g:.2,r:6,dmg:6,soil:10,life:90});
     LEVEL.walls.forEach((w,i)=>{if(!(G.save.walls>>i&1)&&b.x>w.x*T-14&&b.x<(w.x+w.w)*T+14&&b.y>w.y*T-14&&b.y<(w.y+w.h)*T+14)breakWall(i)});
     for(const u of G.items)if(u.k==='urn'&&!u.gone&&Math.hypot(u.x-b.x,u.y-b.y)<50)breakUrn(u);return}
   splat(b.x-b.vx*.5,b.y-b.vy*.5,3);surface(b,b.k==='spatter'?1:1.35);Snd.play('splat');
-  if(b.k==='spatter'&&b.vy>0&&G.puddles.length<14){const j=Math.floor(b.y/T);if(!solidAt(b.x,j*T-3))G.puddles.push({x:b.x,y:j*T,t:420})}}
+  if(b.k==='spatter'&&b.lv>1)bloom(b);
+  if(b.k==='spatter'&&b.vy>0&&G.puddles.length<14){const j=Math.floor(b.y/T);if(!solidAt(b.x,j*T-3))G.puddles.push({x:b.x,y:j*T,t:260})}}
 // stains stick to whichever face of the stone was hit
 function surface(b,s){const px=b.x-b.vx,floor=b.vy>0&&!solidAt(px,b.y-b.vy-6)&&solidAt(px,b.y+4)&&!solidAt(b.x,Math.floor(b.y/T)*T-3);stain(floor?b.x:b.x-b.vx*.4,floor?Math.floor(b.y/T)*T+1:b.y-b.vy*.4,floor,s)}
 function breakWall(i,quiet){const w=LEVEL.walls[i];for(let y=w.y;y<w.y+w.h;y++)for(let x=w.x;x<w.x+w.w;x++){map[y*LW+x]=0;if(!quiet)rubble(x*T+8,y*T+8,3)}dirty();if(!quiet){G.save.walls|=1<<i;Snd.play('stone');G.shake=10;Save.write()}}
@@ -78,17 +82,17 @@ function reckStep(){const r=G.reck,p=G.hero;r.t++;
   if(r.t===62){Snd.voice('vo_day');Snd.duck(0,.03);UI.caption('“You’re about to have a shitty day.”')}
   if(r.t>195){if(r.t===196){Snd.play('boom');Snd.duck(1,.05);UI.caption('')}G.shake=7;
     for(let q=0;q<2;q++){const big=Math.random()<.4;G.rain=G.rain||[];G.rain.push({x:G.cam.x+rnd(-40,G.view+40),y:G.cam.y-20,vx:rnd(-1,1),vy:rnd(8,12),i:big?2+(r.t>>1)%2:0,r:rnd(0,6),big})}
-    if(r.t%12===0){Snd.play('splat');for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){harm(f,8,12,0,true);splat(f.x+rnd(-f.w/2,f.w/2),f.y-rnd(4,f.h),5,Math.random()<.4,5)}if(G.lens.length<7)G.lens.push({x:rnd(30,G.view-30),y:rnd(20,VH*.62),s:rnd(1,2.3),r:rnd(0,6),t:rnd(80,150),v:rnd(.12,.35),l:0});for(const u of G.items)if(u.k==='urn'&&!u.gone&&onScreen(u))breakUrn(u)}
+    if(r.t%12===0){Snd.play('splat');for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){harm(f,13,16,0,true);splat(f.x+rnd(-f.w/2,f.w/2),f.y-rnd(4,f.h),5,Math.random()<.4,5)}if(G.lens.length<5)G.lens.push(lensSpot());for(const u of G.items)if(u.k==='urn'&&!u.gone&&onScreen(u))breakUrn(u)}
     G.bolts.length=0}
   if(G.rain){for(const d of G.rain){d.x+=d.vx;d.y+=d.vy;d.r+=.15;if(solidAt(d.x,d.y)&&d.y>G.cam.y+30){splat(d.x,d.y,2,d.big);if(Math.random()<.5)stain(d.x,Math.floor(d.y/T)*T+1,true,d.big?2:1.2);d.gone=1}}G.rain=G.rain.filter(d=>!d.gone&&d.y<G.cam.y+VH+30)}
   if(r.t>345){G.reck=null;G.rain=null;p.inv=50}}
 const onScreen=(e,m=20)=>e.x>G.cam.x-m&&e.x<G.cam.x+G.view+m&&e.y>G.cam.y-m&&e.y-(e.h||20)<G.cam.y+VH+m;
 function drawHero(g){const p=G.hero;let i;const run=Math.floor(p.anim)%6;
-  if(p.dead)i=p.ground?17:14;else if(G.reck)i=16;else if(p.kneel)i=15;else if(p.hurt>8)i=14;else if(p.dash)i=13;
+  if(p.dead)i=p.ground?17:14;else if(G.reck)i=16;else if(G.sup)i=G.sup.k==='sling'?(G.sup.dy<-.8?11:10):G.sup.t<34?(G.sup.k==='weight'?11:15):p.ground?((G.t>>5)&1):9;else if(p.kneel)i=15;else if(p.hurt>8)i=14;else if(p.dash)i=13;
   else if(p.cast)i=p.castUp?11:(p.ground&&Math.abs(p.vx)>.6?(run%2?12:2+run):10);
   else if(!p.ground)i=p.vy<0?8:9;else if(Math.abs(p.vx)>.5)i=2+run;else i=(G.t>>5)&1;
   if(p.cast&&p.ground&&!p.castUp&&Math.abs(p.vx)>.6)i=12;
-  if(p.inv&&!G.reck&&!p.dash&&!G.cut&&!p.dead&&(G.t>>2)&1&&p.hurt<9)return;
+  if(p.inv&&!G.reck&&!G.sup&&!p.dash&&!G.cut&&!p.dead&&(G.t>>2)&1&&p.hurt<9)return;
   const bob=i===12?Math.abs(Math.sin(p.anim*1.6))*-1.6:0;
   spr(g,'hero',i,p.x,p.y+1+bob,{flip:p.face<0,flash:p.hurt>19?'rgba(255,255,255,.9)':null});
-  if(p.rage>=100&&!p.dead&&G.t%9===0)part({sheet:'fx',i:12+(G.t>>1)%2,x:p.x+rnd(-18,18),y:p.y-rnd(20,58),vx:rnd(-.5,.5),vy:rnd(-.3,.3),life:26,s:.8,mid:1})}
+  if(p.rage>=SUPER_COST&&!p.dead&&G.t%(p.rage>=100?7:18)===0)part({sheet:'fx',i:12+(G.t>>1)%2,x:p.x+rnd(-18,18),y:p.y-rnd(20,58),vx:rnd(-.5,.5),vy:rnd(-.3,.3),life:26,s:.8,mid:1})}

@@ -66,30 +66,39 @@ const splat=(x,y,n=5,big,blood)=>{part({sheet:'fx',i:big?5:4,x,y,life:big?20:14,
   if(big||Math.random()<.4)for(let i=0;i<(big?4:1);i++)part({maggot:1,x,y,vx:rnd(-2,2),vy:rnd(-4,-1),g:.2,life:rnd(40,70),rot:rnd(0,6),vr:rnd(-.3,.3)});
   if(blood)for(let i=0;i<blood;i++)part({c:i%3?'#7d0a16':'#b81626',r:rnd(.8,2.6),x,y,vx:rnd(-4.2,4.2),vy:rnd(-5.4,.4),g:.24,life:rnd(20,44),drop:1})};
 G.decals=[];
-const stain=(x,y,floor,s=1,blood)=>{G.decals.push({x,y,floor,s:s*rnd(.8,1.25),rot:rnd(0,6),i:Math.random()<.6?5:4,t:900,blood,drips:floor?[]:Array.from({length:3},()=>({x:rnd(-9,9)*s,l:0,m:rnd(8,30)*s,v:rnd(.12,.4)}))});if(G.decals.length>70)G.decals.shift()};
-function drawDecals(g){for(const d of G.decals){d.t--;if(Math.abs(d.x-G.cam.x-G.view/2)>G.view/2+50)continue;const a=Math.min(.95,d.t/120);
-  for(const q of d.drips){q.l=Math.min(q.m,q.l+q.v);g.globalAlpha=a;g.fillStyle='#4a2b0e';g.fillRect(d.x+q.x-1,d.y,2.2,q.l);g.beginPath();g.arc(d.x+q.x+.1,d.y+q.l,1.9,0,7);g.fill();g.globalAlpha=1}
-  if(d.floor){g.save();g.translate(d.x,d.y);g.scale(1,.38);spr(g,'fx',d.i,0,0,{mid:1,rot:d.rot,s:d.s,a});g.restore()}else spr(g,'fx',d.i,d.x,d.y,{mid:1,rot:d.rot,s:d.s,a})}
+// A stain lands hard, holds for STAIN_HOLD ticks, then the stone drinks it and green motes carry it home to the hero.
+const STAIN_HOLD=80,STAIN_MELT=34;
+const stain=(x,y,floor,s=1)=>{const loose=!floor&&!solidAt(x-9,y)&&!solidAt(x+9,y)&&!solidAt(x,y-9)&&!solidAt(x,y+9); // nothing to cling to: gone almost at once
+  G.decals.push({x,y,floor,s:s*rnd(.8,1.25),rot:rnd(0,6),i:Math.random()<.6?5:4,t:(loose?10:STAIN_HOLD+rnd(-12,16))+STAIN_MELT|0,drips:floor||loose?[]:Array.from({length:3},()=>({x:rnd(-9,9)*s,l:0,m:rnd(8,26)*s,v:rnd(.3,.8)}))});
+  for(let k=0;k<G.decals.length-26;k++)G.decals[k].t=Math.min(G.decals[k].t,STAIN_MELT)};
+function drawDecals(g){for(const d of G.decals){if(G.mode==='play')d.t--;const m=clamp(d.t/STAIN_MELT,0,1),e=m*m*(3-2*m);if(Math.abs(d.x-G.cam.x-G.view/2)>G.view/2+50)continue;
+  if(m<1&&d.t%7===0&&G.motes.length<60)G.motes.push({x:d.x+rnd(-13,13)*d.s,y:d.y-rnd(0,6),vx:rnd(-.8,.8),vy:rnd(-2.2,-.8),t:0});
+  for(const q of d.drips){q.l=Math.min(q.m,q.l+q.v);g.globalAlpha=e*.95;g.fillStyle='#4a2b0e';const y=d.y+(1-e)*q.l;g.fillRect(d.x+q.x-1,y,2.2*e+.2,q.l*e);g.beginPath();g.arc(d.x+q.x+.1,y+q.l*e,1.9*e,0,7);g.fill();g.globalAlpha=1}
+  if(m<1)glow(g,d.x,d.y,20*d.s,'rgba(130,255,80,.7)',Math.sin(m*3.14)*.5);
+  g.save();g.translate(d.x,d.y+(d.floor?0:(1-e)*12));g.scale(d.floor?1+(1-e)*.25:.55+e*.45,d.floor?.38*e+.01:e*.8+.2);spr(g,'fx',d.i,0,0,{mid:1,rot:d.rot,s:d.s,a:Math.min(.95,e*1.4)});g.restore()}
   G.decals=G.decals.filter(d=>d.t>0)}
+G.motes=[];
+function moteStep(){const p=G.hero;for(const m of G.motes){m.t++;const dx=p.x-m.x,dy=p.y-26-m.y,d=Math.hypot(dx,dy)||1,k=Math.min(.6,m.t*.016);m.vx+=dx/d*k;m.vy+=dy/d*k;const v=Math.hypot(m.vx,m.vy);if(v>7){m.vx*=7/v;m.vy*=7/v}m.x+=m.vx;m.y+=m.vy;if(d<13||m.t>90)m.gone=1}G.motes=G.motes.filter(m=>!m.gone)}
+function drawMotes(g){for(const m of G.motes){glow(g,m.x,m.y,6,'rgba(170,255,90,.95)',.85);g.strokeStyle='rgba(190,255,120,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x-m.vx*2.4,m.y-m.vy*2.4);g.stroke()}}
 // a wet rope through a list of points, thick at the head
-function rope(g,P,w){if(P.length<2)return;g.lineCap=g.lineJoin='round';const n=P.length;
-  for(const[c,k,o]of[['#1d0f04',1.34,0],['#5a3512',1,0],['#8f6a1e',.52,-1.2],['#e6c05a',.16,-2.4]])for(let i=1;i<n;i++){const f=1-i/n,z=w*k*(.22+.78*f)*(1+.28*Math.sin(i*1.9+G.t*.7));g.strokeStyle=c;g.lineWidth=Math.max(.6,z);g.beginPath();g.moveTo(P[i-1][0],P[i-1][1]+o*f);g.lineTo(P[i][0],P[i][1]+o*f);g.stroke()}}
-function drawShots(g){const S=G.shots;
-  for(let k=0;k<S.length;k++){const b=S[k],big=b.k==='weight',w=big?19:b.k==='spatter'?7:11;
+function rope(g,P,w,flat){if(P.length<2)return;g.lineCap=g.lineJoin='round';const n=P.length;
+  for(const[c,k,o]of[['#1d0f04',flat?1.14:1.34,0],['#5a3512',1,0],['#8f6a1e',.52,-1.2],['#e6c05a',.16,-2.4]])for(let i=1;i<n;i++){const f=flat?.9:1-i/n,z=w*k*(.22+.78*f)*(1+.28*Math.sin(i*1.9+G.t*.7));g.strokeStyle=c;g.lineWidth=Math.max(.6,z);g.beginPath();g.moveTo(P[i-1][0],P[i-1][1]+o*f);g.lineTo(P[i][0],P[i][1]+o*f);g.stroke()}}
+function drawShots(g){const S=G.shots;for(const b of S){if(!b.h)b.h=[];if(b.i==null)b.i=0}
+  for(let k=0;k<S.length;k++){const b=S[k],big=b.k==='weight',w=big?19+b.lv*5:b.k==='spatter'||b.k==='chunk'?7:11+(b.lv||0)*1.5;
     // stringy bile joining each lump to the one behind it
     const c=S[k+1];if(c&&b.k==='sling'&&c.k==='sling'&&Math.hypot(b.x-c.x,b.y-c.y)<120){const L=b.h.length?b.h[b.h.length-1]:[b.x,b.y];for(const[o,cw]of[[7,2.6],[-3,1.5],[13,1.2]]){g.strokeStyle=o===7?'#7a5418':'#c29a38';g.lineWidth=cw;g.beginPath();g.moveTo(L[0],L[1]);g.quadraticCurveTo((L[0]+c.x)/2,(L[1]+c.y)/2+o+Math.sin(G.t*.5+k)*3,c.x,c.y);g.stroke()}}
     rope(g,[[b.x,b.y],...b.h.map((q,i)=>[q[0]+Math.sin(G.t*.6+i*1.4+k)*i*.35,q[1]+Math.cos(G.t*.5+i*1.7)*i*.4+i*.25])],w)}
   for(const b of S){const big=b.k==='weight',i=big?2+((b.life>>3)&1):b.i;if(big)glow(g,b.x,b.y,46,'rgba(120,255,60,.7)',.55);
-    spr(g,'fx',i,b.x,b.y,{mid:1,s:big?1.75:b.k==='spatter'?1.05:i>1?.92:1.55,rot:i>1?b.life*-.22:Math.atan2(b.vy,b.vx)});
+    spr(g,'fx',i,b.x,b.y,{mid:1,s:big?1.75+b.lv*.4:b.k==='spatter'||b.k==='chunk'?1.05:(i>1?.92:1.55)*(b.s||1),rot:i>1?b.life*-.22:Math.atan2(b.vy,b.vx)});
     if(!big&&b.life%3===0)spr(g,'fx',12+(b.life&1),b.x+rnd(-14,14),b.y+rnd(-12,10),{mid:1,s:.8})}}
 // filth on the lens during the Reckoning
-G.lens=[];
+G.lens=[];const lensSpot=()=>({x:Math.random()<.5?rnd(20,G.view*.24):rnd(G.view*.76,G.view-20),y:rnd(12,VH*.34),s:rnd(1,1.9),r:rnd(0,6),t:rnd(45,75),v:rnd(.3,.7),l:0});
 function drawLens(g){for(const d of G.lens){d.t--;d.y+=d.v;d.l=Math.min(80,d.l+d.v*2.2);const a=Math.min(.9,d.t/40);g.globalAlpha=a;g.fillStyle='#4a2b0e';for(const o of[-12,2,11]){g.fillRect(d.x+o*d.s,d.y,3.4,d.l*(1-Math.abs(o)*.03));g.beginPath();g.arc(d.x+o*d.s+1.7,d.y+d.l*(1-Math.abs(o)*.03),3,0,7);g.fill()}g.globalAlpha=1;spr(g,'fx',5,d.x,d.y,{mid:1,rot:d.r,s:d.s,a})}G.lens=G.lens.filter(d=>d.t>0)}
 const gas=(x,y,s=.6)=>part({sheet:'fx',i:Math.random()<.5?8:9,x,y,vx:rnd(-.4,.4),vy:rnd(-.5,-.1),life:rnd(18,30),s,rot:rnd(0,6),vr:rnd(-.04,.04),fade:1,grow:.012,mid:1});
 const rubble=(x,y,n=8)=>{for(let i=0;i<n;i++)part({c:['#6b7590','#434b63','#8d97b3'][i%3],r:rnd(1.5,4),x:x+rnd(-8,8),y:y+rnd(-8,8),vx:rnd(-2.5,2.5),vy:rnd(-4,0),g:.25,life:rnd(24,46),sq:1})};
 const blast=(x,y,r)=>part({ring:r,x,y,life:18,c:'#b6ff4a'});
 function float(x,y,s,c='#ffe9b0'){part({txt:s,x,y,vy:-.5,life:44,c})}
-function stepParts(){const P=G.parts;let n=0;for(const p of P){p.t++;p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;if(p.grow)p.s+=p.grow;if((p.drop||p.chunk||p.maggot)&&!p.stuck&&p.vy>0&&solidAt(p.x,p.y)&&!solidAt(p.x,Math.floor(p.y/T)*T-3)){p.stuck=1;p.y=Math.floor(p.y/T)*T+1;p.vx=p.vy=p.g=p.vr=0;p.life+=p.maggot?90:50}if(p.t<p.life)P[n++]=p}P.length=n}
+function stepParts(){const P=G.parts;let n=0;for(const p of P){p.t++;p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;if(p.grow)p.s+=p.grow;if((p.drop||p.chunk||p.maggot)&&!p.stuck&&p.vy>0&&solidAt(p.x,p.y)&&!solidAt(p.x,Math.floor(p.y/T)*T-3)){p.stuck=1;p.y=Math.floor(p.y/T)*T+1;p.vx=p.vy=p.g=p.vr=0;p.life=p.t+(p.maggot?34:18)}if(p.t<p.life)P[n++]=p}P.length=n}
 function drawParts(g){for(const p of G.parts){const k=1-p.t/p.life;
   if(p.sheet)spr(g,p.sheet,p.i,p.x,p.y,{mid:p.mid,s:p.s,rot:p.rot,a:p.fade?k*.75:Math.min(1,k*2.5),add:p.add,flip:p.flip});
   else if(p.ring){g.globalAlpha=k;g.strokeStyle=p.c;g.lineWidth=5*k+1;g.beginPath();g.arc(p.x,p.y,p.ring*(1-k*k*.8),0,7);g.stroke();g.globalAlpha=1}

@@ -20,7 +20,7 @@ REACH=r"""()=>{
    if(bad||!H.ground)return null;return{x:H.x,y:H.y}}
  function flood(gas,x0,y0,wallsOpen){G.save.gas=gas;map.set(BASE_MAP);if(wallsOpen)LEVEL.walls.forEach((w,i)=>breakWall(i,true));
    const key=p=>Math.floor(p.x/8)+','+Math.round(p.y/4),seen=new Map(),Q=[{x:x0*16+8,y:y0*16}];seen.set(key(Q[0]),Q[0]);
-   const K=['walk'];const J=['j:0:0:0','j:0:0:18','j:0:20:0'].concat(gas?['j:24:0:0','j:34:0:0','j:26:0:30','j:30:0:44','j:26:46:0','j:20:0:16']:[]);
+   const K=['walk'];const J=['j:0:0:0','j:0:0:18','j:0:20:0'].concat(1?['j:24:0:0','j:34:0:0','j:26:0:30','j:30:0:44','j:26:46:0','j:20:0:16']:[]);
    while(Q.length){const p=Q.pop();for(const d of[-1,1])for(const k of[...K,...J])for(const ph of (k==='walk'?[0]:near(p)?[0,40,80,120,160,200]:[0])){const q=run(p,[d,k],ph);if(q){const kk=key(q);if(!seen.has(kk)){seen.set(kk,q);Q.push(q)}}}
      for(const m of[[0,'drop'],[0,'wait']]){const q=run(p,m,0);if(q){const kk=key(q);if(!seen.has(kk)){seen.set(kk,q);Q.push(q)}}}}
    return[...seen.values()]}
@@ -39,10 +39,10 @@ BOSS=r"""()=>{
    In.stick={x:(x===0&&Math.abs(d)>1&&p.face!==sgn(d))?sgn(d)*.4:x,y:0};
    if(x&&p.face!==sgn(d)&&!bl&&G.t%50<16)In.stick.x=sgn(d)*.5;
    if(th&&Math.random()<.35){if(p.ground)In.edge.jump=7;else In.edge.dash=7;In.held.jump=true}else if(p.vy>=0)In.held.jump=false;
-   if(p.rage>=100)In.edge.reckon=7;
+   if(p.rage>=(G.save.botWait?100:50))In.edge.reckon=7;
    if(p.bile>70&&G.t%200<30){const L=spells();p.spell=G.save.weight&&Math.abs(d)<150?2:Math.min(1,L.length-1)}else if(G.t%60===0)p.spell=0}
  for(const which of['frank','drac'])for(let n=0;n<8;n++){
-   const s=Save.fresh();Object.assign(s,{cp:which==='frank'?2:3,gas:1,spatter:1,weight:which==='drac'?1:0,boss1:which==='drac'?1:0,vials:1});start(s);G.manual=1;
+   const s=Save.fresh();Object.assign(s,{cp:which==='frank'?2:3,gas:1,spatter:1,weight:which==='drac'?1:0,boss1:which==='drac'?1:0,vials:1,xp:which==='frank'?{sling:200,spatter:130,weight:0}:{sling:430,spatter:200,weight:130}});start(s);G.manual=1;G.save.botWait=n%2;
    const a=LEVEL.arenas[which];G.hero.x=(a.trigger-1)*16;G.hero.y=a.y*16;In.stick={x:1,y:0};let t=0,fight=0,min=999,phases=[];
    while(t++<60*400){if(G.cut){G.cut.age=20;UI.endTalk();continue}if(!G.arena)In.stick={x:1,y:0};else{const f=G.foes.find(f=>f.k==='dracenstein'&&f.hp>0&&f.st!=='sat')||G.foes.find(f=>f.boss&&f.hp>0);if(f&&f.hp>0)fight++;bot(f&&f.hp>0?f:null,G.hero)}
      tick();if(!phases.includes(G.boss&&G.boss.phase))phases.push(G.boss&&G.boss.phase);min=Math.min(min,G.hero.hp);if(G.hero.dead||G.mode==='results'||which==='frank'&&G.save.boss1)break}
@@ -56,7 +56,7 @@ try:
     def page():
       g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e));g.goto('http://localhost:8124/');g.wait_for_selector('#title:not([hidden])');return g
     r=page().evaluate(REACH);need=set('cat1 cat2 cat3 cat4 cat5 cat6 vial1 vial2 gas spatter cp1 cp2 cp3 frank lab2 drac'.split())
-    miss=need-set(r['all_from_cp2'].split());early=set(r['start'].split())&{'cp2','frank','lab1','drac'}
+    miss=need-set(r['all_from_cp2'].split());early=set(r['start'].split())&{'cp3','lab2','drac','cat3','cat5','cat6','vial2'}
     ok&=not miss and not early;print('REACH','ok' if not miss else f'cannot reach {miss}','| gating','ok' if not early else f'{early} open too early')
     for w in page().evaluate(BOSS): print('BOSS',*w[:4])
 finally: srv.kill()

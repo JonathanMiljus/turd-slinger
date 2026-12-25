@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Turd Slinger</title>
-<meta name="claude:search" content="The Turd Slinger, chapter one: a playable gothic side-scrolling action platformer for phone, keyboard or gamepad. A somber wizard slings dung magic at the undead brothers Frankula and Dracenstein beneath a moonlit aqueduct. One full level with secrets, relics, seven stray cats, save codes and two boss fights. Metroidvania, 32-bit sprite game, dark fantasy comedy.">
+<meta name="claude:search" content="The Turd Slinger, chapter one: a playable gothic side-scrolling action platformer for phone, keyboard or gamepad. A somber wizard slings dung magic at the undead brothers Frankula and Dracenstein beneath a moonlit aqueduct. One full level with secrets, evolving spells, super attacks, seven stray cats, save codes and two boss fights. Metroidvania, 32-bit sprite game, dark fantasy comedy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07050e">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Grenze+Gotisch:wght@700&display=swap">
@@ -15,15 +15,15 @@
   <canvas id="cv"></canvas>
   <div id="hud">
     <div class="bars"><div class="b hp" id="hpw"><i id="hp"></i></div><div class="b bile"><i id="bile"></i></div><div class="b rage"><i id="rage"></i></div>
-      <div class="row"><canvas id="spicon" width="44" height="44"></canvas><span id="spname">Sling</span><canvas id="caticon" width="40" height="40"></canvas><span id="cats">0 / 7</span></div></div>
+      <div class="row"><canvas id="spicon" width="44" height="44"></canvas><span class="sp"><span id="spname">Sling I</span><i class="x"><i id="xp"></i></i></span><canvas id="caticon" width="40" height="40"></canvas><span id="cats">0 / 7</span></div></div>
     <div id="boss" hidden><span id="bossname"></span><div class="b"><i id="bossbar"></i></div><div class="b soil"><i id="bosssoil"></i></div></div>
     <button id="pausebtn" aria-label="Pause and map"><span></span><span></span></button>
   </div>
-  <div id="hint"></div><div id="caption"></div>
+  <div id="hint"></div><div id="caption"></div><div id="shout"></div>
   <div id="controls">
     <div id="stick"><div id="base"><div id="nub"></div></div></div>
     <button class="k fire" data-k="fire">Sling</button><button class="k jump" data-k="jump">Jump</button><button class="k dash" data-k="dash">Dash</button>
-    <button class="k spell" data-k="spell" aria-label="Change spell"><canvas id="btnicon" width="56" height="56"></canvas>Spell</button><button class="k reckon" data-k="reckon">Reckoning</button>
+    <button class="k spell" data-k="spell" aria-label="Change spell"><canvas id="btnicon" width="56" height="56"></canvas>Spell</button><button class="k reckon" data-k="reckon" id="supbtn">Torrent</button>
   </div>
   <div id="talk" hidden><div id="face"></div><div class="tx"><b id="who"></b><p id="line"></p></div><button id="skip">Skip</button></div>
   <section id="title" hidden>
@@ -34,11 +34,11 @@
   </section>
   <section id="pause" class="panel" hidden><h2>Paused</h2><div id="mapwrap" class="scroll"><canvas id="map"></canvas></div><p id="mapnote"></p>
     <div class="two"><button id="resume" class="main">Resume</button><button id="pcode">Save code</button><button id="mute2">Sound on</button><button id="quit">Save and quit</button></div></section>
-  <section id="codes" class="panel" hidden><h2>Save code</h2><div id="codebox"><p>Your progress in ten characters. Type it on any device to continue there.</p><div class="two"><output id="code"></output><button id="copy" class="main">Copy</button></div></div>
-    <label for="codein">Have a code?</label><div class="two"><input id="codein" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGHJK"><button id="load">Load it</button></div><p id="codemsg" role="status"></p><button id="codeback">Back</button></section>
+  <section id="codes" class="panel" hidden><h2>Save code</h2><div id="codebox"><p>Your progress in twelve characters. Type it on any device to continue there.</p><div class="two"><output id="code"></output><button id="copy" class="main">Copy</button></div></div>
+    <label for="codein">Have a code?</label><div class="two"><input id="codein" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDEF-GHJKLM"><button id="load">Load it</button></div><p id="codemsg" role="status"></p><button id="codeback">Back</button></section>
   <section id="results" class="panel" hidden><h2>The cat is safe</h2><p class="rank" id="rank"></p><dl><div><dt>Strays saved</dt><dd id="rcats"></dd></div><div><dt>Deaths</dt><dd id="rdeaths"></dd></div><div><dt>Time</dt><dd id="rtime"></dd></div></dl><p>End of Chapter I. He walks on. The cat follows.</p><button id="again" class="main">Return to title</button></section>
   <div id="loading"><h1>The Turd Slinger</h1><div class="b"><i id="bar"></i></div><p id="loadmsg">The flies arrive first.</p></div>
 </div>
-<script src="js/config.js"></script><script src="js/sprites.js"></script><script src="js/level1.js"></script><script src="js/audio.js"></script><script src="js/input.js"></script><script src="js/save.js"></script><script src="js/engine.js"></script><script src="js/hero.js"></script><script src="js/foes.js"></script><script src="js/bosses.js"></script><script src="js/story.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+<script src="js/config.js"></script><script src="js/sprites.js"></script><script src="js/level1.js"></script><script src="js/audio.js"></script><script src="js/input.js"></script><script src="js/save.js"></script><script src="js/engine.js"></script><script src="js/hero.js"></script><script src="js/supers.js"></script><script src="js/foes.js"></script><script src="js/bosses.js"></script><script src="js/story.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
 </body>
 </html>

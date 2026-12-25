@@ -4,13 +4,15 @@ const UI={
   show(id){for(const s of ['title','pause','codes','results'])el(s).hidden=s!==id;document.body.classList.toggle('playing',!id)},
   hud(){const p=G.hero;if(!p)return;const set=(k,v)=>{if(this['_'+k]!==v){this['_'+k]=v;return true}};
     if(set('hp',Math.ceil(p.hp/p.max*200)))el('hp').style.width=p.hp/p.max*100+'%';if(set('mx',p.max))el('hpw').style.width=118*p.max/100+'px';
-    if(set('bi',Math.round(p.bile)))el('bile').style.width=p.bile+'%';if(set('ra',Math.floor(p.rage))){el('rage').style.width=p.rage+'%';document.body.classList.toggle('ready',p.rage>=100)}
-    const L=spells(),s=L[p.spell]||L[0];if(set('sp',s.id+L.length)){el('spname').textContent=s.name;this.icon(el('spicon'),'fx',s.icon);document.body.classList.toggle('hasspell',L.length>1);this.icon(el('btnicon'),'fx',s.icon)}
+    if(set('bi',Math.round(p.bile)))el('bile').style.width=p.bile+'%';if(set('ra',Math.floor(p.rage))){el('rage').style.width=p.rage+'%';document.body.classList.toggle('ready',p.rage>=SUPER_COST);document.body.classList.toggle('full',p.rage>=100);if(p.rage>=SUPER_COST&&!G.supHint&&!G.cut){G.supHint=1;this.say(In.touch?'Half the gold bar: tap the gold button for a super attack. Let it fill for the Reckoning.':'Half the gold bar: press F for a super attack. Let it fill for the Reckoning.')}}
+    const L=spells(),s=L[p.spell]||L[0];const lv=form(s.id),full=p.rage>=100;if(set('su',full?'Reckoning':s.sup))el('supbtn').textContent=full?'Reckoning':s.sup;if(set('xp',s.id+Math.floor(G.save.xp[s.id]||0)))el('xp').style.width=(lv>1?100:((G.save.xp[s.id]||0)-EVOLVE[lv])/(EVOLVE[lv+1]-EVOLVE[lv])*100)+'%';
+    if(set('sp',s.id+L.length+lv)){el('spname').textContent=s.names[lv]+' '+['I','II','III'][lv];this.icon(el('spicon'),'fx',s.icon);document.body.classList.toggle('hasspell',L.length>1);this.icon(el('btnicon'),'fx',s.icon)}
     if(set('ct',G.save.cats))el('cats').textContent=bits(G.save.cats)+' / 7';
     if(this.bossF&&set('bh',Math.ceil(this.bossF.hp)))el('bossbar').style.width=this.bossF.hp/this.bossF.max*100+'%';if(this.bossF&&set('bs',Math.round(this.bossF.soil)))el('bosssoil').style.width=this.bossF.soil/this.bossF.soilMax*100+'%'},
   icon(c,sheet,i){const[x,y,w,h]=FRAMES[sheet][i],g=c.getContext('2d'),k=Math.min(c.width/w,c.height/h);g.clearRect(0,0,c.width,c.height);g.drawImage(IMG.atlas,x,y,w,h,(c.width-w*k)/2,(c.height-h*k)/2,w*k,h*k)},
   boss(f){this.bossF=f;el('boss').hidden=!f;if(f)el('bossname').textContent=f.name},
   say(s){const n=el('hint');clearTimeout(this.ht);n.textContent=s;n.classList.toggle('on',!!s);if(s)this.ht=setTimeout(()=>n.classList.remove('on'),5200)},
+  shout(s){const n=el('shout');n.textContent=s;n.classList.remove('go');void n.offsetWidth;n.classList.add('go')},
   caption(s){el('caption').textContent=s;el('caption').classList.toggle('on',!!s)},
   talk(lines,done){G.cut={lines,i:-1,done};In.clear();document.body.classList.add('cut');this.say('');this.next()},
   next(){const c=G.cut;if(!c)return;if(this.full&&this.shown<this.full.length){this.shown=this.full.length;el('line').textContent=this.full;return}

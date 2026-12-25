@@ -5,7 +5,7 @@ const Story={
     const F=LEVEL.arenas.frank,D=LEVEL.arenas.drac;
     if(!s.boss1&&p.x>F.trigger*T&&p.x<F.x1*T&&p.y<=F.y*T+2&&p.ground)this.frank();
     else if(!s.done&&p.x>D.trigger*T&&p.ground)this.drac()},
-  enter(a){G.arena=a;setGates(a,1);Snd.play('stone');G.shots.length=0;G.hero.vx=0;Snd.music(null)},
+  enter(a){G.arena=a;setGates(a,1);Snd.play('stone');G.shots.length=0;G.sup=null;G.mono=null;G.tides.length=0;Snd.duck(1);G.hero.vx=0;Snd.music(null)},
   frank(){const a=LEVEL.arenas.frank;this.enter(a);const f=makeFrankula((a.x1-7)*T,a.y*T),d={k:'drac',ghost:1,x:(a.x1-2)*T,y:a.y*T,w:20,h:70,a:1,t:0,step(){},boss:1,draw(g){spr(g,'drac',this.i||0,this.x,this.y+1,{a:this.a})}};f.ghost=0;f.harmless=1;G.foes.push(f,d);
     UI.talk(SCRIPT.frank,()=>{f.harmless=0;let n=0;const iv=()=>{d.i=6;d.a-=.05;if(d.a>0)setTimeout(iv,25);else G.foes=G.foes.filter(q=>q!==d)};iv();Snd.play('tele');G.boss=f;UI.boss(f);Snd.music('boss')})},
   frankDown(){G.bolts.length=0;UI.boss(null);Snd.music(null);G.hero.inv=200;

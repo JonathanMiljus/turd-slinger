@@ -5,11 +5,14 @@ const CFG={
   jump:6.15, gasJump:5.7, coyote:7, jumpBuffer:8, dashSpeed:5.2, dashTime:13, dashCooldown:34,
   hp:100, vialHp:20, hurtIframes:70, bileRegen:.2,
 };
+// names: one per evolution. sup: the super attack this spell unleashes at half a gold bar.
 const SPELLS=[
-  {id:'sling',  name:'Sling',           cost:0,  every:11, icon:0},
-  {id:'spatter',name:'Spatter',         cost:13, every:24, icon:5},
-  {id:'weight', name:'The Great Weight',cost:26, every:42, icon:2},
+  {id:'sling',  names:['Sling','Twin Sling','Plague Rope'],                              sup:'Torrent',   cost:0,  every:11, icon:0},
+  {id:'spatter',names:['Spatter','Splatterstorm','Blight Bloom'],                        sup:'Brown Tide',cost:13, every:24, icon:5},
+  {id:'weight', names:['The Great Weight','The Greater Weight','The Final Weight'],      sup:'Monolith',  cost:26, every:42, icon:2},
 ];
+const EVOLVE=[0,130,430];   // damage dealt with a spell before it reaches forms I, II, III
+const SUPER_COST=50;        // half the gold bar. A full bar becomes the Reckoning instead.
 // loop points in seconds, printed by tools/loop_music.py
 const MUSIC={
   title:{file:'title.mp3',vol:.8},

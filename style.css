@@ -37,3 +37,7 @@ section{position:absolute;inset:0;touch-action:auto}
 .rank{font-size:26px;color:var(--gold)}dl{display:flex;gap:34px;margin:0;font-variant-numeric:tabular-nums}dt{color:var(--dim)}dd{margin:0;font-size:24px;font-weight:600}
 #loading{position:absolute;inset:0;background:var(--night);display:grid;align-content:center;justify-items:center;gap:14px}#loading h1{font-size:48px}#loading .b{width:220px}#loading p{margin:0;color:var(--dim)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sp{display:grid}.x{display:block;height:3px;width:100%;min-width:52px;background:rgba(6,3,12,.8);margin-top:1px}.x i{display:block;height:100%;width:0;background:#9be04a}
+.bars .rage{position:relative}.bars .rage::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fff}
+.touch .reckon{line-height:1.05;white-space:normal;padding:0 4px}.ready:not(.full) .reckon{animation:none;background:rgba(74,104,20,.88);border-color:#c8ff7a}
+#shout{position:absolute;left:0;right:0;top:15%;text-align:center;font:700 clamp(32px,11vmin,58px)/1 "Grenze Gotisch",Grenze,Georgia,serif;color:#f4ecd8;text-shadow:0 0 18px #6fbf1c,0 3px 0 #2e1a08;opacity:0;pointer-events:none}#shout.go{animation:shout 1.1s ease-out}@keyframes shout{0%{opacity:0;transform:scale(1.7)}14%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0;transform:scale(.97)}}
