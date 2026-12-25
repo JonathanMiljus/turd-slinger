@@ -30,7 +30,7 @@ REACH=r"""()=>{
  const o={};o.start=chk(flood(0,7,40,false));o.gas_from_relic=chk(flood(1,159,55,false));o.all_from_cp2=chk(flood(1,174,40,true));o.back_from_lower=chk(flood(1,281,34,true));o.nogas_shaft_up=chk(flood(0,97,55,false));return o}"""
 # the descent: walk every generated hall with the real jump physics and prove the way down, both strays, the vial and the relics can be reached
 DEPTHS=r"""([seed,depth])=>{
- G.save=Descent.fresh(seed);G.save.depth=depth;G.save.gas=1;G.save.weight=1;Descent.load();reset();G.mode='x';G.manual=1;timers.length=0;G.cut=null;map.set(BASE_MAP);
+ if(depth===33){VESPERS.seed=seed;G.save=Vespers.fresh();Vespers.load()}else{G.save=Descent.fresh(seed);G.save.depth=depth;G.save.gas=1;G.save.weight=1;Descent.load()}reset();G.mode='x';G.manual=1;timers.length=0;G.cut=null;map.set(BASE_MAP);
  if(depth>3)LEVEL.walls.forEach((w,i)=>breakWall(i,true));if(LEVEL.arenas.deep)setGates(LEVEL.arenas.deep,0);dirty=()=>{};
  const H=G.hero,base=JSON.parse(JSON.stringify(H)),e=LEVEL.exit,q0=LEVEL.sanctums[0];let out=null;G.foes=[];G.items=[];
  const near=p=>G.movers.some(m=>Math.abs(p.x-m.x0-m.rx/2)<m.rx/2+90&&Math.abs(p.y-m.y)<130);
@@ -40,12 +40,12 @@ DEPTHS=r"""([seed,depth])=>{
      if(drop){In.y=f<12?1:0;if(f===0)In.edge.jump=7;if(f<6)In.x=0;if(f>6&&H.ground)break}
      else if(j2<0){if(f>=(d?8:36))In.x=0;if(f>(d?12:36)&&H.ground)break}
      else{if(f===0||f===j2){In.edge.jump=7;In.held.jump=true}if(f===20&&j2!==20)In.held.jump=false;if(j3&&f===j3)In.edge.dash=7;if(f>4&&H.ground)break}
-     heroStep();if(H.x>e.x0*16&&H.x<e.x1*16&&H.y>(e.y+3)*16){out=1;return null}if(H.hp<9999)return null}
+     heroStep();if(e&&H.x>e.x0*16&&H.x<e.x1*16&&H.y>(e.y+3)*16){out=1;return null}if(H.hp<9999)return null}
    return H.ground?{x:H.x,y:H.y}:null}
  const key=p=>Math.floor(p.x/8)+','+Math.round(p.y/4),A={x:q0.x*16+30,y:q0.y*16},seen=new Map([[key(A),A]]),Q=[A];const add=q=>{if(q){const k=key(q);if(!seen.has(k)){seen.set(k,q);Q.push(q)}}};
  const M=[[-1,0,0],[0,0,0],[0,0,18],[24,0,0],[34,0,0],[24,0,28],[28,44,0]];
  while(Q.length){const p=Q.pop(),P=near(p)?[0,35,70,105,140,175,210]:[0];for(const d of[-1,1])for(const m of M)for(const ph of P)add(run(p,d,m[0],m[1],m[2],0,ph));add(run(p,0,0,0,0,1,0));add(run(p,0,-1,0,0,0,0));for(const d of[-1,1])add(run(p,d,0,0,0,1,0))}
- const S=[...seen.values()],at=(x,y)=>S.some(p=>Math.abs(p.x/16-x-.5)<1.8&&Math.abs(p.y/16-y)<1.4),miss=[];if(!out)miss.push('EXIT, stuck at x='+Math.round(Math.max(...S.map(p=>p.x))/16));
+ const S=[...seen.values()],at=(x,y)=>S.some(p=>Math.abs(p.x/16-x-.5)<1.8&&Math.abs(p.y/16-y)<1.4),miss=[];if(!e){out=at(LEVEL.arenas.deep.x0+20,LEVEL.arenas.deep.y);if(LEVEL.cats.length!==6)miss.push('cats '+LEVEL.cats.length)}if(!out)miss.push('EXIT, stuck at x='+Math.round(Math.max(...S.map(p=>p.x))/16));
  for(const k of['cats','vials','relics','sanctums'])for(const c of LEVEL[k])if(!at(c.x,c.y))miss.push(k+'@'+c.x+','+c.y);if(LEVEL.w>LW-2)miss.push('too wide '+LEVEL.w);if(!LEVEL.sanctums[1])miss.push('no middle sanctum');
  return[miss,LEVEL.w,LEVEL.enemies.length,LEVEL.cats.length,LEVEL.rule||'']}"""
 BOSS=r"""()=>{
@@ -71,21 +71,23 @@ BOSS=r"""()=>{
 DEEP=r"""()=>{
  G.manual=1;const out=[];
  BOT
- for(const[d,mode]of[[3,'boss'],[6,'boss'],[9,'boss'],[12,'boss'],[15,'boss'],[24,'boss'],[2,'ambush'],[5,'ambush'],[8,'ambush'],[14,'ambush']])for(let n=0;n<3;n++){
-   const s=Descent.fresh(100+n*7);Object.assign(s,{depth:d,told:d,spatter:1,gas:1,weight:d>3?1:0,vials:(1<<Math.min(5,d>>1))-1,xp:d<5?{sling:200,spatter:130,weight:0}:{sling:430,spatter:430,weight:430}});start(s);G.manual=1;
+ for(const[d,mode]of[[3,'boss'],[6,'boss'],[9,'boss'],[12,'boss'],[15,'boss'],[24,'boss'],[2,'ambush'],[5,'ambush'],[8,'ambush'],[14,'ambush'],[33,'boss'],[33,'ambush']])for(let n=0;n<3;n++){
+   const s=d===33?Vespers.fresh():Descent.fresh(100+n*7);if(d===33)Object.assign(s,{heard:1,mid:1,vials:7,xp:{sling:430,spatter:200,weight:200}});else Object.assign(s,{depth:d,told:d,spatter:1,gas:1,weight:d>3?1:0,vials:(1<<Math.min(5,d>>1))-1,xp:d<5?{sling:200,spatter:130,weight:0}:{sling:430,spatter:430,weight:430}});start(s);G.manual=1;
    const a=mode==='boss'?LEVEL.arenas.deep:LEVEL.ambush[0];G.hero.x=(a.trigger-1)*16;G.hero.y=a.y*16;let t=0,fight=0,won=false;
-   while(t++<60*300){if(G.cut){G.cut.age=20;UI.endTalk();continue}if(!G.arena){if(fight){won=mode==='boss'?s.met===d:a.done;if(won)break}In.stick={x:1,y:0}}else{fight++;const L=G.foes.filter(f=>f.hp>0&&!f.dead&&!f.ghost&&f.st!=='sat');L.sort((p,q)=>Math.abs(p.x-G.hero.x)-Math.abs(q.x-G.hero.x));const f=G.boss&&G.boss.hp>0?G.boss:L[0];if(f&&f.fly&&G.t%40<20)In.stick={x:.4*sgn(f.x-G.hero.x),y:-1},In.held.fire=true;else bot(f||null,G.hero)}
-     tick();if(G.hero.dead)break}
-   out.push([mode+' at depth '+d,G.hero.dead?'DEAD':won?'WIN':'STUCK',Math.round(fight/60)+'s',Math.round(G.hero.hp)+'/'+G.hero.max,'boss left '+(G.boss?Math.round(G.boss.hp):0)])}
+   while(t++<60*300){if(G.cut){G.cut.age=20;UI.endTalk();continue}if(!G.arena){if(fight){won=mode==='boss'?(d===33?s.done:s.met===d):a.done;if(won)break}In.stick={x:1,y:0}}else{fight++;const L=G.foes.filter(f=>f.hp>0&&!f.dead&&!f.ghost&&f.st!=='sat');L.sort((p,q)=>Math.abs(p.x-G.hero.x)-Math.abs(q.x-G.hero.x));const f=G.boss&&G.boss.hp>0?G.boss:L[0];if(f&&f.fly&&G.t%40<20)In.stick={x:.4*sgn(f.x-G.hero.x),y:-1},In.held.fire=true;else bot(f||null,G.hero)}
+     tick();if(G.hero.dead)break;if(d===33&&mode==='boss'&&s.done){won=true;break}}
+   out.push([mode+(d===33?' in Vespers':' at depth '+d),G.hero.dead?'DEAD':won?'WIN':'STUCK',Math.round(fight/60)+'s',Math.round(G.hero.hp)+'/'+G.hero.max,'boss left '+(G.boss?Math.round(G.boss.hp):0)])}
  return out}"""
 DEEP=DEEP.replace(' BOT',BOSS[BOSS.index(' function bot'):BOSS.index(' for(const which')])
 srv=subprocess.Popen([sys.executable,'-m','http.server','8124','-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8);ok=True
 try:
   with sync_playwright() as p:
+    # a real finger on the real button
     exe=os.environ.get('CHROME') or next((x for x in('/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome') if os.path.exists(x)),None)
     b=p.chromium.launch(executable_path=exe,args=['--no-sandbox'])
     def page():
       g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e,getattr(e,'stack','')[:300]));g.goto('http://localhost:8124/');g.wait_for_selector('#title:not([hidden])');return g
+    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True);t=c.new_page();t.goto('http://localhost:8124/');t.wait_for_selector('#title:not([hidden])');t.evaluate("start(Save.fresh())");t.wait_for_timeout(500);t.tap('#pausebtn');t.wait_for_timeout(200);m1=t.evaluate('G.mode');t.tap('#resume');t.wait_for_timeout(200);m2=t.evaluate('G.mode');ok&=m1=='pause' and m2=='play';print('PAUSE','ok' if m1=='pause' and m2=='play' else (m1,m2));c.close()
     r=page().evaluate(REACH);need=set('cat1 cat2 cat3 cat4 cat5 cat6 vial1 vial2 gas spatter cp1 cp2 cp3 frank lab2 drac'.split())
     miss=need-set(r['all_from_cp2'].split());early=set(r['start'].split())&{'cp3','lab2','drac','cat3','cat5','cat6','vial2'}
     ok&=not miss and not early;print('REACH','ok' if not miss else f'cannot reach {miss}','| gating','ok' if not early else f'{early} open too early')
@@ -94,6 +96,7 @@ try:
       for s in range(N):
         r=g.evaluate(DEPTHS,[s*2741+d,d])
         if r[0]: bad+=1;print('DEPTH',d,'seed',s*2741+d,r)
+    r=g.evaluate(DEPTHS,[int(g.evaluate('VESPERS.seed')),33]);ok&=not r[0];print('VESPERS','ok, every stray and the Countess reachable' if not r[0] else r)
     ok&=not bad;print('DESCENT',f'{16*N-bad} of {16*N} generated depths can be finished, every stray and relic reachable' if not bad else f'{bad} bad',f'({time.time()-t0:.0f}s)')
     for w in page().evaluate(BOSS): print('BOSS',*w[:4])
     for w in page().evaluate(DEEP): print('DEEP',*w);ok&=w[1]!='STUCK'

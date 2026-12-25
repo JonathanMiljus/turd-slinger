@@ -5,9 +5,10 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,sgn=v=>v<0?-
 const loadImages=(list,step)=>Promise.all(list.map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{IMG[n]=i;step();ok()};i.onerror=()=>no(new Error('missing '+n));i.src='assets/'+n+'.webp'})));
 
 // ---- sprites
+const ATLAS2=new Set(['countess','vesper','stride','shamble','stomp']);
 const tmp=document.createElement('canvas');tmp.width=tmp.height=420;const tx=tmp.getContext('2d');
 function spr(g,sheet,i,x,y,o={}){ // x,y = feet; o: flip, a(lpha), s(cale), rot, flash, soil(0..1), mid (y is the centre), add
-  const f=FRAMES[sheet][i],[sx,sy,sw,sh,ax]=f,k=(o.s||1)/ATLAS_SCALE;let im=IMG.atlas,ox=sx,oy=sy;
+  const f=FRAMES[sheet][i],[sx,sy,sw,sh,ax]=f,k=(o.s||1)/ATLAS_SCALE;let im=IMG[ATLAS2.has(sheet)?'atlas2':'atlas'],ox=sx,oy=sy;
   if(o.flash||o.soil>.02){tx.globalCompositeOperation='source-over';tx.clearRect(0,0,sw+2,sh+2);tx.drawImage(im,sx,sy,sw,sh,0,0,sw,sh);tx.globalCompositeOperation='source-atop';
     if(o.soil>.02){const n=Math.ceil(o.soil*16);for(let j=0;j<n;j++){const a=(j*73+i*0)%97/97,b=(j*41+13)%89/89,r=(4+(j*29)%9)*(sh/110+.35);tx.fillStyle=j%3?'rgba(74,44,16,.92)':'rgba(92,57,21,.92)';tx.beginPath();tx.ellipse(sw*(.18+a*.64),sh*(.08+b*.8),r,r*.72,j,0,7);tx.fill()}}
     if(o.flash){tx.fillStyle=o.flash;tx.fillRect(0,0,sw,sh)}im=tmp;ox=oy=0}
@@ -95,6 +96,8 @@ function drawShots(g){const S=G.shots;for(const b of S){if(!b.h)b.h=[];if(b.i==n
 // filth on the lens during the Reckoning
 G.lens=[];const lensSpot=()=>({x:Math.random()<.5?rnd(20,G.view*.24):rnd(G.view*.76,G.view-20),y:rnd(12,VH*.34),s:rnd(1,1.9),r:rnd(0,6),t:rnd(45,75),v:rnd(.3,.7),l:0});
 function drawLens(g){for(const d of G.lens){d.t--;d.y+=d.v;d.l=Math.min(80,d.l+d.v*2.2);const a=Math.min(.9,d.t/40);g.globalAlpha=a;g.fillStyle='#4a2b0e';for(const o of[-12,2,11]){g.fillRect(d.x+o*d.s,d.y,3.4,d.l*(1-Math.abs(o)*.03));g.beginPath();g.arc(d.x+o*d.s+1.7,d.y+d.l*(1-Math.abs(o)*.03),3,0,7);g.fill()}g.globalAlpha=1;spr(g,'fx',5,d.x,d.y,{mid:1,rot:d.r,s:d.s,a})}G.lens=G.lens.filter(d=>d.t>0)}
+// a foot lands: a kick of dust, thicker when it is heavy
+const footfall=(x,y,d,n=2,s=1)=>{for(let i=0;i<n;i++)part({c:pal(zoneAt(x,y-8))[1],r:rnd(.7,1.7)*s,x:x+rnd(-3,3)*s,y:y-1,vx:-d*rnd(.2,.9)*s,vy:-rnd(.15,.6)*s,g:.03,life:rnd(12,22)})};
 const gas=(x,y,s=.6)=>part({sheet:'fx',i:Math.random()<.5?8:9,x,y,vx:rnd(-.4,.4),vy:rnd(-.5,-.1),life:rnd(18,30),s,rot:rnd(0,6),vr:rnd(-.04,.04),fade:1,grow:.012,mid:1});
 const rubble=(x,y,n=8)=>{for(let i=0;i<n;i++)part({c:['#6b7590','#434b63','#8d97b3'][i%3],r:rnd(1.5,4),x:x+rnd(-8,8),y:y+rnd(-8,8),vx:rnd(-2.5,2.5),vy:rnd(-4,0),g:.25,life:rnd(24,46),sq:1})};
 const blast=(x,y,r)=>part({ring:r,x,y,life:18,c:'#b6ff4a'});

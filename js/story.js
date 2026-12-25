@@ -1,7 +1,7 @@
 // Arena triggers, boss cutscenes and the ending.
 const setGates=(a,on)=>{for(const[x,y,h]of a.gates)for(let j=y;j<y+h;j++)map[j*LW+x]=on?6:0;};
 const Story={
-  check(){const p=G.hero,s=G.save;if(G.cut||p.dead||G.arena)return;if(LEVEL.id===2)return Descent.check();
+  check(){const p=G.hero,s=G.save;if(G.cut||p.dead||G.arena)return;if(LEVEL.id>1)return Descent.check();
     const F=LEVEL.arenas.frank,D=LEVEL.arenas.drac;
     if(!s.boss1&&p.x>F.trigger*T&&p.x<F.x1*T&&p.y<=F.y*T+2&&p.ground)this.frank();
     else if(!s.done&&p.x>D.trigger*T&&p.ground)this.drac()},

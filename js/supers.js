@@ -7,14 +7,14 @@ function evolved(id,lv){const p=G.hero,s=SPELLS.find(q=>q.id===id);Snd.play('rel
 function bloom(b){blast(b.x,b.y,24);gas(b.x,b.y,.7);for(const f of G.foes)if(!f.dead&&!f.ghost&&Math.hypot(f.x-b.x,f.y-f.h/2-b.y)<26+f.w/2)harm(f,2,8,0,true)}
 
 function superStart(){const p=G.hero,L=spells(),s=L[p.spell]||L[0],lv=form(s.id);p.rage-=SUPER_COST;p.inv=Math.max(p.inv,s.id==='sling'?96:60);p.dash=0;G.sup={k:s.id,lv,t:0,dx:p.face,dy:0};
-  Snd.duck(.45,.05);Snd.buzz(.5,.12);UI.say('');UI.shout(s.sup);Bark.hero(s.id);part({sheet:'fx',i:7,x:p.x,y:p.y-28,life:30,s:1.5,mid:1,fade:1,add:1,vr:.08});if(s.id!=='sling')p.vx=0}
+  Snd.duck(.45,.05);Snd.buzz(.5,.12);UI.say('');UI.shout(s.sup);Bark.hero(s.id);if(s.id==='sling')Snd.fart('r',.95);if(s.id==='spatter')Snd.fart('h',.8);part({sheet:'fx',i:7,x:p.x,y:p.y-28,life:30,s:1.5,mid:1,fade:1,add:1,vr:.08});if(s.id!=='sling')p.vx=0}
 function superEnd(){G.sup=null;if(!Snd.vo)Snd.duck(1,.3)}
 const superHit=(f,d,soil)=>{harm(f,d,soil,0,true);splat(f.x+rnd(-f.w/2,f.w/2),f.y-rnd(4,f.h),4,Math.random()<.3,5)};
 function superStep(){const u=G.sup,p=G.hero;tideStep();monolithStep();if(!u)return;u.t++;if(p.dead)return superEnd();
   if(u.k==='sling'){ // Torrent: a steerable stream of everything he has
     p.vx*=.8;p.vy=Math.min(p.vy,.5);if(Math.abs(In.x)>.3||Math.abs(In.y)>.3){const m=Math.hypot(In.x,In.y),k=.14;if(Math.abs(In.x)>.3)p.face=sgn(In.x);u.dx+=(In.x/m-u.dx)*k;u.dy+=(In.y/m-u.dy)*k;const n=Math.hypot(u.dx,u.dy)||1;u.dx/=n;u.dy/=n}
     if(u.t<12)return;u.x=p.x+p.face*17;u.y=p.y-31;let l=0;while(l<430&&!solidAt(u.x+u.dx*l,u.y+u.dy*l))l+=6;u.len=u.len?Math.min(l,u.len+46):40;const ex=u.x+u.dx*u.len,ey=u.y+u.dy*u.len;G.shake=Math.max(G.shake,4.5);
-    if(u.t%4===0){Snd.play('splat');Snd.play('gas')}
+    if(u.t%34===0)Snd.fart('r',.8);if(u.t%4===0){Snd.play('splat');Snd.play('gas')}
     if(u.t%5===0){for(const f of G.foes){if(f.dead||f.ghost)continue;const q=clamp((f.x-u.x)*u.dx+(f.y-f.h/2-u.y)*u.dy,0,u.len);if(Math.abs(u.x+u.dx*q-f.x)<f.w/2+18&&Math.abs(u.y+u.dy*q-(f.y-f.h/2))<f.h/2+18)superHit(f,5+u.lv,12)}
       for(const o of G.items)if(o.k==='urn'&&!o.gone){const q=clamp((o.x-u.x)*u.dx+(o.y-12-u.y)*u.dy,0,u.len);if(Math.hypot(u.x+u.dx*q-o.x,u.y+u.dy*q-o.y+12)<30)breakUrn(o)}
       G.bolts=G.bolts.filter(b=>{const q=clamp((b.x-u.x)*u.dx+(b.y-u.y)*u.dy,0,u.len);return b.k==='bolt'||Math.hypot(u.x+u.dx*q-b.x,u.y+u.dy*q-b.y)>24})}
@@ -22,7 +22,7 @@ function superStep(){const u=G.sup,p=G.hero;tideStep();monolithStep();if(!u)retu
     for(let i=0;i<3;i++){const q=rnd(0,u.len);part({c:i?DUNG[i]:BILE[1],r:rnd(1.2,3.2),x:u.x+u.dx*q,y:u.y+u.dy*q,vx:u.dx*3+rnd(-1.5,1.5),vy:u.dy*3+rnd(-2,1),g:.2,life:26,[i?'chunk':'drop']:1})}
     if(u.t>96)superEnd();return}
   if(u.k==='spatter'){ // Brown Tide: the floor answers
-    if(u.t===34){Snd.play('boom');Snd.play('gas');G.shake=12;for(const d of u.lv?[-1,1]:[p.face])G.tides.push({x:p.x,y:p.y,d,t:0,lv:u.lv,hit:new Set(),h:[]})}if(u.t>50)superEnd();return}
+    if(u.t===34){Snd.fart('huge',.95,1.15);Snd.play('boom');Snd.play('gas');G.shake=12;for(const d of u.lv?[-1,1]:[p.face])G.tides.push({x:p.x,y:p.y,d,t:0,lv:u.lv,hit:new Set(),h:[]})}if(u.t>50)superEnd();return}
   // Monolith: something enormous has been waiting above
   if(u.t===8){let t=null,bd=1e9;for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){const d=Math.abs(f.x-p.x)-(f.boss?500:0);if(d<bd){bd=d;t=f}}G.mono={x:t?t.x:p.x+p.face*96,y:G.cam.y-150,vy:0,who:t,t:0,lv:u.lv}}
   if(u.t>58)superEnd()}
@@ -35,7 +35,7 @@ function tideStep(){for(const w of G.tides){w.t++;w.x+=w.d*4.6;let gy=null;for(l
   G.tides=G.tides.filter(w=>w.t<112)}
 function monolithStep(){const m=G.mono;if(!m)return;m.t++;if(m.t<30){if(m.who&&!m.who.dead)m.x+=(m.who.x-m.x)*.25;return}m.vy=Math.min(m.vy+1.1,19);m.y+=m.vy;
   if(m.t%2)gas(m.x+rnd(-24,24),m.y-60,.8);let gy=null;for(let y=G.hero.y-90;y<G.cam.y+VH+30;y+=8)if(solidAt(m.x,y)){gy=Math.floor(y/T)*T;break}
-  if(m.y+58<(gy===null?G.cam.y+VH:gy))return;const y=gy===null?G.cam.y+VH:gy;G.mono=null;Snd.play('boom');Snd.play('stone');Snd.play('splat');G.shake=24;blast(m.x,y-20,130);splat(m.x,y-30,34,true,10);splat(m.x-34,y-14,16,true);splat(m.x+34,y-14,16,true);rubble(m.x,y-6,16);
+  if(m.y+58<(gy===null?G.cam.y+VH:gy))return;const y=gy===null?G.cam.y+VH:gy;G.mono=null;Snd.fart('huge',1.15,.9);Snd.play('boom');Snd.play('stone');Snd.play('splat');G.shake=24;blast(m.x,y-20,130);splat(m.x,y-30,34,true,10);splat(m.x-34,y-14,16,true);splat(m.x+34,y-14,16,true);rubble(m.x,y-6,16);
   for(let i=0;i<9;i++)stain(m.x+rnd(-90,90),y+1,true,rnd(1.5,3));for(let i=0;i<3;i++)G.lens.push(lensSpot());
   for(const f of G.foes)if(!f.dead&&!f.ghost&&Math.abs(f.x-m.x)<104+f.w/2&&f.y>y-150&&f.y<y+30)superHit(f,84+m.lv*18,f.boss?80:999);
   for(const o of G.items)if(o.k==='urn'&&!o.gone&&Math.abs(o.x-m.x)<110&&Math.abs(o.y-y)<80)breakUrn(o);

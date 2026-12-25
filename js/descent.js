@@ -6,20 +6,20 @@ const rng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>
 const stratum=d=>d<=12?Math.floor((d-1)/3):Math.floor((d-13)/3)%4;       // four movements, then they repeat
 const bossAt=d=>d%3?null:d>12?(d%2?'both':'court'):['frank','drac','both','court'][stratum(d)];     // every third depth ends with the brothers
 
-function digDepth(seed,depth){
+function digDepth(seed,depth,V){ // V: a fixed chapter's own plan, see js/vespers.js
   const R=rng(Math.imul(seed+1,7919)+Math.imul(depth,104729)),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],odds=p=>R()<p;
-  const M=new Uint8Array(LW*LH).fill(1),st=stratum(depth),boss=bossAt(depth);
+  const M=new Uint8Array(LW*LH).fill(1),st=stratum(depth),boss=V?V.boss:bossAt(depth),look=V?V.look:LOOKS[st],maxCats=V?V.strays:2;
   const fill=(x,y,w,h,t=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>1&&j>1&&i<LW-1&&j<LH)M[j*LW+i]=t},carve=(x,y,w,h)=>fill(x,y,w,h,0),at=(x,y)=>M[y*LW+x];
   const ledge=(x,y,w)=>{for(let i=x;i<x+w;i++)if(at(i,y)===0)M[y*LW+i]=2},room=(x,y,w,h)=>carve(x,y-h,w,h);   // a room stands on floor row y
   const L={id:2,depth,seed,sanctums:[],cats:[],vials:[],relics:[],walls:[],movers:[],urns:[],enemies:[],decor:[],arenas:{},ambush:[],hints:[],
-    zone:()=>'deep',look:LOOKS[st],...condition(depth,R)};
+    zone:()=>'deep',look,...(V||condition(depth,R))};
   const crack=(x,y,w,h)=>{fill(x,y,w,h,3);L.walls.push({x,y,w,h})};
   let x=14,y=30,n=0,cats=0;
   // ---- who lives here
-  const pool=['thrall','thrall','bat'].concat(depth>1?['skeleton','skeleton']:[],depth>2?['gargoyle']:[],depth>5?['gargoyle','skeleton']:[],L.pool||[]);
-  const foe=(X,Y,k=pick(pool))=>{const el=depth>3&&k!=='bat'&&odds(Math.min(.3,.05+depth*.014))?1:0;L.enemies.push([k,X,k==='bat'?Y-ri(5,7):Y,el])};
-  const urn=(X,Y)=>{if(odds(.6))L.urns.push([X,Y])},cat=(X,Y)=>{if(cats<2){L.cats.push({x:X,y:Y,f:[6,8,9,10][(depth+cats)%4]});cats++;return true}urn(X,Y)};
-  const dress=(a,b,Y,p=.7)=>{if(odds(p))L.decor.push([pick(LOOKS[st].props),ri(a,b),Y,odds(.5)?1:0])};
+  const pool=V?V.pool:['thrall','thrall','bat'].concat(depth>1?['skeleton','skeleton']:[],depth>2?['gargoyle']:[],depth>5?['gargoyle','skeleton']:[],depth>12?['choir','attendant','attendant']:[],L.pool||[]);
+  const foe=(X,Y,k=pick(pool))=>{const el=depth>3&&k!=='bat'&&k!=='choir'&&odds(Math.min(.3,.05+depth*.014))?1:0;L.enemies.push([k,X,k==='bat'?Y-ri(5,7):k==='choir'?Y-ri(2,4):Y,el])};
+  const urn=(X,Y)=>{if(odds(.6))L.urns.push([X,Y])},cat=(X,Y)=>{if(cats<maxCats){L.cats.push({x:X,y:Y,f:[6,8,9,10][(depth+cats)%4]});cats++;return true}urn(X,Y)};
+  const dress=(a,b,Y,p=.7)=>{if(odds(p))L.decor.push([pick(look.props),ri(a,b),Y,odds(.5)?1:0])};
   // ---- pieces. Each one starts at (x, floor y), digs, and moves the cursor to its far side. Limits: jump 4 up and 5 across, double jump 7 up.
   const P={
     hall(){const w=ri(12,18),h=ri(10,13);room(x,y,w,h);if(odds(.6)){const a=x+ri(2,w-8);ledge(a,y-4,4);urn(a+2,y-4);if(odds(.6)){ledge(a+3,y-7,4);cat(a+5,y-7)}}else{const a=x+ri(4,w-6);fill(a,y-ri(2,3),2,3)}foe(x+w-3,y);if(w>14||depth>4)foe(x+ri(6,w-5),y);dress(x+1,x+3,y);x+=w},
@@ -40,34 +40,35 @@ function digDepth(seed,depth){
       let q=odds(.36)&&v.length?pick(v):pick(o);if(q===last)q=pick(o);if(depth>1&&i===(k>>1)&&(L.ambush.length===0||depth>6))q='ambush';last=q;P[q]()}};
   // ---- the depth itself
   carve(3,y-11,11,11);L.sanctums.push({x:5,y});L.decor.push([2,11,y]);
-  if(depth>=1)L.relics.push({id:'spatter',x:13,y,f:14});if(depth>=2)L.relics.push({id:'gas',x:15,y,f:13,ped:1});if(depth>=4)L.relics.push({id:'weight',x:17,y,f:13});  // whatever he missed is waiting at the door
+  if(V)L.decor.push([5,14,y]);else if(depth>=1)L.relics.push({id:'spatter',x:13,y,f:14});if(!V&&depth>=2)L.relics.push({id:'gas',x:15,y,f:13,ped:1});if(!V&&depth>=4)L.relics.push({id:'weight',x:17,y,f:13});  // whatever he missed is waiting at the door
   room(x,y,6,11);x+=6;
-  const k=5+Math.min(3,depth>>2);dig(k);
+  const k=5+Math.min(3,depth>>2),half=p=>{if(p)for(const q of p){P[q]();if(V.dark&&odds(.5))L.decor.push([2,x-2,y])}else dig(k)};half(V&&V.plan1);
   if(!L.cats.length)P.gallery();
-  if(depth%2===0&&depth<=10)L.vials.push({x:x+2,y,id:depth/2-1});
-  L.inscription={x,y};sanctum();dig(k);
-  if(boss){while(y<24)P.down();sanctum();const w=36;carve(x,y-6,2,6);x+=2;carve(x,y-18,w,18);if(boss!=='frank'){ledge(x+6,y-4,5);ledge(x+w-11,y-4,5)}fill(x+w,y-6,1,6,6);carve(x+w+1,y-8,1,8);
+  if(!V&&depth%2===0&&depth<=10)L.vials.push({x:x+2,y,id:depth/2-1});
+  L.inscription={x,y};sanctum();half(V&&V.plan2);
+  if(boss){while(y<24)P.down();sanctum();const w=36;carve(x,y-6,2,6);x+=2;carve(x,y-18,w,18);if(boss!=='frank'){ledge(x+6,y-4,5);ledge(x+w-11,y-4,5)}if(V)for(const q of[3,12,23,32])L.decor.push([2,x+q,y]);fill(x+w,y-6,1,6,6);carve(x+w+1,y-8,1,8);
     L.arenas.deep={x0:x,x1:x+w-1,y,gates:[[x-1,y-6,6],[x+w,y-6,6]],trigger:x+8};x+=w+2}
   // the way down
-  room(x,y,14,11);carve(x+6,y,5,LH-y);L.exit={x0:x+6,x1:x+11,y};L.decor.push([2,x+3,y]);L.w=x+16;if(depth===1)L.hints.push({r:[x-6,y-12,x+5,y+1],touch:'The way down. Step in.',key:'The way down. Step in.'});
+  room(x,y,14,11);carve(x+6,y,5,LH-y);L.exit=V?null:{x0:x+6,x1:x+11,y};L.decor.push([2,x+3,y]);L.w=x+16;if(depth===1&&!V)L.hints.push({r:[x-6,y-12,x+5,y+1],touch:'The way down. Step in.',key:'The way down. Step in.'});
   L.scale=(f,X)=>{const e=f.elite;f.hp=Math.round(f.hp*Math.min(4.5,1+(depth-1)*.13)*(L.hp||1)*(e?2.4:1));f.dmg=Math.round(f.dmg*Math.min(1.9,1+(depth-1)*.045));if(e){f.s=1.22;f.w*=1.15;f.h*=1.18;f.soilMax*=2;f.dmg=Math.round(f.dmg*1.2)}};
-  L.name=depthName(depth,R);return{def:L,tiles:M}}
+  L.name=V?V.name:depthName(depth,R);return{def:L,tiles:M}}
 
 const Descent={
   // carry: a Chapter I save whose spells and hearts come along
   fresh(seed,carry){const s=Object.assign(Save.fresh(),{ch:2,seed:seed==null?Math.floor(Math.random()*32768):seed,depth:1,best:1,told:0,strays:0,ruined:0,downs:0});
     if(carry)for(const k of['spatter','gas','weight','xp'])s[k]=JSON.parse(JSON.stringify(carry[k]));return s},
   letters:n=>[10,5,0].map(b=>Save.AB[n>>b&31]).join(''),
-  load(){const s=G.save,d=digDepth(s.seed,s.depth);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(s.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});
+  load(){const s=G.save,d=digDepth(s.seed,s.depth);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(s.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});this.paint()},
     // the painted hall behind everything, washed with this movement's colour
-    const im=IMG[LEVEL.look.back],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);if(LEVEL.look.wash){g.globalCompositeOperation='color';g.fillStyle=LEVEL.look.wash;g.fillRect(0,0,c.width,c.height)}if(LEVEL.look.dim){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(5,3,10,${LEVEL.look.dim})`;g.fillRect(0,0,c.width,c.height)}IMG.deep=c},
+  paint(){const im=IMG[LEVEL.look.back],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);if(LEVEL.look.wash){g.globalCompositeOperation='color';g.fillStyle=LEVEL.look.wash;g.fillRect(0,0,c.width,c.height)}if(LEVEL.look.dim){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(5,3,10,${LEVEL.look.dim})`;g.fillRect(0,0,c.width,c.height)}IMG.deep=c},
   arrive(){const s=G.save,d=s.depth;UI.card(`Depth ${d}`,LEVEL.name,LEVEL.rule);if(s.told>=d)return;after(150,()=>{s.told=d;Save.write();const t=TALES[d]||(d%3===0?null:d%2?Bark.deal('road'):null);if(t)UI.talk(t)})},
   check(){const p=G.hero,s=G.save,A=LEVEL.arenas.deep,e=LEVEL.exit;
-    if(p.x>e.x0*T&&p.x<e.x1*T&&p.y>(e.y+3)*T)return this.next();
-    if(A&&!this.beaten&&p.x>A.trigger*T&&p.x<A.x1*T&&p.ground)return this.boss(A);
+    if(LEVEL.id===3&&Vespers.check())return;
+    if(e&&p.x>e.x0*T&&p.x<e.x1*T&&p.y>(e.y+3)*T)return this.next();
+    if(A&&!this.beaten&&p.x>A.trigger*T&&p.x<A.x1*T&&p.ground)return LEVEL.id===3?Vespers.boss(A):this.boss(A);
     for(const a of LEVEL.ambush)if(!a.done&&p.ground&&p.x>a.trigger*T&&p.x<a.x1*T-60&&Math.abs(p.y-a.y*T)<14*T){a.wave=0;G.arena=a;setGates(a,1);G.shots.length=0;Snd.play('stone');Snd.buzz(.8,.12);UI.shout('Occupied');this.wave(a);return}
-    const i=LEVEL.inscription;if(!i.read&&Math.abs(p.x-i.x*T)<40&&Math.abs(p.y-i.y*T)<80){i.read=1;UI.say('Carved in the wall: “'+Bark.inscription(s.depth)+'”')}},
-  wave(a){for(const e of a.waves[a.wave]){const f=makeFoe(e);f.st=e[0]==='bat'?'fly':e[0]==='gargoyle'?'wake':'walk';f.t=0;f.amb=1;G.foes.push(f);for(let i=0;i<5;i++)gas(f.x+rnd(-10,10),f.y-rnd(0,30),.8)}Snd.play('tele')},
+    const i=LEVEL.inscription;if(!i.read&&Math.abs(p.x-i.x*T)<40&&Math.abs(p.y-i.y*T)<80){i.read=1;UI.say('Carved in the wall: “'+(LEVEL.carved?LEVEL.carved[1]:Bark.inscription(s.depth))+'”')}},
+  wave(a){for(const e of a.waves[a.wave]){const f=makeFoe(e);f.st=e[0]==='bat'||e[0]==='choir'?'fly':e[0]==='gargoyle'?'wake':'walk';f.t=0;f.amb=1;G.foes.push(f);for(let i=0;i<5;i++)gas(f.x+rnd(-10,10),f.y-rnd(0,30),.8)}Snd.play('tele')},
   step(){const a=G.arena;if(!a||!a.waves||G.hero.dead)return;if(G.foes.some(f=>f.amb&&!f.dead))return;a.wave++;if(a.wave<a.waves.length)return this.wave(a);
     a.done=1;setGates(a,0);G.arena=null;Snd.play('stone');UI.shout('Vacant');const p=G.hero;for(const d of[-1,0,1])G.items.push({k:d?'heart':'bile',x:clamp(p.x+d*30,a.x0*T+30,a.x1*T-20),y:p.y-60,vy:-2,t:0})},
   // ---- the brothers

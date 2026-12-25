@@ -10,8 +10,8 @@ function makeFrankula(x,y,second){const f={k:'frankula',name:'FRANKULA',boss:1,x
     const turn=()=>f.face=sgn(p.x-f.x);
     switch(f.st){
       case'idle':f.vx*=.8;turn();if(f.t>(rage?20:36)&&!G.cut)go('walk');break;
-      case'walk':turn();f.vx=f.face*(rage?1.15:.85);f.anim+=.06;if(f.t%26===0)G.shake=Math.max(G.shake,2);
-        if(f.t>(rage?26:46)&&!p.dead){f.n++;const r=Math.random();go(far<76?(r<.65?'slam':'chain'):far<150?(r<.45?'chain':r<.75?'leap':'slam'):(r<.5?'roar':'leap'));f.vx=0}break;
+      case'walk':turn();f.vx=f.face*(rage?1.15:.85);{const a=f.anim;f.anim+=Math.abs(f.vx)/STRIDE.frankula*6;if(Math.floor(a/3)!==Math.floor(f.anim/3)){G.shake=Math.max(G.shake,3.5);Snd.play('stomp');footfall(f.x+f.face*30,f.y,f.face,9,2)}}
+        if(f.t>(rage?34:64)&&!p.dead){f.n++;const r=Math.random();go(far<76?(r<.65?'slam':'chain'):far<150?(r<.45?'chain':r<.75?'leap':'slam'):(r<.5?'roar':'leap'));f.vx=0}break;
       case'slam':f.vx=0;if(f.t===(rage?26:34)){Snd.play('boom');G.shake=11;wave(f.x-30,f.y,-1);wave(f.x+30,f.y,1);rubble(f.x+f.face*34,f.y-4,8);if(Math.abs(p.x-f.x-f.face*34)<36&&p.y>f.y-46)hurtHero(20,f.x)}if(f.t>(rage?58:72))go('idle');break;
       case'chain':f.vx=0;if(f.t===(rage?22:30))Snd.play('dash');if(f.t>(rage?22:30)&&f.t<(rage?36:44)){const q=(p.x-f.x)*f.face;if(q>0&&q<112&&p.y>f.y-66&&p.y-p.h<f.y-34)hurtHero(16,f.x)}if(f.t>60)go('idle');break;
       case'roar':f.vx=0;turn();if(f.t===6)Snd.play('roar');if(f.t>(rage?34:46))go('charge');break;
@@ -26,6 +26,7 @@ function makeFrankula(x,y,second){const f={k:'frankula',name:'FRANKULA',boss:1,x
     moveBody(f);if(G.arena)f.x=clamp(f.x,G.arena.x0*T+28,(G.arena.x1+1)*T-28)};
   f.draw=g=>{const w=(f.anim|0)&1,i={idle:0,walk:1+w,slam:f.t<(f.hp<f.max*.5?26:34)?4:5,chain:f.t<(f.hp<f.max*.5?22:30)?0:9,roar:3,charge:6+w,dazed:10,leap:0,jump:8,land:5,sick:10,sat:11}[f.st];
     const br=f.st==='idle'||f.st==='sick'?1+Math.sin(G.t*.09)*.012:1,tell=(f.st==='chain'||f.st==='leap')&&f.t<26;
+    if(f.st==='walk'){spr(g,'stomp',Math.floor(f.anim)%6,f.x,f.y+1,{flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.6)':null,soil:f.soil/f.soilMax});return}
     spr(g,'frank',i,f.x+(tell?Math.sin(G.t*1.7)*1.2:0),f.y+1,{flip:f.face>0,sy:br,flash:f.flash>1?'rgba(255,255,255,.6)':tell&&G.t%8<4?'rgba(255,60,60,.35)':null,soil:f.soil/f.soilMax})};
   return f}
 function makeDracenstein(x,y){const f={k:'dracenstein',name:'DRACENSTEIN',boss:1,x,y,w:22,h:68,vx:0,vy:0,face:-1,hp:2100,max:2100,dmg:10,soil:0,soilMax:480,foul:0,flash:0,t:0,st:'stand',ground:false,a:1,phase:1,seq:0,harmless:0};

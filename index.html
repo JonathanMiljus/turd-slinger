@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07050e">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Grenze+Gotisch:wght@700&display=swap">
 <link rel="icon" type="image/webp" href="assets/icon.webp"><link rel="apple-touch-icon" href="assets/icon.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="stage">
@@ -29,7 +29,7 @@
   <div id="talk" hidden><div id="face"></div><div class="tx"><b id="who"></b><p id="line"></p></div><button id="skip">Skip</button></div>
   <section id="title" hidden>
     <div class="art l"></div><div class="art r"></div>
-    <div class="mid"><h1>The Turd Slinger</h1><div class="two chap"><button data-ch="1">I. Beneath the Aqueduct</button><button data-ch="2">II. The Descent</button></div><p class="sub" id="chnote"></p>
+    <div class="mid"><h1>The Turd Slinger</h1><div class="two chap"><button data-ch="1">I. Aqueduct</button><button data-ch="2">II. Descent</button><button data-ch="3">III. Vespers</button></div><p class="sub" id="chnote"></p>
       <button id="continue" class="main">Continue</button><small id="contnote"></small><button id="new">New game</button><button id="erase" class="warn" hidden>Erase my save and begin</button>
       <div class="two"><button id="codebtn">Save code</button><button id="mute1">Sound on</button><button id="full">Full screen</button></div></div>
   </section>
@@ -37,9 +37,9 @@
     <div class="two"><button id="resume" class="main">Resume</button><button id="pcode">Save code</button><button id="mute2">Sound on</button><button id="quit">Save and quit</button></div></section>
   <section id="codes" class="panel" hidden><h2>Save code</h2><div id="codebox"><p>Your progress in one short code. Type it on any device to continue there.</p><div class="two"><output id="code"></output><button id="copy" class="main">Copy</button></div></div>
     <label for="codein">Have a code? Three letters alone open the same descent a friend is in.</label><div class="two"><input id="codein" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDEF-GHJKLM"><button id="load">Load it</button></div><p id="codemsg" role="status"></p><button id="codeback">Back</button></section>
-  <section id="results" class="panel" hidden><h2>The cat is safe</h2><p class="rank" id="rank"></p><dl><div><dt>Strays saved</dt><dd id="rcats"></dd></div><div><dt>Deaths</dt><dd id="rdeaths"></dd></div><div><dt>Time</dt><dd id="rtime"></dd></div></dl><p>End of Chapter I. There is a hole in the laboratory floor. The cat is looking into it.</p><div class="two"><button id="below" class="main">Go down</button><button id="again">Return to title</button></div></section>
+  <section id="results" class="panel" hidden><h2>The cat is safe</h2><p class="rank" id="rank"></p><dl><div><dt>Strays saved</dt><dd id="rcats"></dd></div><div><dt>Deaths</dt><dd id="rdeaths"></dd></div><div><dt>Time</dt><dd id="rtime"></dd></div></dl><p id="endnote"></p><div class="two"><button id="below" class="main">Go down</button><button id="again">Return to title</button></div></section>
   <div id="loading"><h1>The Turd Slinger</h1><div class="b"><i id="bar"></i></div><p id="loadmsg">The flies arrive first.</p></div>
 </div>
-<script src="js/config.js"></script><script src="js/sprites.js"></script><script src="js/level1.js"></script><script src="js/audio.js"></script><script src="js/input.js"></script><script src="js/save.js"></script><script src="js/engine.js"></script><script src="js/hero.js"></script><script src="js/supers.js"></script><script src="js/foes.js"></script><script src="js/bosses.js"></script><script src="js/story.js"></script><script src="js/barks.js"></script><script src="js/descent.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+<script src="js/config.js?v=4"></script><script src="js/sprites.js?v=4"></script><script src="js/sprites2.js?v=4"></script><script src="js/level1.js?v=4"></script><script src="js/audio.js?v=4"></script><script src="js/input.js?v=4"></script><script src="js/save.js?v=4"></script><script src="js/engine.js?v=4"></script><script src="js/hero.js?v=4"></script><script src="js/supers.js?v=4"></script><script src="js/foes.js?v=4"></script><script src="js/bosses.js?v=4"></script><script src="js/story.js?v=4"></script><script src="js/barks.js?v=4"></script><script src="js/descent.js?v=4"></script><script src="js/vespers.js?v=4"></script><script src="js/ui.js?v=4"></script><script src="js/main.js?v=4"></script>
 </body>
 </html>

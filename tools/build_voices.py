@@ -5,7 +5,8 @@ import sys,os,re,json,subprocess
 import numpy as np
 RAW=sys.argv[1];HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SR=44100
 TAKES={'hero_torrent':'t1 t2 t3 t4 t5 t6 t7','hero_tide':'b1 b2 b3 b4 b5 b6','hero_monolith':'m1 m2 m3 m4 m5 m6 m7','hero_reckoning':'r2 r3 r4 r5 r6 r7',
- 'frankula_a':'f1 f2 f3 f4 f5 f6 f7 f8','frankula_b':'f9 f10 f11 f12 f13 f14 f15 f16 f17 f18','dracenstein_a':'d1 d2 d3 d4 d5 d6 d7 d8 d9','dracenstein_b':'d10 d11 d12 d13 d14 d15 d16 d17 d18 d19'}
+ 'frankula_a':'f1 f2 f3 f4 f5 f6 f7 f8','frankula_b':'f9 f10 f11 f12 f13 f14 f15 f16 f17 f18','dracenstein_a':'d1 d2 d3 d4 d5 d6 d7 d8 d9','dracenstein_b':'d10 d11 d12 d13 d14 d15 d16 d17 d18 d19',
+ 'countess_a':'c1 c2 c3 c4 c5 c6 c7 c8 c9','countess_b':'c10 c11 c12 c13 c14 c15 c16','hero_vespers':'h1 h2 h3 h4 h5 h6 h7 h8 h9'}
 def load(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
 def pieces(a,n):
     """the n-1 longest silences are the seams"""

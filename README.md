@@ -4,6 +4,7 @@ A gothic action platformer in which everyone takes themselves completely serious
 
 - Chapter I: Beneath the Aqueduct. One handmade level.
 - Chapter II: The Descent. Halls that are generated as he goes down, with a story over twelve depths and no bottom after that.
+- Chapter III: Vespers for a Cat. The darkest house on the road. Somebody in it has the cat.
 
 Progress saves at every outhouse. The pause menu gives a short code that continues the game on another device. In the Descent, the three letters after "halls of" open the same halls for a friend: type them under Save code.
 
