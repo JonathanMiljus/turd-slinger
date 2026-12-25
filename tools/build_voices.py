@@ -1,0 +1,24 @@
+"""Cuts the raw voice takes into one clip file, assets/barks.mp3, and writes the VOICES table in js/barks.js.
+Run: python3 tools/build_voices.py RAW_DIR   (only when lines change; needs ffmpeg and numpy)
+Each take holds several lines separated by long pauses. TAKES lists their ids in spoken order. New take: add a row, then use the ids in js/barks.js."""
+import sys,os,re,json,subprocess
+import numpy as np
+RAW=sys.argv[1];HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SR=44100
+TAKES={'hero_torrent':'t1 t2 t3 t4 t5 t6 t7','hero_tide':'b1 b2 b3 b4 b5 b6','hero_monolith':'m1 m2 m3 m4 m5 m6 m7','hero_reckoning':'r2 r3 r4 r5 r6 r7',
+ 'frankula_a':'f1 f2 f3 f4 f5 f6 f7 f8','frankula_b':'f9 f10 f11 f12 f13 f14 f15 f16 f17 f18','dracenstein_a':'d1 d2 d3 d4 d5 d6 d7 d8 d9','dracenstein_b':'d10 d11 d12 d13 d14 d15 d16 d17 d18 d19'}
+def load(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
+def pieces(a,n):
+    """the n-1 longest silences are the seams"""
+    h=441;e=np.sqrt(np.convolve(np.pad(a,(0,h)),np.zeros(1)+1)[:len(a)//h*h].reshape(-1,h).__pow__(2).mean(1));loud=e>max(.004,np.percentile(e,97)*.035)
+    i=np.where(loud)[0];gaps=sorted(((i[k+1]-i[k],k) for k in range(len(i)-1)),reverse=True);cut=sorted(k for _,k in gaps[:n-1]);print('   seams',[round(g*.01,2) for g,_ in gaps[:n+1]])
+    b=[i[0]]+[i[k+1] for k in cut];f=[i[k] for k in cut]+[i[-1]];return[a[max(0,s*h-1300):min(len(a),t*h+4400)] for s,t in zip(b,f)]
+clips={'r1':load(f'{HERE}/assets/vo_day.mp3')}
+for t,ids in TAKES.items():
+    print(t);ids=ids.split();P=pieces(load(f'{RAW}/{t}.mp3'),len(ids))
+    for k,p in zip(ids,P): clips[k]=p
+out=[];pos=0;V={};gap=np.zeros(int(SR*.18),np.float32)
+for k,c in clips.items():
+    r=np.sqrt((c[np.abs(c)>.01]**2).mean());c=c*min(.115/r,.93/np.abs(c).max());c[:200]*=np.linspace(0,1,200);c[-900:]*=np.linspace(1,0,900)
+    V[k]=[round(pos/SR+.02,2),round(len(c)/SR+.05,2)];out+=[c,gap];pos+=len(c)+len(gap)
+x=np.concatenate(out);subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','72k',f'{HERE}/assets/barks.mp3'],input=x.astype(np.float32).tobytes(),check=True)
+p=f'{HERE}/js/barks.js';s=open(p,encoding='utf8').read();s=re.sub(r'const VOICES=\{.*?\};','const VOICES='+json.dumps(V,separators=(',',':'))+';',s,count=1,flags=re.S);open(p,'w',encoding='utf8').write(s);print(len(V),'lines,',round(pos/SR),'seconds')

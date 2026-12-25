@@ -1,7 +1,9 @@
 // LEVEL 1: "Beneath the Aqueduct". Pure data + a tiny builder. All coordinates are TILES (16 px); y grows downward.
 // Tile codes: 0 air, 1 stone, 2 one-way ledge, 3 cracked wall (The Great Weight breaks it), 4 spikes, 5 holy water, 6 closed gate
 const LW=340, LH=60, map=new Uint8Array(LW*LH);
-const LEVEL={
+const LEVEL={ id:1, w:LW,
+  zone:(x,y)=>x>=226*T?'lab':(y>43.5*T&&x>70*T&&x<169*T)?'sewer':'road',
+  scale:(f,x)=>{if(x>=226)f.hp=Math.round(f.hp*1.8)},                  // the laboratory breeds them tougher
   sanctums:[{x:7,y:40},{x:87,y:55},{x:174,y:40},{x:291,y:22}],          // outhouse checkpoints; index = save slot id
   cats:[{x:40,y:30,f:6},{x:76,y:26,f:8},{x:74,y:55,f:9},{x:111,y:40,f:10},{x:245,y:24,f:8},{x:281,y:34,f:10}], // the 7th is Dracenstein's
   vials:[{x:103,y:26},{x:287,y:34}],
@@ -56,7 +58,7 @@ const LEVEL={
   carve(267,12,31,10);carve(276,22,6,5);carve(270,27,20,7);carve(267,30,3,4);
   carve(298,16,2,6);carve(300,4,36,18);ledge(306,18,5);ledge(325,18,5);
 })();
-const zoneAt=(x,y)=>x>=226*T?'lab':(y>43.5*T&&x>70*T&&x<169*T)?'sewer':'road';
+const zoneAt=(x,y)=>LEVEL.zone(x,y);
 
 const SCRIPT={
   open:[['slinger','They took a cat.'],['slinger','That was a mistake.']],

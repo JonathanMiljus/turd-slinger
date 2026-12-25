@@ -3,14 +3,14 @@ const KIND={
   thrall:{w:18,h:42,hp:16,dmg:10,soilMax:34},bat:{w:22,h:18,hp:6,dmg:8,soilMax:12,fly:1},
   skeleton:{w:16,h:42,hp:20,dmg:10,soilMax:40},gargoyle:{w:28,h:40,hp:40,dmg:14,soilMax:55},
 };
-const makeFoe=([k,x,y])=>{const f={k,x:x*T+8,y:y*T,vx:0,vy:0,face:-1,soil:0,foul:0,flash:0,t:Math.floor(rnd(0,90)),st:'wait',ground:false,...KIND[k],hx:x*T+8,hy:y*T};if(x>=226)f.hp=Math.round(f.hp*1.8);f.max=f.hp;return f}; // the laboratory breeds them tougher
+const makeFoe=([k,x,y,elite])=>{const f={k,x:x*T+8,y:y*T,vx:0,vy:0,face:-1,soil:0,foul:0,flash:0,t:Math.floor(rnd(0,90)),st:'wait',ground:false,...KIND[k],hx:x*T+8,hy:y*T,elite};LEVEL.scale(f,x);f.max=f.hp;return f};
 function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;
   if(f.k==='gargoyle'&&f.st==='wait'){f.st='wake';f.t=0;Snd.play('stone')}
-  const m=f.foul?1.6:1;f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5))}
+  const m=f.foul?1.6:1;f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5)*(LEVEL.gold||1))}
   if(!f.boss&&f.k!=='gargoyle')f.vx+=clamp(vx,-1,1)*.9;
   if(!f.foul){f.soil+=soil;if(f.soil>=f.soilMax){f.soil=f.soilMax;f.foul=f.boss?130:260;Snd.play('full');float(f.x,f.y-f.h-10,'BEFOULED','#c8ff5a');f.onFoul&&f.onFoul()}}
   if(f.hp<=0){f.hp=0;f.onDeath?f.onDeath():killFoe(f)}}
-function killFoe(f){f.dead=1;f.t=0;f.vy=f.fly?-1:-2;f.vx=-f.face*.8;Snd.play('kill');splat(f.x,f.y-f.h/2,14,true,f.k==='gargoyle'||f.k==='skeleton'?0:18);stain(f.x,f.y-f.h*.5,false,1.3);if(!f.fly)stain(f.x,f.y+1,true,1.9);if(f.k==='gargoyle')rubble(f.x,f.y-20,10);if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
+function killFoe(f){if(LEVEL.id===2)Descent.ruin(f);f.dead=1;f.t=0;f.vy=f.fly?-1:-2;f.vx=-f.face*.8;Snd.play('kill');splat(f.x,f.y-f.h/2,14,true,f.k==='gargoyle'||f.k==='skeleton'?0:18);stain(f.x,f.y-f.h*.5,false,1.3);if(!f.fly)stain(f.x,f.y+1,true,1.9);if(f.k==='gargoyle')rubble(f.x,f.y-20,10);if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
 function foeStep(){const p=G.hero;
   for(const f of G.foes){f.t++;if(f.flash)f.flash--;
     if(f.dead){f.vx*=.92;f.vy+=.3;if(f.dead<90||f.boss)moveBody(f);f.dead++;continue}
@@ -47,7 +47,7 @@ const AI={
     if(f.t>96&&near(f,p,170,130)){f.st='swoop';f.t=0;f.vx=f.face*3.3;f.vy=2.4;Snd.play('throw')}},
 };
 function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(g,f);return}
-  if(!onScreen(f,60))return;const a=f.t,o={flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.75)':null,soil:f.soil/f.soilMax};let i;
+  if(!onScreen(f,60))return;const a=f.t,o={flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.75)':null,soil:f.soil/f.soilMax,s:f.s||1};let i;if(f.elite&&!f.dead)glow(g,f.x,f.y-f.h/2,f.h*.8,'rgba(255,190,60,.7)',.3+Math.sin(G.t*.1)*.08);
   if(f.k==='thrall')i=f.st==='lunge'?4:f.st==='wait'?0:(a>>3)%4;
   if(f.k==='bat'){i=f.st==='dive'?10:6+[0,1,2,1][(a>>2)%4];o.mid=1}
   if(f.k==='skeleton')i=f.st==='wind'?(f.t<24?15:16):Math.abs(f.vx)>.2?13+((a>>3)&1):12;

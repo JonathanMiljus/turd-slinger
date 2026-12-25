@@ -77,15 +77,15 @@ function hurtHero(d,from,force){const p=G.hero;if(p.dead||G.cut||G.reck||(p.inv&
   if(p.hp<=0){p.hp=0;p.dead=1;p.vy=-3;G.save.deaths++;Save.write();Snd.play('die');Snd.duck(.15)}}
 // ---- the Reckoning: silence, one fly, then weather
 function reckon(){const p=G.hero;p.rage=0;let t=null,bd=1e9;for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){const d=Math.abs(f.x-p.x)-(f.boss?400:0);if(d<bd){bd=d;t=f}}
-  G.reck={t:0,who:t};Snd.duck(0,.03);Snd.buzz(1.5,.1);p.vx=0;p.inv=400;UI.say('')}
-function reckStep(){const r=G.reck,p=G.hero;r.t++;
-  if(r.t===62){Snd.voice('vo_day');Snd.duck(0,.03);UI.caption('“You’re about to have a shitty day.”')}
+  G.reck={t:0,who:t};Bark.clear();Snd.duck(0,.03);Snd.buzz(1.5,.1);p.vx=0;p.inv=400;UI.say('')}
+function reckStep(){const r=G.reck,p=G.hero;if(r.t===190&&r.wait-->0)return;r.t++; // the sky waits until he has finished speaking
+  if(r.t===62){const q=Bark.verdict();r.wait=60;Snd.line(q[2]).then(s=>r.wait=s?Math.max(0,s*60-122):0);Snd.duck(0,.03);UI.caption('“'+q[1]+'”')}
   if(r.t>195){if(r.t===196){Snd.play('boom');Snd.duck(1,.05);UI.caption('')}G.shake=7;
     for(let q=0;q<2;q++){const big=Math.random()<.4;G.rain=G.rain||[];G.rain.push({x:G.cam.x+rnd(-40,G.view+40),y:G.cam.y-20,vx:rnd(-1,1),vy:rnd(8,12),i:big?2+(r.t>>1)%2:0,r:rnd(0,6),big})}
     if(r.t%12===0){Snd.play('splat');for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){harm(f,13,16,0,true);splat(f.x+rnd(-f.w/2,f.w/2),f.y-rnd(4,f.h),5,Math.random()<.4,5)}if(G.lens.length<5)G.lens.push(lensSpot());for(const u of G.items)if(u.k==='urn'&&!u.gone&&onScreen(u))breakUrn(u)}
     G.bolts.length=0}
   if(G.rain){for(const d of G.rain){d.x+=d.vx;d.y+=d.vy;d.r+=.15;if(solidAt(d.x,d.y)&&d.y>G.cam.y+30){splat(d.x,d.y,2,d.big);if(Math.random()<.5)stain(d.x,Math.floor(d.y/T)*T+1,true,d.big?2:1.2);d.gone=1}}G.rain=G.rain.filter(d=>!d.gone&&d.y<G.cam.y+VH+30)}
-  if(r.t>345){G.reck=null;G.rain=null;p.inv=50}}
+  if(r.t>345){G.reck=null;G.rain=null;p.inv=50;Bark.answer()}}
 const onScreen=(e,m=20)=>e.x>G.cam.x-m&&e.x<G.cam.x+G.view+m&&e.y>G.cam.y-m&&e.y-(e.h||20)<G.cam.y+VH+m;
 function drawHero(g){const p=G.hero;let i;const run=Math.floor(p.anim)%6;
   if(p.dead)i=p.ground?17:14;else if(G.reck)i=16;else if(G.sup)i=G.sup.k==='sling'?(G.sup.dy<-.8?11:10):G.sup.t<34?(G.sup.k==='weight'?11:15):p.ground?((G.t>>5)&1):9;else if(p.kneel)i=15;else if(p.hurt>8)i=14;else if(p.dash)i=13;

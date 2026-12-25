@@ -1,5 +1,5 @@
 // World services: images, sprites, tiles, collision, camera, particles, background.
-const G={mode:'title',t:0,time:0,ents:[],shots:[],foes:[],parts:[],puddles:[],movers:[],items:[],seen:new Set(),cam:{x:0,y:0},view:480,shake:0,flash:0,zoneMix:{road:1,sewer:0,lab:0},save:null,boss:null,reck:null,cut:null};
+const G={mode:'title',t:0,time:0,ents:[],shots:[],foes:[],parts:[],puddles:[],movers:[],items:[],seen:new Set(),cam:{x:0,y:0},view:480,shake:0,flash:0,zoneMix:{road:1,sewer:0,lab:0,deep:0},save:null,boss:null,reck:null,cut:null};
 const IMG={},cv=document.getElementById('cv'),cx=cv.getContext('2d');
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,sgn=v=>v<0?-1:1;
 const loadImages=(list,step)=>Promise.all(list.map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{IMG[n]=i;step();ok()};i.onerror=()=>no(new Error('missing '+n));i.src='assets/'+n+'.webp'})));
@@ -16,7 +16,8 @@ function spr(g,sheet,i,x,y,o={}){ // x,y = feet; o: flip, a(lpha), s(cale), rot,
 }
 const frameSize=(s,i)=>({w:FRAMES[s][i][2]/ATLAS_SCALE,h:FRAMES[s][i][3]/ATLAS_SCALE});
 
-// ---- tiles
+// ---- tiles. Colours per area: wash over the stone, lit edge, moss, ledge edge. The descent brings its own as LEVEL.look.
+const PAL={road:['rgba(30,34,86,.28)','#8fa4cf','#2f4a2c','#a9bde6'],sewer:['rgba(24,60,22,.34)','#7d9a5c','#31401f','#9cbb74'],lab:['rgba(74,14,40,.36)','#b08a62','#3a2024','#d0a56e']},pal=z=>PAL[z]||LEVEL.look.pal;
 const tile=(i,j)=>i<0||i>=LW?1:j<0?0:j>=LH?1:map[j*LW+i], hard=t=>t===1||t===3||t===6;
 const chunks=new Map(),CH=12;
 function chunk(ci,cj){const key=ci+','+cj;let c=chunks.get(key);if(c){chunks.delete(key);chunks.set(key,c);return c}
@@ -28,20 +29,20 @@ function chunk(ci,cj){const key=ci+','+cj;let c=chunks.get(key);if(c){chunks.del
     for(let j=-1;j<=CH;j++)for(let i=-1;i<=CH;i++){let d=5;for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++)if(!hard(tile(X+i+a,Y+j+b))&&Y+j+b<LH&&X+i+a>=0&&X+i+a<LW)d=Math.min(d,Math.hypot(a,b));
       const k=((j+1)*(CH+2)+i+1)*4;im.data[k]=6;im.data[k+1]=5;im.data[k+2]=12;im.data[k+3]=clamp((d-1)*.27,0,.94)*255}
     sg.putImageData(im,0,0);g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=true;g.drawImage(s,-P,-P,N+2*P,N+2*P);
-    for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const z=zoneAt((X+i)*T,(Y+j+.6)*T);g.fillStyle=z==='sewer'?'rgba(24,60,22,.34)':z==='lab'?'rgba(74,14,40,.36)':'rgba(30,34,86,.28)';g.fillRect(i*P,j*P,P,P)}
+    for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const z=zoneAt((X+i)*T,(Y+j+.6)*T);g.fillStyle=pal(z)[0];g.fillRect(i*P,j*P,P,P)}
     g.globalCompositeOperation='source-over';
-    const z0=zoneAt((X+CH/2)*T,(Y+CH/2)*T),top=z0==='sewer'?['#7d9a5c','#31401f']:z0==='lab'?['#b08a62','#3a2024']:['#8fa4cf','#2f4a2c'];
+    const z0=zoneAt((X+CH/2)*T,(Y+CH/2)*T),top=pal(z0).slice(1);
     for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const t=tile(X+i,Y+j);if(t!==1&&t!==3)continue;const x=i*P,y=j*P;
       if(!hard(tile(X+i,Y+j-1))){g.fillStyle=top[1];for(let q=0;q<P;q+=4)g.fillRect(x+q,y,4,5+((X+i)*7+q*5+(Y+j)*3)%7);g.fillStyle=top[0];g.fillRect(x,y,P,2);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(x,y+2,P,1)}
       g.fillStyle='rgba(4,3,10,.75)';if(!hard(tile(X+i-1,Y+j)))g.fillRect(x,y,2,P);if(!hard(tile(X+i+1,Y+j)))g.fillRect(x+P-2,y,2,P);if(!hard(tile(X+i,Y+j+1)))g.fillRect(x,y+P-3,P,3);
       if(t===3){g.fillStyle='rgba(150,96,44,.30)';g.fillRect(x,y,P,P);g.strokeStyle='#120a08';g.lineWidth=2.5;g.beginPath();const s=(X+i)*13+(Y+j)*7;g.moveTo(x+s%28,y);g.lineTo(x+(s*3)%30,y+12);g.lineTo(x+(s*5)%30,y+22);g.lineTo(x+(s*11)%30,y+P);g.moveTo(x+(s*3)%30,y+12);g.lineTo(x+P,y+(s*2)%30);g.stroke();g.strokeStyle='rgba(255,196,120,.35)';g.lineWidth=1;g.stroke()}
     }}
   for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const t=tile(X+i,Y+j),x=i*P,y=j*P;
-    if(t===2){any=true;g.fillStyle=pat;g.fillRect(x,y,P,13);const z=zoneAt((X+i)*T,(Y+j)*T);g.fillStyle='rgba(10,8,22,.25)';g.fillRect(x,y,P,13);g.fillStyle=z==='lab'?'#d0a56e':z==='sewer'?'#9cbb74':'#a9bde6';g.fillRect(x,y,P,2);g.fillStyle='#07060d';g.fillRect(x,y+12,P,2);
+    if(t===2){any=true;g.fillStyle=pat;g.fillRect(x,y,P,13);const z=zoneAt((X+i)*T,(Y+j)*T);g.fillStyle='rgba(10,8,22,.25)';g.fillRect(x,y,P,13);g.fillStyle=pal(z)[3];g.fillRect(x,y,P,2);g.fillStyle='#07060d';g.fillRect(x,y+12,P,2);
       if(tile(X+i-1,Y+j)!==2){g.fillRect(x,y,2,14);g.beginPath();g.moveTo(x+4,y+13);g.lineTo(x+18,y+13);g.lineTo(x+4,y+26);g.fill()}if(tile(X+i+1,Y+j)!==2){g.fillRect(x+P-2,y,2,14);g.beginPath();g.moveTo(x+P-4,y+13);g.lineTo(x+P-18,y+13);g.lineTo(x+P-4,y+26);g.fill()}}
     if(t===4){any=true;for(let q=0;q<4;q++){g.fillStyle='#c9d2e6';g.beginPath();g.moveTo(x+q*8,y+P);g.lineTo(x+q*8+4,y+6);g.lineTo(x+q*8+8,y+P);g.fill();g.fillStyle='#4b5570';g.beginPath();g.moveTo(x+q*8+4,y+6);g.lineTo(x+q*8+8,y+P);g.lineTo(x+q*8+4,y+P);g.fill()}}}
   if(!any)c=null;chunks.set(key,c);if(chunks.size>70){const k=chunks.keys().next().value;chunks.delete(k)}return c}
-const dirty=()=>chunks.clear();
+let dirty=()=>chunks.clear();
 
 // ---- collision. Bodies: x = centre, y = feet, w, h
 function boxHit(a,b){return Math.abs(a.x-b.x)*2<a.w+b.w&&a.y>b.y-b.h&&a.y-a.h<b.y}
@@ -118,6 +119,7 @@ function drawBack(g){const c=G.cam,V=G.view,z=G.zoneMix;
     tiled(g,IMG.aqueduct,236,c.x*.28,VH-222+clamp((26*T-c.y)*.16,-50,60));
     const f=g.createLinearGradient(0,VH*.45,0,VH);f.addColorStop(0,'rgba(70,84,150,0)');f.addColorStop(1,'rgba(58,70,132,.5)');g.fillStyle=f;g.fillRect(0,0,V,VH)}
   if(z.sewer>0){g.globalAlpha=z.sewer;tiled(g,IMG.sewer,330,c.x*.4,-34+clamp((40*T-c.y)*.12,-26,34));g.globalAlpha=1}
+  if(z.deep>0&&IMG.deep)tiled(g,IMG.deep,330,c.x*.38,-34+clamp((34*T-c.y)*.1,-26,34));
   if(z.lab>0){g.globalAlpha=z.lab;tiled(g,IMG.lab,340,c.x*.35,-36+clamp((14*T-c.y)*.08,-34,34));g.globalAlpha=1}}
 function drawTiles(g){const c=G.cam,S=CH*T,a=Math.floor(c.x/S),b=Math.floor(c.y/S);
   for(let j=b;j*S<c.y+VH;j++)for(let i=a;i*S<c.x+G.view;i++){if(i<0||j<0)continue;const k=chunk(i,j);if(k)g.drawImage(k,i*S,j*S,S+.25,S+.25)}

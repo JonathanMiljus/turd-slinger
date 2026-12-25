@@ -9,6 +9,7 @@ const Snd={ctx:null,buf:{},mus:null,want:null,muted:false,
     const n=c.createBuffer(1,c.sampleRate,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=n;
     this.mute(this.muted);c.resume();if(this.want)this.music(this.want,true);
     for(const v of ['vo_day','vo_cat','vo_brother','vo_conquered'])this.load(v+'.mp3');
+    this.load('barks.mp3');
   },
   load(f){ return this.buf[f]||(this.buf[f]=fetch('assets/'+f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).catch(e=>{delete this.buf[f];return null})) },
   mute(m){this.muted=m;if(this.ctx)this.master.gain.value=m?0:1},
@@ -23,6 +24,9 @@ const Snd={ctx:null,buf:{},mus:null,want:null,muted:false,
   duck(v,t=.08){ if(this.ctx)this.mg.gain.setTargetAtTime(v,this.ctx.currentTime,t) },
   async voice(id){ if(!this.ctx)return;const b=await this.load(id+'.mp3');if(!b)return;this.hush();const s=this.ctx.createBufferSource(),g=this.ctx.createGain();g.gain.value=1.1;s.buffer=b;s.connect(g);g.connect(this.master);s.start();this.vo=s;
     this.duck(.35);s.onended=()=>{if(this.vo===s){this.vo=null;if(!G.reck)this.duck(1,.4)}} },
+  // one spoken line out of the shared clip file: id -> [start, seconds] in VOICES (js/barks.js)
+  async line(id){ const v=VOICES[id];if(!v)return 0;if(!this.ctx||this.muted)return v[1];const b=await this.load('barks.mp3');if(!b)return v[1];this.hush();const s=this.ctx.createBufferSource(),g=this.ctx.createGain();g.gain.value=1.15;s.buffer=b;s.connect(g);g.connect(this.master);s.start(0,v[0],v[1]);this.vo=s;
+    if(!G.reck)this.duck(.4);s.onended=()=>{if(this.vo===s){this.vo=null;if(!G.reck)this.duck(1,.4)}};return v[1] },
   hush(){ if(this.vo){const v=this.vo;this.vo=null;try{v.stop()}catch(e){}this.duck(1,.3)} },
   tone(f0,f1,d,{type='square',v=.2,at=0,q}={}){ const c=this.ctx;if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);
     let out=o;if(q){const b=c.createBiquadFilter();b.type='lowpass';b.frequency.value=q;o.connect(b);out=b}out.connect(g);g.connect(this.sg);o.start(t);o.stop(t+d+.02) },

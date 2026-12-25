@@ -7,7 +7,9 @@ Run: `python3 -m http.server` in this folder, open http://localhost:8000. Hostin
 | Task | Open |
 |---|---|
 | Jump, speed, HP, spell cost, music loop points | `js/config.js` |
-| Rooms, ledges, enemies, cats, secrets, dialogue, hints | `js/level1.js` (all data, coordinates in tiles) |
+| Chapter I rooms, ledges, enemies, cats, secrets, dialogue, hints | `js/level1.js` (all data, coordinates in tiles) |
+| Chapter II: generated halls, ambushes, boss order and strength, the way down | `js/descent.js` |
+| Every spoken one-liner, the brothers' bickering, Chapter II story, wall carvings, house rules, area colours | `js/barks.js` |
 | Hero moves, spell damage, the Reckoning | `js/hero.js` |
 | Super attacks, spell evolution | `js/supers.js` (thresholds in `js/config.js`) |
 | Common enemies and their projectiles | `js/foes.js` |
@@ -27,17 +29,22 @@ Never open `js/sprites.js` (generated numbers) or anything in `assets/`.
 - World units are game pixels: 16 per tile, 270 high on screen. A body is `{x: centre, y: feet, w, h}`. Logic runs at a fixed 60 ticks a second.
 - Hero limits: he always has the double jump. Single jump 4 tiles up and 5 across, double 7 up. The only gate is cracked stone, which needs The Great Weight. Keep required gaps inside that.
 - Keep save compatibility: add fields to `Save.fresh()`. `Save.F` and `Save.LV` bits are the code format, so changing them breaks old codes.
-- Tone: everyone is completely serious, and the magic is violent, obscene and fecal. Never wink. The hero speaks in short sentences. Silence and one fly come before the Reckoning.
+- One level is loaded at a time into `LEVEL` and `map` by `useLevel()`. `LEVEL.id` is 1 for Chapter I, 2 for the descent.
+- `digDepth(seed, depth)` must stay pure: same input, same halls. Friends share three letters to play the same descent, so changing it changes everyone's halls. New room types go in `P` and start and end at the cursor.
+- A super attack always triggers a hero line (`Bark.hero`), and the brothers answer.
+- Tone: everyone is completely serious, and the magic is violent, obscene and fecal. Never wink. Puns sit inside an ordinary grave sentence ("I've carried this since winter"). Dracenstein grieves for what he lost, Frankula is hungry and literal. The hero speaks in short sentences. Silence and one fly come before the Reckoning.
 - Readability first: stains hold about 1.3 seconds (`STAIN_HOLD` in `js/engine.js`), then dissolve into motes that fly to the hero. Nothing permanent may cover the path.
 - Edit in place with small patches. Do not reformat, minify or bundle.
 
 ## Check your work
-`python3 tools/check.py` proves every item is reachable, the cracked walls still gate the laboratory, and a bot can fight both bosses.
+`python3 tools/check.py [N]` proves every Chapter I item is reachable, that N seeds of depths 1 to 16 can be finished with every stray and relic in reach, and that a bot can fight all bosses and ambushes. Use N=20 after touching `digDepth`.
 
 ## Assets
 - New music: `python3 tools/loop_music.py song.mp3 stage`, then paste the printed start and end into `MUSIC` in `js/config.js`. Names in use: title, stage, boss, victory.
+- New voice lines: record several per take with long pauses, add the take to `TAKES` in `tools/build_voices.py`, run `python3 tools/build_voices.py RAW_DIR`, then use the ids in `js/barks.js`.
 - New sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.
 
 ## Backlog
 1. Swap in the Suno music for `stage` and `boss`.
-2. Chapter II as `js/level2.js`. First make `zoneAt()`, the boss arenas in `js/story.js` and the checkpoint list come from the level file, so the game can hold more than one level.
+2. New enemies and a new boss for the descent. Today it reuses the four common enemies (plus gold-lit Regulars) and the brothers.
+3. Voice the Chapter II story scenes. Only the lines spoken during play are recorded.

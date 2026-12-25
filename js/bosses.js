@@ -5,7 +5,7 @@ const mercy=f=>{for(const d of[-1,1])G.items.push({k:'heart',x:clamp(f.x+d*46,G.
 function makeFrankula(x,y,second){const f={k:'frankula',name:'FRANKULA',boss:1,x,y,w:46,h:80,vx:0,vy:0,face:-1,hp:second?300:1500,max:second?300:1500,dmg:second?9:13,soil:0,soilMax:second?300:420,foul:0,flash:0,t:0,st:'idle',ground:true,anim:0,n:0};
   const go=s=>{f.st=s;f.t=0};
   f.onFoul=()=>{if(f.st!=='jump')go('sick');Snd.play('roar');mercy(f)};
-  f.onDeath=()=>{f.ghost=1;go('sat');f.vx=0;f.soil=f.soilMax;splat(f.x,f.y-40,18,true);Snd.play('roar');second?0:Story.frankDown()};
+  f.onDeath=()=>{f.ghost=1;go('sat');f.vx=0;f.soil=f.soilMax;splat(f.x,f.y-40,18,true);Snd.play('roar');second?0:LEVEL.id===2?Descent.bossDown():Story.frankDown()};
   f.step=()=>{const p=G.hero,rage=f.hp<f.max*.5,far=Math.abs(p.x-f.x);f.vy=Math.min(f.vy+.32,8);
     const turn=()=>f.face=sgn(p.x-f.x);
     switch(f.st){
@@ -31,10 +31,10 @@ function makeFrankula(x,y,second){const f={k:'frankula',name:'FRANKULA',boss:1,x
 function makeDracenstein(x,y){const f={k:'dracenstein',name:'DRACENSTEIN',boss:1,x,y,w:22,h:68,vx:0,vy:0,face:-1,hp:2100,max:2100,dmg:10,soil:0,soilMax:480,foul:0,flash:0,t:0,st:'stand',ground:false,a:1,phase:1,seq:0,harmless:0};
   const A=G.arena,go=s=>{f.st=s;f.t=0},floor=y,fast=()=>f.phase===3?.68:f.phase===2?.85:1;
   f.onFoul=()=>{f.a=1;f.ghost=0;go('fall');Snd.play('roar');mercy(f)};
-  f.onDeath=()=>{f.ghost=1;f.a=1;go('dying');Story.dracDown()};
+  f.onDeath=()=>{f.ghost=1;f.a=1;go('dying');LEVEL.id===2?Descent.bossDown():Story.dracDown()};
   const pick=()=>{const L=f.phase===1?['orbs','dive','bolts','slash','ring']:f.phase===2?['ring','bolts','dive','orbs','slash']:['ring','dive','bolts','dive','orbs','storm'];go('fade');f.next=L[f.seq++%L.length]};
   f.step=()=>{const p=G.hero,k=fast();
-    if(f.phase===1&&f.hp<f.max*.6&&!G.cut&&f.st!=='fall'&&f.st!=='kneel'){f.phase=2;f.a=1;f.ghost=0;f.harmless=0;go('call');Story.dracMid();return}
+    if(f.phase===1&&f.hp<f.max*.6&&!G.cut&&f.st!=='fall'&&f.st!=='kneel'){f.phase=2;f.a=1;f.ghost=0;f.harmless=0;go('call');LEVEL.id===2?Descent.mid():Story.dracMid();return}
     if(f.phase===2&&f.hp<f.max*.28)f.phase=3;
     const X=(a,b)=>clamp(a,A.x0*T+30,(A.x1+1)*T-30);
     switch(f.st){
@@ -55,7 +55,7 @@ function makeDracenstein(x,y){const f={k:'dracenstein',name:'DRACENSTEIN',boss:1
       case'kneel':if(f.t%18===0)gas(f.x,f.y-24,.55);if(f.t>118&&!f.foul)pick();return;
       case'dying':f.vx=0;f.vy=Math.min(f.vy+.2,6);moveBody(f);return;
     }};
-  f.draw=g=>{if(f.a<=0)return;const fl=f.st!=='stand'&&f.y<floor-4,i={stand:0,call:5,fade:6,in:6,orbs:3,bolts:5,storm:5,ring:4,dive:f.t<20*fast()?1:7,slash:f.t<18*fast()?0:8,fall:9,kneel:10,dying:G.save.done?11:10}[f.st];
+  f.draw=g=>{if(f.a<=0)return;const fl=f.st!=='stand'&&f.y<floor-4,i={stand:0,call:5,fade:6,in:6,orbs:3,bolts:5,storm:5,ring:4,dive:f.t<20*fast()?1:7,slash:f.t<18*fast()?0:8,fall:9,kneel:10,dying:G.save.done||LEVEL.id===2?11:10}[f.st];
     if(f.st==='ring'||f.st==='bolts'||f.st==='storm')glow(g,f.x,f.y-50,70,'rgba(255,30,60,.7)',.35+Math.sin(G.t*.3)*.1);
     spr(g,'drac',i,f.x,f.y+1+(fl?Math.sin(G.t*.07)*3:0),{flip:f.face>0,a:f.a,flash:f.flash>1?'rgba(255,255,255,.6)':null,soil:f.soil/f.soilMax})};
   return f}
