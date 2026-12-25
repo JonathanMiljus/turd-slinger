@@ -6,9 +6,9 @@
 <meta name="claude:search" content="The Turd Slinger, chapter one: a playable gothic side-scrolling action platformer for phone, keyboard or gamepad. A somber wizard slings dung magic at the undead brothers Frankula and Dracenstein beneath a moonlit aqueduct. One handmade chapter and an endless descent of generated levels, with evolving spells, super attacks, stray cats, save codes and boss fights. Metroidvania, 32-bit sprite game, dark fantasy comedy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07050e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Grenze+Gotisch:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Grenze+Gotisch:wght@700&family=Jost:wght@400;500&display=swap">
 <link rel="icon" type="image/webp" href="assets/icon.webp"><link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Turd Slinger">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="preload" as="image" href="assets/opening.webp"><link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="stage">
@@ -30,8 +30,9 @@
   <section id="title" hidden>
     <div class="art l"></div><div class="art r"></div>
     <div class="mid"><h1>The Turd Slinger</h1><div class="two chap"><button data-ch="1">I. Aqueduct</button><button data-ch="2">II. Descent</button><button data-ch="3">III. Vespers</button></div><p class="sub" id="chnote"></p>
-      <button id="continue" class="main">Continue</button><small id="contnote"></small><button id="new">New game</button><button id="erase" class="warn" hidden>Erase my save and begin</button>
+      <div class="two"><button id="continue" class="main">Continue</button><button id="new">New game</button><button id="erase" class="warn" hidden>Erase and begin</button></div><small id="contnote"></small>
       <div class="two"><button id="codebtn">Save code</button><button id="mute1">Sound on</button><button id="full">Full screen</button></div></div>
+    <p class="by">A game by Jacob Lash and Jonathan M. Miljuš</p>
   </section>
   <section id="pause" class="panel" hidden><h2>Paused</h2><div id="mapwrap" class="scroll"><canvas id="map"></canvas></div><p id="mapnote"></p>
     <div class="two"><button id="resume" class="main">Resume</button><button id="pcode">Save code</button><button id="mute2">Sound on</button><button id="full2">Full screen</button><button id="quit">Save and quit</button></div></section>
@@ -40,9 +41,10 @@
   <section id="home" class="panel" hidden><h2>Play without the browser</h2><p>iPhone browsers do not let a page fill the screen. An icon on your Home Screen does.</p>
     <ol><li>Tap <b>Share</b> <svg width="17" height="20" viewBox="0 0 17 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 7H2v11h13V7h-3M8.5 13V2M5 5l3.5-3.5L12 5"/></svg>. If you do not see it, it is behind the <b>…</b> button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on and tap <b>Add</b>. Then open the game from its icon.</li></ol>
     <p id="homenote">The icon keeps its own save. Bring your progress across with a save code.</p><div class="two"><button id="homecode">Save code</button><button id="homeback" class="main">Back</button></div></section>
-  <section id="results" class="panel" hidden><h2>The cat is safe</h2><p class="rank" id="rank"></p><dl><div><dt>Strays saved</dt><dd id="rcats"></dd></div><div><dt>Deaths</dt><dd id="rdeaths"></dd></div><div><dt>Time</dt><dd id="rtime"></dd></div></dl><p id="endnote"></p><div class="two"><button id="below" class="main">Go down</button><button id="again">Return to title</button></div></section>
-  <div id="loading"><h1>The Turd Slinger</h1><div class="b"><i id="bar"></i></div><p id="loadmsg">The flies arrive first.</p></div>
+  <section id="results" class="panel" hidden><h2>The cat is safe</h2><p class="rank" id="rank"></p><dl><div><dt>Strays saved</dt><dd id="rcats"></dd></div><div><dt>Deaths</dt><dd id="rdeaths"></dd></div><div><dt>Time</dt><dd id="rtime"></dd></div></dl><p id="endnote"></p><p class="by">A game by Jacob Lash and Jonathan M. Miljuš</p><div class="two"><button id="below" class="main">Go down</button><button id="again">Return to title</button></div></section>
+  <div id="loading"><div class="nave"></div><div class="op"><h1>The Turd Slinger</h1><p class="tag">A game by</p><p class="names"><span>Jacob Lash</span><i></i><span>Jonathan M. Miljuš</span></p></div>
+    <div class="foot"><div class="b"><i id="bar"></i></div><p id="loadmsg">The flies arrive first.</p></div></div>
 </div>
-<script src="js/config.js?v=5"></script><script src="js/sprites.js?v=5"></script><script src="js/sprites2.js?v=5"></script><script src="js/level1.js?v=5"></script><script src="js/audio.js?v=5"></script><script src="js/input.js?v=5"></script><script src="js/save.js?v=5"></script><script src="js/engine.js?v=5"></script><script src="js/hero.js?v=5"></script><script src="js/supers.js?v=5"></script><script src="js/foes.js?v=5"></script><script src="js/bosses.js?v=5"></script><script src="js/story.js?v=5"></script><script src="js/barks.js?v=5"></script><script src="js/descent.js?v=5"></script><script src="js/vespers.js?v=5"></script><script src="js/ui.js?v=5"></script><script src="js/main.js?v=5"></script>
+<script src="js/config.js?v=6"></script><script src="js/sprites.js?v=6"></script><script src="js/sprites2.js?v=6"></script><script src="js/level1.js?v=6"></script><script src="js/audio.js?v=6"></script><script src="js/input.js?v=6"></script><script src="js/save.js?v=6"></script><script src="js/engine.js?v=6"></script><script src="js/hero.js?v=6"></script><script src="js/supers.js?v=6"></script><script src="js/foes.js?v=6"></script><script src="js/bosses.js?v=6"></script><script src="js/story.js?v=6"></script><script src="js/barks.js?v=6"></script><script src="js/says.js?v=6"></script><script src="js/descent.js?v=6"></script><script src="js/vespers.js?v=6"></script><script src="js/ui.js?v=6"></script><script src="js/main.js?v=6"></script>
 </body>
 </html>

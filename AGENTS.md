@@ -47,11 +47,13 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 
 ## Assets
 - New music: `python3 tools/loop_music.py song.mp3 stage`, then paste the printed start and end into `MUSIC` in `js/config.js`. Names in use: title, stage, boss, victory, dusk, dread, countess.
-- New voice lines: record several per take with long pauses, add the take to `TAKES` in `tools/build_voices.py`, run `python3 tools/build_voices.py RAW_DIR`, then use the ids in `js/barks.js`.
+- Voices are one small file per line in `assets/say/`. Record several lines per take with long pauses.
+  - Spoken during play: add the take to `TAKES` in `tools/build_voices.py`, run `python3 tools/build_voices.py RAW_DIR`, use the ids in `js/barks.js`.
+  - Story scenes: add the take and its exact words to `tools/says.json`, run `python3 tools/build_says.py RAW_DIR`. Scenes find their recording by speaker and exact words (`SAYS` in `js/says.js`), so changing a line's text silences it until it is recorded again. `check.py` lists silent lines.
+- Opening screen: `#loading` in `index.html` and `style.css`, `UI.opening` in `js/ui.js`. Credits: Jacob Lash and Jonathan M. Miljuš.
 - Farts: `python3 tools/build_farts.py RAW_DIR`. Sprites from Chapter III onward and all stride cycles: `python3 tools/build_extra.py RAW_DIR` (writes atlas2).
 - Chapter I sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.
 
 ## Backlog
 1. Swap in the Suno music for `stage` and `boss`.
 2. New enemies and a new boss for the descent. Below depth 12 the Countess's household joins the four common enemies and the brothers.
-3. Voice the Chapter II story scenes. Only the lines spoken during play are recorded.

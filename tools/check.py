@@ -86,8 +86,13 @@ try:
     exe=os.environ.get('CHROME') or next((x for x in('/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome') if os.path.exists(x)),None)
     b=p.chromium.launch(executable_path=exe,args=['--no-sandbox'])
     def page():
-      g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e,getattr(e,'stack','')[:300]));g.goto('http://localhost:8124/');g.wait_for_selector('#title:not([hidden])');return g
-    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True);t=c.new_page();t.goto('http://localhost:8124/');t.wait_for_selector('#title:not([hidden])');t.evaluate("start(Save.fresh())");t.wait_for_timeout(500);t.tap('#pausebtn');t.wait_for_timeout(200);m1=t.evaluate('G.mode');t.tap('#resume');t.wait_for_timeout(200);m2=t.evaluate('G.mode');ok&=m1=='pause' and m2=='play';print('PAUSE','ok' if m1=='pause' and m2=='play' else (m1,m2));c.close()
+      g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e,getattr(e,'stack','')[:300]));g.goto('http://localhost:8124/');g.click('#loading.ready');g.wait_for_selector('#loading',state='hidden');return g
+    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True);t=c.new_page();t.goto('http://localhost:8124/');t.tap('#loading.ready');t.wait_for_selector('#loading',state='hidden');t.evaluate("start(Save.fresh())");t.wait_for_timeout(500);t.tap('#pausebtn');t.wait_for_timeout(200);m1=t.evaluate('G.mode');t.tap('#resume');t.wait_for_timeout(200);m2=t.evaluate('G.mode');ok&=m1=='pause' and m2=='play';print('PAUSE','ok' if m1=='pause' and m2=='play' else (m1,m2));c.close()
+    # every line a character speaks in a scene has a recording, and the file is there
+    v=page().evaluate("""()=>{const C=['slinger','frankula','dracenstein','countess'],bad=[],ids=new Set(Object.keys(VOICES));let n=0;
+      const walk=(o,seen)=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o)&&C.includes(o[0])&&typeof o[1]==='string'){n++;const v=UI.voiceOf(o);if(!v)bad.push(o[0]+': '+o[1]);else if(!v.startsWith('vo_'))ids.add(v);return}for(const k of Object.values(o))walk(k,seen)};
+      const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3])walk(o,S);return [n,bad,[...ids]]}""")
+    lost=[i for i in v[2] if not os.path.exists(f'{ROOT}/assets/say/{i}.mp3')];ok&=not v[1] and not lost and v[0]>100;print('VOICES',f'ok, all {v[0]} scene lines speak' if not v[1] and not lost else ('silent:',v[1],'missing files:',lost))
     r=page().evaluate(REACH);need=set('cat1 cat2 cat3 cat4 cat5 cat6 vial1 vial2 gas spatter cp1 cp2 cp3 frank lab2 drac'.split())
     miss=need-set(r['all_from_cp2'].split());early=set(r['start'].split())&{'cp3','lab2','drac','cat3','cat5','cat6','vial2'}
     ok&=not miss and not early;print('REACH','ok' if not miss else f'cannot reach {miss}','| gating','ok' if not early else f'{early} open too early')

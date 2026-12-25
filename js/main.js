@@ -67,4 +67,4 @@ let last=0,acc=0;
 function loop(n){requestAnimationFrame(loop);const d=Math.min(100,n-last);last=n;if(G.mode!=='play'||G.manual)return;acc+=d;let k=0;while(acc>=1000/60&&k<5){tick();acc-=1000/60;k++;if(G.mode!=='play')break}if(k===5)acc=0;if(G.hero){draw();UI.hud()}}
 (async()=>{In.bindTouch();wire();document.body.classList.toggle('touch',In.touch);layout();addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
   const L=['atlas','stone','sky','aqueduct','sewer','lab','log','guts','porcelain','atlas2','dusk'];let n=0;try{await loadImages(L,()=>{n++;el('bar').style.width=n/L.length*100+'%'})}catch(e){el('loadmsg').textContent='Some art did not load. Reload the page.';return}
-  for(const[id,s,i]of[['caticon','prop',8]])UI.icon(el(id),s,i);el('loading').hidden=true;UI.title();requestAnimationFrame(loop)})();
+  for(const[id,s,i]of[['caticon','prop',8]])UI.icon(el(id),s,i);UI.opening();requestAnimationFrame(loop)})();

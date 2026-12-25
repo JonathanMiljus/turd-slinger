@@ -1,0 +1,169 @@
+[
+ {
+  "take": "story_slinger_a",
+  "who": "slinger",
+  "lines": [
+   "They took a cat.",
+   "That was a mistake.",
+   "No.",
+   "Ask your brother.",
+   "I’ve had enough.",
+   "This is going to be unpleasant.",
+   "There you are.",
+   "There’s a hole.",
+   "Not for long.",
+   "It’s full.",
+   "I don’t like it.",
+   "I’ll see to it."
+  ]
+ },
+ {
+  "take": "story_slinger_b",
+  "who": "slinger",
+  "lines": [
+   "Occupied.",
+   "Somebody had to do it.",
+   "You again.",
+   "Move.",
+   "That isn’t what it’s for.",
+   "Find what.",
+   "What was its name.",
+   "They do that.",
+   "I believe it.",
+   "You’d never get up.",
+   "I’ll stand."
+  ]
+ },
+ {
+  "take": "story_slinger_c",
+  "who": "slinger",
+  "lines": [
+   "Then I have work to do.",
+   "Someone down here slept well.",
+   "That ends today.",
+   "Once. People were happy.",
+   "So have I.",
+   "Hello.",
+   "You said that last time.",
+   "It’s morning.",
+   "Not for me.",
+   "Every morning.",
+   "Nobody ever has."
+  ]
+ },
+ {
+  "take": "story_frankula_a",
+  "who": "frankula",
+  "lines": [
+   "What cat?",
+   "Brother… if we are dead… why am I still hungry?",
+   "I came back, brother. I still feel funny.",
+   "Brother? Why are you crying?",
+   "He says everyone is owed one, brother. A shitty day.",
+   "Those were slow days, brother.",
+   "Brother, who made these stairs?",
+   "Did they understand?",
+   "Brother, there are many chairs here, and they all have holes.",
+   "Who sat in them?",
+   "That sounds nice, brother."
+  ],
+  "join": [
+   1
+  ]
+ },
+ {
+  "take": "story_frankula_b",
+  "who": "frankula",
+  "lines": [
+   "Brother says I am to guard the passage. He did not say how long.",
+   "That is what the doctors told him.",
+   "I feel better, actually.",
+   "He wiped his feet, brother.",
+   "Is that when your trouble began, brother?",
+   "He has a point, brother.",
+   "I like both of you.",
+   "Am I in it, brother?",
+   "How long did you hold it, brother?",
+   "Brother, I found a mushroom."
+  ]
+ },
+ {
+  "take": "story_frankula_c",
+  "who": "frankula",
+  "lines": [
+   "I know that now.",
+   "Would you, brother?",
+   "Does he ever take a day off?",
+   "Was he well, brother?",
+   "I had soup.",
+   "Hello.",
+   "He greeted me back, brother.",
+   "He did say that.",
+   "You look rested, brother.",
+   "Same time tomorrow?"
+  ]
+ },
+ {
+  "take": "story_dracenstein_a",
+  "who": "dracenstein",
+  "lines": [
+   "You sentimental creatures. You slaughter cattle by the thousands, yet mourn a single insignificant feline.",
+   "Tell me, magician. Do you understand what it means to hunger for three hundred years? To consume without relief?",
+   "Frankula. Bring him to my laboratory. I require only the lower half.",
+   "I will open you, and I will find it, and I will be whole.",
+   "Enough. FRANKULA!",
+   "Three hundred years. And now… something moves.",
+   "Because it is beautiful, you imbecile.",
+   "He is following us down. What can he possibly want?",
+   "I have had three hundred years of them."
+  ]
+ },
+ {
+  "take": "story_dracenstein_b",
+  "who": "dracenstein",
+  "lines": [
+   "Do you know what this place is, magician? Everything that was ever held back comes here. Grudges. Grief. Dinner.",
+   "The Order of the Long Sitting. They swore not to rise until they understood.",
+   "Their legs went to sleep, Frankula.",
+   "Thrones, Frankula.",
+   "Everyone. Eventually.",
+   "A Master sat below the world and saw to it that every creature had its shitty day. Only one. And then it passed.",
+   "And when he left, nothing passed. Not for anyone. Not for me.",
+   "I came down here to find it.",
+   "What you took from me. Three hundred years we were together, and you never once asked its name.",
+   "Gerald."
+  ]
+ },
+ {
+  "take": "story_dracenstein_c",
+  "who": "dracenstein",
+  "lines": [
+   "He is not here. He has gone on ahead.",
+   "This is the Porcelain Court. Kings have wept here.",
+   "I saw. Somehow that is worse.",
+   "The last throne lies below us. Its Master rose from it three hundred years ago and never returned.",
+   "Frankula. Say that again, slowly.",
+   "The seat is empty, magician, and I mean to have it. I have trained for this all my life.",
+   "Whose side are you on?",
+   "Sit, then. It was always going to be you.",
+   "We all are, Frankula. He has simply been early.",
+   "How far down does it go?"
+  ]
+ },
+ {
+  "take": "story_dracenstein_d",
+  "who": "dracenstein",
+  "lines": [
+   "That is not a mushroom.",
+   "He never smiles. Have you noticed?",
+   "I dreamt of Gerald.",
+   "He was enormous.",
+   "We meet again, magician. I have had time to prepare.",
+   "Do not greet him, Frankula.",
+   "This time I shall not be moved.",
+   "It is midnight.",
+   "Again. He has done it again.",
+   "One day, magician, you will run out."
+  ]
+ }
+]
