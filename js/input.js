@@ -1,0 +1,33 @@
+// One control state fed by touch, keyboard and gamepad. Game code only reads In.x, In.y, In.fire and In.hit('jump').
+const In={x:0,y:0,fire:false,held:{},edge:{},touch:matchMedia('(pointer:coarse)').matches,rot:false,
+  hit(k){const v=this.edge[k];this.edge[k]=0;return !!v},
+  press(k){this.held[k]=true;this.edge[k]=7},release(k){this.held[k]=false},
+  tick(){for(const k in this.edge)if(this.edge[k]>0)this.edge[k]--;this.pad();
+    const h=this.held;let x=(h.right?1:0)-(h.left?1:0),y=(h.down?1:0)-(h.up?1:0);
+    if(this.stick){x=this.stick.x;y=this.stick.y}if(this.gp&&(this.gp.x||this.gp.y)){x=this.gp.x;y=this.gp.y}
+    this.x=x;this.y=y;this.fire=!!h.fire||!!this.gpFire},
+  clear(){this.held={};this.edge={};this.stick=null},
+  pad(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);if(!p){this.gp=null;this.gpFire=false;return}
+    const b=i=>p.buttons[i]&&p.buttons[i].pressed,d=v=>Math.abs(v)>.35?v:0;
+    this.gp={x:d(p.axes[0])||((b(15)?1:0)-(b(14)?1:0)),y:d(p.axes[1])||((b(13)?1:0)-(b(12)?1:0))};this.gpFire=b(2)||b(7);
+    this.pv=this.pv||{};for(const[i,k]of[[0,'jump'],[1,'dash'],[5,'dash'],[3,'reckon'],[4,'spell'],[9,'pause']]){if(b(i)&&!this.pv[i])this.press(k);if(!b(i)&&this.pv[i])this.release(k);this.pv[i]=b(i)}},
+};
+{const K={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyJ:'fire',KeyX:'fire',KeyK:'jump',Space:'jump',KeyZ:'jump',KeyL:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyC:'dash',KeyQ:'spell',KeyE:'spell',KeyF:'reckon',KeyR:'reckon',Escape:'pause',KeyP:'pause',Enter:'ok'};
+ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=K[e.code];if(!k)return;if(e.target.tagName!=='BUTTON'||k!=='ok'&&e.code!=='Space')e.preventDefault();if(!e.repeat){In.press(k);UI.key(k)}});
+ addEventListener('keyup',e=>{const k=K[e.code];if(k)In.release(k)});addEventListener('blur',()=>In.clear());}
+In.bindTouch=function(){
+  const $=i=>document.getElementById(i),zone=$('stick'),nub=$('nub'),base=$('base');let id=null,ox=0,oy=0;const put=()=>base.style.transform=`translate(${ox-zone.offsetLeft}px,${oy-zone.offsetTop}px)`;
+  const loc=e=>{const r=$('stage').getBoundingClientRect();return In.rot?[e.clientY-r.top,r.right-e.clientX]:[e.clientX-r.left,e.clientY-r.top]};
+  const mv=e=>{if(e.pointerId!==id)return;const[x,y]=loc(e);let dx=x-ox,dy=y-oy;const m=Math.hypot(dx,dy),R=44;if(m>R){ox+=dx*(1-R/m);oy+=dy*(1-R/m);dx*=R/m;dy*=R/m;put()}
+    nub.style.transform=`translate(${dx}px,${dy}px)`;const s=v=>Math.abs(v)<.3?0:v;In.stick={x:s(dx/R),y:s(dy/R)};e.preventDefault()};
+  zone.addEventListener('pointerdown',e=>{if(id!==null)return;In.usedTouch(e);id=e.pointerId;try{zone.setPointerCapture(id)}catch(_){}[ox,oy]=loc(e);put();base.classList.add('on');mv(e)});
+  zone.addEventListener('pointermove',mv);
+  const up=e=>{if(e.pointerId!==id)return;id=null;In.stick=null;nub.style.transform='';base.classList.remove('on');base.style.transform=''};
+  zone.addEventListener('pointerup',up);zone.addEventListener('pointercancel',up);
+  document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,off=()=>{b.classList.remove('on');In.release(k)};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();In.usedTouch(e);try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');In.press(k);UI.key(k)});
+    b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
+  document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
+  for(const t of ['touchmove','gesturestart','dblclick'])document.addEventListener(t,e=>{if(!e.target.closest('.scroll,input'))e.preventDefault()},{passive:false});
+};
+In.usedTouch=function(e){if(e.pointerType==='touch'&&!this.touch){this.touch=true}document.body.classList.toggle('touch',this.touch)};

@@ -1,0 +1,41 @@
+# The Turd Slinger: guide for coding agents (Codex, Claude, others)
+
+Phone-first landscape web game. Plain HTML, CSS and JavaScript. No build step, no framework, no dependencies.
+Run: `python3 -m http.server` in this folder, open http://localhost:8000. Hosting is copying the folder.
+
+## Read only what the task needs
+| Task | Open |
+|---|---|
+| Jump, speed, HP, spell cost, music loop points | `js/config.js` |
+| Rooms, ledges, enemies, cats, secrets, dialogue, hints | `js/level1.js` (all data, coordinates in tiles) |
+| Hero moves, spell damage, the Reckoning | `js/hero.js` |
+| Common enemies and their projectiles | `js/foes.js` |
+| Frankula and Dracenstein | `js/bosses.js` |
+| Cutscenes, arena gates, ending | `js/story.js` |
+| HUD, menus, pause map | `js/ui.js`, `index.html`, `style.css` |
+| Touch, keyboard, gamepad | `js/input.js` |
+| Save format and save codes | `js/save.js` |
+| Filth effects (ropes, stains, splats, lens), tiles, collision, camera | `js/engine.js` |
+| Sound effects and music player | `js/audio.js` |
+| Boot, items, main loop, draw order | `js/main.js` |
+
+Never open `js/sprites.js` (generated numbers) or anything in `assets/`.
+
+## Rules
+- Scripts share one global scope and load in the order listed in `index.html`. State lives in `G`.
+- World units are game pixels: 16 per tile, 270 high on screen. A body is `{x: centre, y: feet, w, h}`. Logic runs at a fixed 60 ticks a second.
+- Hero limits: single jump 4 tiles up and 5 across, double jump 7 up. Keep required gaps inside that.
+- Keep save compatibility: add fields to `Save.fresh()`. `Save.F` bits are the code format, so changing them breaks old codes.
+- Tone: everyone is completely serious, and the magic is violent, obscene and fecal. Never wink. The hero speaks in short sentences. Silence and one fly come before the Reckoning.
+- Edit in place with small patches. Do not reformat, minify or bundle.
+
+## Check your work
+`python3 tools/check.py` proves every item is reachable, the ability gates hold, and a bot can fight both bosses.
+
+## Assets
+- New music: `python3 tools/loop_music.py song.mp3 stage`, then paste the printed start and end into `MUSIC` in `js/config.js`. Names in use: title, stage, boss, victory.
+- New sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.
+
+## Backlog
+1. Swap in the Suno tracks `TS_01_Aqueduct_Stage` (stage) and `TS_02_Boss_Fight` (boss).
+2. Chapter II as `js/level2.js` with the same shape as `level1.js`, plus a level picker in `js/main.js`.

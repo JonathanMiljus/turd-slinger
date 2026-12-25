@@ -1,0 +1,53 @@
+// DOM layer: HUD, dialogue, title, pause, save codes, results.
+const el=id=>document.getElementById(id);
+const UI={
+  show(id){for(const s of ['title','pause','codes','results'])el(s).hidden=s!==id;document.body.classList.toggle('playing',!id)},
+  hud(){const p=G.hero;if(!p)return;const set=(k,v)=>{if(this['_'+k]!==v){this['_'+k]=v;return true}};
+    if(set('hp',Math.ceil(p.hp/p.max*200)))el('hp').style.width=p.hp/p.max*100+'%';if(set('mx',p.max))el('hpw').style.width=118*p.max/100+'px';
+    if(set('bi',Math.round(p.bile)))el('bile').style.width=p.bile+'%';if(set('ra',Math.floor(p.rage))){el('rage').style.width=p.rage+'%';document.body.classList.toggle('ready',p.rage>=100)}
+    const L=spells(),s=L[p.spell]||L[0];if(set('sp',s.id+L.length)){el('spname').textContent=s.name;this.icon(el('spicon'),'fx',s.icon);document.body.classList.toggle('hasspell',L.length>1);this.icon(el('btnicon'),'fx',s.icon)}
+    if(set('ct',G.save.cats))el('cats').textContent=bits(G.save.cats)+' / 7';
+    if(this.bossF&&set('bh',Math.ceil(this.bossF.hp)))el('bossbar').style.width=this.bossF.hp/this.bossF.max*100+'%';if(this.bossF&&set('bs',Math.round(this.bossF.soil)))el('bosssoil').style.width=this.bossF.soil/this.bossF.soilMax*100+'%'},
+  icon(c,sheet,i){const[x,y,w,h]=FRAMES[sheet][i],g=c.getContext('2d'),k=Math.min(c.width/w,c.height/h);g.clearRect(0,0,c.width,c.height);g.drawImage(IMG.atlas,x,y,w,h,(c.width-w*k)/2,(c.height-h*k)/2,w*k,h*k)},
+  boss(f){this.bossF=f;el('boss').hidden=!f;if(f)el('bossname').textContent=f.name},
+  say(s){const n=el('hint');clearTimeout(this.ht);n.textContent=s;n.classList.toggle('on',!!s);if(s)this.ht=setTimeout(()=>n.classList.remove('on'),5200)},
+  caption(s){el('caption').textContent=s;el('caption').classList.toggle('on',!!s)},
+  talk(lines,done){G.cut={lines,i:-1,done};In.clear();document.body.classList.add('cut');this.say('');this.next()},
+  next(){const c=G.cut;if(!c)return;if(this.full&&this.shown<this.full.length){this.shown=this.full.length;el('line').textContent=this.full;return}
+    c.i++;if(c.i>=c.lines.length)return this.endTalk();const[who,txt,snd]=c.lines[c.i];Snd.hush();
+    if(snd)snd.startsWith('vo_')?Snd.voice(snd):Snd.play(snd);else Snd.play('ui');
+    const f=el('face');f.hidden=!who;if(who)f.style.backgroundImage=`url(assets/face_${who}.webp)`;el('who').textContent={slinger:'The Turd Slinger',frankula:'Frankula',dracenstein:'Dracenstein'}[who]||'';el('talk').hidden=false;el('talk').classList.toggle('right',who==='frankula'||who==='dracenstein');
+    this.full=txt;this.shown=0;c.age=0},
+  talkStep(){const c=G.cut;if(!c||!this.full)return;c.age++;if(this.shown<this.full.length){this.shown=Math.min(this.full.length,this.shown+1.1);el('line').textContent=this.full.slice(0,Math.floor(this.shown))}},
+  endTalk(){const c=G.cut;if(!c)return;G.cut=null;this.full=null;el('talk').hidden=true;document.body.classList.remove('cut');In.clear();Snd.hush();c.done&&c.done()},
+  key(k){if(G.cut){if(G.cut.age>8&&(k==='ok'||k==='jump'||k==='fire'))this.next();if(k==='pause')this.endTalk();return}if(k==='pause'){if(G.mode==='play')this.pause();else if(G.mode==='pause')this.resume()}},
+  title(){G.mode='title';G.hero=null;this.boss(null);this.show('title');const s=Save.load();el('continue').hidden=!s;el('new').classList.toggle('main',!s);el('erase').hidden=true;if(s)el('contnote').textContent=`${bits(s.cats)} of 7 cats · ${this.clock(s.time)}`;el('contnote').hidden=!s;Snd.music('title')},
+  clock:t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`,
+  pause(){if(G.mode!=='play'||G.hero.dead)return;G.mode='pause';In.clear();this.show('pause');Snd.duck(.3);this.map();el('mapnote').textContent=`${bits(G.save.cats)} of 7 cats · ${bits(G.save.vials)} of 2 heart vials · ${G.save.deaths} deaths · ${this.clock(G.time)}`},
+  resume(){G.mode='play';this.show(null);Snd.duck(1)},
+  map(){const c=el('map'),g=c.getContext('2d'),k=3;c.width=LW*k;c.height=LH*k;g.fillStyle='#0b0814';g.fillRect(0,0,c.width,c.height);
+    for(const key of G.seen){const cxi=key%50,cyi=Math.floor(key/50);for(let j=0;j<8;j++)for(let i=0;i<8;i++){const x=cxi*8+i,y=cyi*8+j;if(x>=LW||y>=LH)continue;const t=map[y*LW+x];
+      g.fillStyle=t===1?'#1d1830':t===3?'#c98a3c':t===5?'#7fd3ff':t===2?'#8e86b8':x>=226?'#5b2347':y>43&&x>70&&x<169?'#2f5a34':'#36407a';g.fillRect(x*k,y*k,k,k)}}
+    const dot=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x*k,y*k,r,0,7);g.fill()},seen=(x,y)=>G.seen.has(Math.floor(y/8)*50+Math.floor(x/8));
+    for(const s of LEVEL.sanctums)if(seen(s.x,s.y-1)){g.fillStyle='#8dff6a';g.fillRect(s.x*k-5,s.y*k-13,10,13)}
+    LEVEL.cats.forEach((q,i)=>{if(seen(q.x,q.y-1)&&!(G.save.cats>>i&1))dot(q.x,q.y-1,5,'#ffd27a')});
+    dot(G.hero.x/T,G.hero.y/T-1,8,'#fff');dot(G.hero.x/T,G.hero.y/T-1,5,'#ff2f4e');const sc=el('mapwrap');sc.scrollLeft=(G.hero.x/T/LW)*sc.scrollWidth-sc.clientWidth/2},
+  codes(from){this.from=from;this.show('codes');const c=G.save&&from==='pause'?Save.code():(Save.load()?(()=>{const g=G.save,t=G.time;G.save=Save.load();G.time=G.save.time;const r=Save.code();G.save=g;G.time=t;return r})():null);el('codebox').hidden=!c;el('code').textContent=c||'';el('codemsg').textContent='';el('codein').value=''},
+  results(){G.mode='results';this.show('results');const s=G.save,n=bits(s.cats),t=G.time;const r=n===7&&s.deaths===0?'Porcelain Archmage':n===7?'Friend of All Strays':s.deaths===0?'Untouched by the Undead':t<600?'Swift Relief':'Reluctant Protector';
+    el('rank').textContent=r;el('rcats').textContent=n+' of 7';el('rdeaths').textContent=s.deaths;el('rtime').textContent=this.clock(t)},
+};
+function wire(){
+  const on=(id,f)=>el(id).addEventListener('click',e=>{Snd.init();Snd.play('ui');f(e)});
+  on('continue',()=>start(Save.load()));on('new',()=>{if(Save.load()&&el('erase').hidden){el('erase').hidden=false;return}start(Save.fresh(),true)});
+  on('erase',()=>start(Save.fresh(),true));on('codebtn',()=>UI.codes('title'));on('pcode',()=>{Save.write();UI.codes('pause')});
+  on('resume',()=>UI.resume());on('quit',()=>{Save.write();Snd.duck(1);UI.title()});on('codeback',()=>UI.from==='pause'?UI.show('pause'):UI.title());
+  on('copy',async()=>{try{await navigator.clipboard.writeText(el('code').textContent);el('codemsg').textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents(el('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);el('codemsg').textContent='Selected. Copy it by hand.'}});
+  on('load',()=>{const s=Save.parse(el('codein').value);if(!s){el('codemsg').textContent='That code does not read. Check each letter.';return}el('codein').blur();Snd.duck(1);start(s)});
+  for(const id of ['mute1','mute2'])on(id,()=>{Snd.mute(!Snd.muted);for(const i of['mute1','mute2'])el(i).textContent=Snd.muted?'Sound off':'Sound on'});
+  on('again',()=>{G.save.cp=3;UI.title()});on('full',()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;try{const p=f&&f.call(d);if(p&&p.then)p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}});
+  if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))el('full').hidden=true;
+  el('talk').addEventListener('pointerdown',e=>{if(!e.target.closest('#skip')&&G.cut&&G.cut.age>8){Snd.init();UI.next()}});el('skip').addEventListener('click',()=>UI.endTalk());
+  el('pausebtn').addEventListener('click',()=>UI.pause());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='play'&&!G.cut){UI.pause()}if(Snd.ctx)Snd.ctx.suspend()}else if(Snd.ctx)Snd.ctx.resume()});
+  addEventListener('pointerdown',()=>Snd.ctx&&Snd.ctx.state!=='running'&&Snd.ctx.resume());
+}
