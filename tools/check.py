@@ -87,7 +87,12 @@ try:
     b=p.chromium.launch(executable_path=exe,args=['--no-sandbox'])
     def page():
       g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e,getattr(e,'stack','')[:300]));g.goto('http://localhost:8124/');g.click('#loading.ready');g.wait_for_selector('#loading',state='hidden');return g
-    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True);t=c.new_page();t.goto('http://localhost:8124/');t.tap('#loading.ready');t.wait_for_selector('#loading',state='hidden');t.evaluate("start(Save.fresh())");t.wait_for_timeout(500);t.tap('#pausebtn');t.wait_for_timeout(200);m1=t.evaluate('G.mode');t.tap('#resume');t.wait_for_timeout(200);m2=t.evaluate('G.mode');ok&=m1=='pause' and m2=='play';print('PAUSE','ok' if m1=='pause' and m2=='play' else (m1,m2));c.close()
+    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True);t=c.new_page();t.goto('http://localhost:8124/');t.tap('#loading.ready');t.wait_for_selector('#loading',state='hidden');t.evaluate("start(Save.fresh())");t.wait_for_timeout(500);t.tap('#pausebtn');t.wait_for_timeout(200);m1=t.evaluate('G.mode');t.tap('#resume');t.wait_for_timeout(1700);m2=t.evaluate('G.mode');ok&=m1=='pause' and m2=='play';print('PAUSE','ok' if m1=='pause' and m2=='play' else (m1,m2));c.close()
+    # the ledger: every page opens, and the plumbing works from every outhouse to every other
+    v=page().evaluate("""()=>{const bad=[];start(Object.assign(Save.fresh(),{cp:3,gas:1,spatter:1,weight:1,boss1:1}));G.manual=1;timers.length=0;if(G.cut)UI.endTalk();for(let k=0;k<400;k++)G.seen.add(k);
+      for(const t of['map','spells','ledger','options','controls']){UI.pause();Pause.go(t);Pause.frame();if(G.mode!=='pause')bad.push(t);UI.resume(true)}
+      LEVEL.sanctums.forEach((q,i)=>{G.foes=[];UI.pause();Pause.pick=i;if(!Pause.why()){Pause.flush();for(let k=0;k<40;k++)tick();if(G.save.cp!==i||Math.abs(G.hero.x-q.x*T)>60||Math.abs(G.hero.y-q.y*T)>8)bad.push('outhouse '+i)}else UI.resume(true)});return bad}""")
+    ok&=not v;print('LEDGER','ok' if not v else v)
     # every line a character speaks in a scene has a recording, and the file is there
     v=page().evaluate("""()=>{const C=['slinger','frankula','dracenstein','countess'],bad=[],ids=new Set(Object.keys(VOICES));let n=0;
       const walk=(o,seen)=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o)&&C.includes(o[0])&&typeof o[1]==='string'){n++;const v=UI.voiceOf(o);if(!v)bad.push(o[0]+': '+o[1]);else if(!v.startsWith('vo_'))ids.add(v);return}for(const k of Object.values(o))walk(k,seen)};

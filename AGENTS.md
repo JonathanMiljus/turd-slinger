@@ -16,7 +16,8 @@ Run: `python3 -m http.server` in this folder, open http://localhost:8000. Hostin
 | Common enemies and their projectiles | `js/foes.js` |
 | Frankula and Dracenstein | `js/bosses.js` |
 | Cutscenes, arena gates, ending | `js/story.js` |
-| HUD, menus, pause map | `js/ui.js`, `index.html`, `style.css` |
+| HUD, title, save codes, results | `js/ui.js`, `index.html`, `style.css` |
+| The pause screen (his ledger): map, travel, spells, foe records, options, controls | `js/pause.js`, `#pause` in `index.html` and `style.css` |
 | Touch, keyboard, gamepad | `js/input.js` |
 | Save format and save codes | `js/save.js` |
 | Filth effects (ropes, stains, splats, lens), tiles, collision, camera | `js/engine.js` |
@@ -40,6 +41,9 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 - Full screen is `Full` in `js/ui.js`. Phones that allow it enter by themselves when a game starts. iPhone browsers do not allow it, so there the button shows the Home Screen steps (`#home`). `manifest.webmanifest` makes the installed icon open with no browser.
 - After changing any script or the stylesheet, raise the `?v=` number in `index.html`, or phones keep the old files.
 - Readability first: stains hold about 1.3 seconds (`STAIN_HOLD` in `js/engine.js`), then dissolve into motes that fly to the hero. Nothing permanent may cover the path.
+- The pause screen is his ledger, a physical book. New pages go in as a `[data-leaf]` with a `[data-tab]` ribbon. Keep words off the stained margins, keep touch targets 40 px or more, and check 568x320, 844x390 and 1024x768. `Opt` holds the player's options, `Ledger` the lifetime counts (own storage keys, never part of save codes). A new enemy needs a row in `DAYS`.
+- `flourish(x, y, size, curls)` in `js/engine.js` is the scrollwork a death leaves in the air. It lasts half a second and is skipped when Gore is set to Less.
+- Outhouses he has used are `G.save.huts` (bits). Without it, every outhouse up to `cp` counts.
 - Edit in place with small patches. Do not reformat, minify or bundle.
 
 ## Check your work
@@ -50,6 +54,7 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 - Voices are one small file per line in `assets/say/`. Record several lines per take with long pauses.
   - Spoken during play: add the take to `TAKES` in `tools/build_voices.py`, run `python3 tools/build_voices.py RAW_DIR`, use the ids in `js/barks.js`.
   - Story scenes: add the take and its exact words to `tools/says.json`, run `python3 tools/build_says.py RAW_DIR`. Scenes find their recording by speaker and exact words (`SAYS` in `js/says.js`), so changing a line's text silences it until it is recorded again. `check.py` lists silent lines.
+- Ledger art: `python3 tools/build_ledger.py RAW_DIR` writes `assets/ui/`.
 - Opening screen: `#loading` in `index.html` and `style.css`, `UI.opening` in `js/ui.js`. Credits: Jacob Lash and Jonathan M. Miljuš.
 - Farts: `python3 tools/build_farts.py RAW_DIR`. Sprites from Chapter III onward and all stride cycles: `python3 tools/build_extra.py RAW_DIR` (writes atlas2).
 - Chapter I sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.

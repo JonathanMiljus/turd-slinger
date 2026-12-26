@@ -81,6 +81,6 @@ const Descent={
   bossDown(){const s=G.save,d=s.depth;this.beaten=1;s.downs++;s.ruined+=2;G.bolts.length=0;UI.boss(null);Snd.music(null);Bark.clear();G.hero.inv=9999;for(const f of G.foes)if(f.k==='frankula'&&f.st!=='sat'){f.hp=0;f.ghost=1;f.st='sat';f.t=0;f.vx=0}
     after(110,()=>UI.talk(TALES[d+'e']||Bark.deal('part'),()=>{setGates(G.arena,0);G.arena=null;G.boss=null;G.hero.inv=60;Snd.play('stone');Snd.music('stage');if(!s.weight)G.items.push({k:'relic',id:'weight',f:13,x:G.hero.x+60,y:LEVEL.arenas.deep.y*T-6,t:0});for(const q of[-1,1])G.items.push({k:'heart',x:clamp(G.hero.x+q*50,LEVEL.arenas.deep.x0*T+20,LEVEL.arenas.deep.x1*T),y:G.hero.y-50,vy:-2,t:0});s.met=d;Save.write();if(d===12)UI.say('He has a trade now. The descent goes on for as long as there are days to ruin.')}))},
   ruin(f){const s=G.save;s.ruined++;const m=Math.floor(s.ruined/25);if(m>G.mile){G.mile=m;UI.say(`${s.ruined} days ruined. ${Bark.deal('tally')}`)}},
-  next(){const s=G.save,p=G.hero,keep={rage:p.rage,spell:p.spell};s.depth++;s.best=Math.max(s.best,s.depth);s.cp=s.cats=s.walls=0;G.seen=new Set();this.enter();Object.assign(G.hero,keep);Snd.play('gas');Save.write()},
+  next(){const s=G.save,p=G.hero,keep={rage:p.rage,spell:p.spell};s.depth++;s.best=Math.max(s.best,s.depth);s.cp=s.cats=s.walls=0;delete s.huts;G.seen=new Set();this.enter();Object.assign(G.hero,keep);Snd.play('gas');Save.write()},
   enter(){this.load();this.beaten=G.save.met===G.save.depth;reset();if(this.beaten&&LEVEL.arenas.deep)setGates(LEVEL.arenas.deep,0);G.fade=40;this.arrive()},
 };

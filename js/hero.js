@@ -43,7 +43,7 @@ function heroStep(){const p=G.hero,s=G.save;
 }
 const onLedge=p=>{const j=Math.floor((p.y+1)/T);let l=0;for(const i of[Math.floor((p.x-p.w/2)/T),Math.floor((p.x+p.w/2-.01)/T)]){const t=tile(i,j);if(hard(t))return false;if(t===2)l=1}return l||G.movers.some(m=>Math.abs(p.x-m.x)<m.w/2&&Math.abs(p.y-m.y)<2)};
 function sling(ix,iy){const p=G.hero,L=spells(),s=L[p.spell]||L[0];if(p.bile<s.cost){if(!p.warn||G.t-p.warn>50){p.warn=G.t;float(p.x,p.y-56,'Not enough bile','#c8ff7a')}p.spell=0;return}
-  p.bile-=s.cost;p.cool=s.every;p.cast=16;
+  Ledger.sling({sling:1+form(s.id),spatter:5+2*form(s.id),weight:60}[s.id]);p.bile-=s.cost;p.cool=s.every;p.cast=16;
   let ax=Math.abs(ix)>.3?sgn(ix):0,ay=iy<-.45?-1:(iy>.45&&!p.ground?1:0);if(!ax&&!ay)ax=p.face;if(ay&&Math.abs(ix)<.42)ax=0;
   p.castUp=ay<0&&!ax?1:0;const m=Math.hypot(ax,ay);let dx=ax/m,dy=ay/m;const ox=p.x+(ax?p.face*19:p.face*3),oy=p.y-(p.castUp?52:ay>0?10:ay<0?42:31);
   // gentle aim help
@@ -75,18 +75,18 @@ function landed(b){if(b.k==='weight'){splat(b.x,b.y,18,true,6);splat(b.x,b.y-8,8
 // stains stick to whichever face of the stone was hit
 function surface(b,s){const px=b.x-b.vx,floor=b.vy>0&&!solidAt(px,b.y-b.vy-6)&&solidAt(px,b.y+4)&&!solidAt(b.x,Math.floor(b.y/T)*T-3);stain(floor?b.x:b.x-b.vx*.4,floor?Math.floor(b.y/T)*T+1:b.y-b.vy*.4,floor,s)}
 function breakWall(i,quiet){const w=LEVEL.walls[i];for(let y=w.y;y<w.y+w.h;y++)for(let x=w.x;x<w.x+w.w;x++){map[y*LW+x]=0;if(!quiet)rubble(x*T+8,y*T+8,3)}dirty();if(!quiet){G.save.walls|=1<<i;Snd.play('stone');G.shake=10;Save.write()}}
-function hurtHero(d,from,force){const p=G.hero;if(p.dead||G.cut||G.reck||(p.inv&&!force)||(force&&p.inv>CFG.hurtIframes-14&&d<900))return;
+function hurtHero(d,from,force){const p=G.hero;if(p.dead||G.cut||G.reck||(p.inv&&!force)||(force&&p.inv>CFG.hurtIframes-14&&d<900))return;Opt.thump(35);
   p.hp-=d;p.inv=CFG.hurtIframes;p.hurt=24;p.dash=0;p.rage=Math.min(100,p.rage+6);Snd.play('hurt');G.shake=Math.max(G.shake,6);G.flash=5;p.vx=from?-sgn(from-p.x)*2.6:0;p.vy=Math.min(p.vy,-2.8);
   if(p.hp<=0){p.hp=0;p.dead=1;p.vy=-3;G.save.deaths++;Save.write();Snd.play('die');Snd.duck(.15)}}
 // ---- the Reckoning: silence, one fly, then weather
-function reckon(){const p=G.hero;p.rage=0;let t=null,bd=1e9;for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){const d=Math.abs(f.x-p.x)-(f.boss?400:0);if(d<bd){bd=d;t=f}}
+function reckon(){const p=G.hero;p.rage=0;Ledger.d.reck++;Ledger.sling(9000);Opt.thump([60,60,160]);let t=null,bd=1e9;for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){const d=Math.abs(f.x-p.x)-(f.boss?400:0);if(d<bd){bd=d;t=f}}
   G.reck={t:0,who:t};Bark.clear();Snd.duck(0,.03);Snd.buzz(1.5,.1);p.vx=0;p.inv=400;UI.say('')}
 function reckStep(){const r=G.reck,p=G.hero;if(r.t===190&&r.wait-->0)return;r.t++; // the sky waits until he has finished speaking
   if(r.t===62){const q=Bark.verdict();r.wait=60;Snd.line(q[2]).then(s=>r.wait=s?Math.max(0,s*60-122):0);Snd.duck(0,.03);UI.caption('“'+q[1]+'”')}
   if(r.t>195){if(r.t===196){Snd.play('boom');Snd.fart('huge',1.1);Snd.duck(1,.05);UI.caption('')}G.shake=7;
     for(let q=0;q<2;q++){const big=Math.random()<.4;G.rain=G.rain||[];G.rain.push({x:G.cam.x+rnd(-40,G.view+40),y:G.cam.y-20,vx:rnd(-1,1),vy:rnd(8,12),i:big?2+(r.t>>1)%2:0,r:rnd(0,6),big})}
     if(r.t%40===0)Snd.fart(r.t%80?'w':'r',.7);
-    if(r.t%12===0){Snd.play('splat');for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){harm(f,13,16,0,true);splat(f.x+rnd(-f.w/2,f.w/2),f.y-rnd(4,f.h),5,Math.random()<.4,5)}if(G.lens.length<5)G.lens.push(lensSpot());for(const u of G.items)if(u.k==='urn'&&!u.gone&&onScreen(u))breakUrn(u)}
+    if(r.t%12===0){Snd.play('splat');for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){harm(f,13,16,0,true);splat(f.x+rnd(-f.w/2,f.w/2),f.y-rnd(4,f.h),5,Math.random()<.4,5)}if(Opt.gore&&G.lens.length<5)G.lens.push(lensSpot());for(const u of G.items)if(u.k==='urn'&&!u.gone&&onScreen(u))breakUrn(u)}
     G.bolts.length=0}
   if(G.rain){for(const d of G.rain){d.x+=d.vx;d.y+=d.vy;d.r+=.15;if(solidAt(d.x,d.y)&&d.y>G.cam.y+30){splat(d.x,d.y,2,d.big);if(Math.random()<.5)stain(d.x,Math.floor(d.y/T)*T+1,true,d.big?2:1.2);d.gone=1}}G.rain=G.rain.filter(d=>!d.gone&&d.y<G.cam.y+VH+30)}
   if(r.t>345){G.reck=null;G.rain=null;p.inv=50;Bark.answer()}}

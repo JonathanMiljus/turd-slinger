@@ -10,8 +10,8 @@ function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;
   const m=f.foul?1.6:1;f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5)*(LEVEL.gold||1))}
   if(!f.boss&&f.k!=='gargoyle')f.vx+=clamp(vx,-1,1)*.9;
   if(!f.foul){f.soil+=soil;if(f.soil>=f.soilMax){f.soil=f.soilMax;f.foul=f.boss?130:260;Snd.play('full');float(f.x,f.y-f.h-10,'BEFOULED','#c8ff5a');f.onFoul&&f.onFoul()}}
-  if(f.hp<=0){f.hp=0;f.onDeath?f.onDeath():killFoe(f)}}
-function killFoe(f){if(LEVEL.id>1)Descent.ruin(f);f.dead=1;f.t=0;f.vy=f.fly?-1:-2;f.vx=-f.face*.8;Snd.play('kill');splat(f.x,f.y-f.h/2,14,true,f.k==='gargoyle'||f.k==='skeleton'?0:18);stain(f.x,f.y-f.h*.5,false,1.3);if(!f.fly)stain(f.x,f.y+1,true,1.9);if(f.k==='gargoyle')rubble(f.x,f.y-20,10);if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
+  if(f.hp<=0){f.hp=0;if(f.boss){Ledger.kill(f.k);flourish(f.x,f.y-f.h*.55,2.2,10)}f.onDeath?f.onDeath():killFoe(f)}}
+function killFoe(f){Ledger.kill(f.k);flourish(f.x,f.y-f.h*.55,f.k==='gargoyle'?1.25:f.k==='bat'?.7:1);if(LEVEL.id>1)Descent.ruin(f);f.dead=1;f.t=0;f.vy=f.fly?-1:-2;f.vx=-f.face*.8;Snd.play('kill');splat(f.x,f.y-f.h/2,14,true,f.k==='gargoyle'||f.k==='skeleton'?0:18);stain(f.x,f.y-f.h*.5,false,1.3);if(!f.fly)stain(f.x,f.y+1,true,1.9);if(f.k==='gargoyle')rubble(f.x,f.y-20,10);if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
 function foeStep(){const p=G.hero;
   for(const f of G.foes){f.t++;if(f.flash)f.flash--;
     if(f.dead){f.vx*=.92;f.vy+=.3;if(f.dead<90||f.boss)moveBody(f);f.dead++;continue}

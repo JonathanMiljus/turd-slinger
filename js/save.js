@@ -3,7 +3,7 @@
 const Save={KEY:'turdslinger.save.v1',KEY2:'turdslinger.descent.v1',KEY3:'turdslinger.vespers.v1',key:ch=>ch===3?Save.KEY3:ch===2?Save.KEY2:Save.KEY,AB:'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
   fresh:()=>({cp:0,spatter:0,gas:0,weight:0,xp:{sling:0,spatter:0,weight:0},boss1:0,done:0,cats:0,vials:0,walls:0,deaths:0,time:0,seen:[]}),
   load(ch=UI.ch){try{const s=JSON.parse(localStorage.getItem(this.key(ch)));if(!s||typeof s.cp!=='number')return null;const f=this.fresh();return Object.assign(f,s,{xp:Object.assign(f.xp,s.xp)})}catch(e){return null}},
-  write(){const s=G.save;s.time=Math.round(G.time);s.seen=[...G.seen];try{localStorage.setItem(this.key(s.ch),JSON.stringify(s));localStorage.setItem('turdslinger.last',s.ch||1);return true}catch(e){return false}},
+  write(){const s=G.save;Ledger.write();s.time=Math.round(G.time);s.seen=[...G.seen];try{localStorage.setItem(this.key(s.ch),JSON.stringify(s));localStorage.setItem('turdslinger.last',s.ch||1);return true}catch(e){return false}},
   carry(){const s=this.load(1);return s&&s.done?s:null}, // finishing Chapter I lets him keep his spells below
   wipe(){try{localStorage.removeItem(this.key(G.save.ch))}catch(e){}},
   F:[['cp',2],['spatter',1],['gas',1],['weight',1],['boss1',1],['done',1],['cats',7],['vials',2],['walls',3],['deaths',7],['t4',13]], // 39 bits + 11 check

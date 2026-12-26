@@ -66,7 +66,7 @@ const splat=(x,y,n=5,big,blood)=>{part({sheet:'fx',i:big?5:4,x,y,life:big?20:14,
   for(let i=0;i<n*2;i++)part({c:DUNG[i%4],r:rnd(1.2,big?4.6:3),x,y,vx:rnd(-3.6,3.6),vy:rnd(-4.6,.6),g:.24,life:rnd(22,48),chunk:1});
   for(let i=0;i<n;i++)part({c:BILE[i%3],r:rnd(1,2.2),x,y,vx:rnd(-4.4,4.4),vy:rnd(-5,0),g:.22,life:rnd(16,36),drop:1});
   if(big||Math.random()<.4)for(let i=0;i<(big?4:1);i++)part({maggot:1,x,y,vx:rnd(-2,2),vy:rnd(-4,-1),g:.2,life:rnd(40,70),rot:rnd(0,6),vr:rnd(-.3,.3)});
-  if(blood)for(let i=0;i<blood;i++)part({c:i%3?'#7d0a16':'#b81626',r:rnd(.8,2.6),x,y,vx:rnd(-4.2,4.2),vy:rnd(-5.4,.4),g:.24,life:rnd(20,44),drop:1})};
+  if(blood&&Opt.gore)for(let i=0;i<blood;i++)part({c:i%3?'#7d0a16':'#b81626',r:rnd(.8,2.6),x,y,vx:rnd(-4.2,4.2),vy:rnd(-5.4,.4),g:.24,life:rnd(20,44),drop:1})};
 G.decals=[];
 // A stain lands hard, holds for STAIN_HOLD ticks, then the stone drinks it and green motes carry it home to the hero.
 const STAIN_HOLD=80,STAIN_MELT=34;
@@ -79,6 +79,14 @@ function drawDecals(g){for(const d of G.decals){if(G.mode==='play')d.t--;const m
   if(m<1)glow(g,d.x,d.y,20*d.s,'rgba(130,255,80,.7)',Math.sin(m*3.14)*.5);
   g.save();g.translate(d.x,d.y+(d.floor?0:(1-e)*12));g.scale(d.floor?1+(1-e)*.25:.55+e*.45,d.floor?.38*e+.01:e*.8+.2);spr(g,'fx',d.i,0,0,{mid:1,rot:d.rot,s:d.s,a:Math.min(.95,e*1.4)});g.restore()}
   G.decals=G.decals.filter(d=>d.t>0)}
+// A death signs itself: curling scrollwork of filth and blood whips out of the body, holds for a breath, then falls apart. Never longer than half a second.
+G.curls=[];const CURL=30;
+const flourish=(x,y,s=1,n=6)=>{if(!Opt.gore||G.curls.length>40)return;part({burst:1,x,y,life:16,s:.42*s,rot:rnd(0,6)});const tilt=rnd(-.16,.16); // mirrored pairs, fanned upward like the ornament on a page
+  for(let i=0;i<n;i++){const d=i%2?1:-1,j=i>>1;G.curls.push({x,y,t:-j*2,a:-Math.PI/2+tilt+d*[.3,1.02,1.72,.66,1.4][j%5],d,l:[58,50,36,42,30][j%5]*s*rnd(.92,1.1),w:[6.4,5.4,4.6,4.4,4][j%5]*Math.sqrt(s),red:j%3===1})}};
+function curlPts(c){const k=1-(1-clamp(c.t/11,0,1))**3,n=15,P=[];let x=c.x,y=c.y,a=c.a;const st=c.l*k/9;for(let i=0;i<n;i++){P.push([x,y]);const q=i/n;a+=c.d*(q<.42?-.07:.1+q*q*1.05);x+=Math.cos(a)*st*(1.15-q*.75);y+=Math.sin(a)*st*(1.15-q*.75)+(c.t>18?(c.t-18)*.02*i:0)}return P}
+function curlStep(){for(const c of G.curls){c.t++;if(c.t===22)for(const[i,q]of curlPts(c).entries())if(i%3===2)part({c:c.red?'#7d0a16':DUNG[i%4],r:rnd(1.3,2.8),x:q[0],y:q[1],vx:rnd(-.8,.8),vy:rnd(-1.2,.4),g:.24,life:rnd(16,28),[c.red?'drop':'chunk']:1})}G.curls=G.curls.filter(c=>c.t<CURL)}
+function drawCurls(g){for(const c of G.curls){if(c.t<1)continue;const P=curlPts(c),e=c.t<20?1:clamp((CURL-c.t)/10,0,1),n=P.length;g.lineCap=g.lineJoin='round';for(const[col,k,o]of c.red?[['#24040a',1.4,0],['#8d0f1f',1,0],['#e2455a',.24,-1]]:[['#1d0f04',1.4,0],['#5a3512',1,0],['#a87a2a',.3,-1]]){g.strokeStyle=col;for(let i=1;i<n;i++){g.lineWidth=Math.max(.5,c.w*k*e*(1-i/n*.72));g.beginPath();g.moveTo(P[i-1][0],P[i-1][1]+o);g.lineTo(P[i][0],P[i][1]+o);g.stroke()}}
+  const q=P[n-1];g.fillStyle=c.red?'#8d0f1f':'#5a3512';g.beginPath();g.arc(q[0],q[1],c.w*.62*e,0,7);g.fill()}}
 G.motes=[];
 function moteStep(){const p=G.hero;for(const m of G.motes){m.t++;const dx=p.x-m.x,dy=p.y-26-m.y,d=Math.hypot(dx,dy)||1,k=Math.min(.6,m.t*.016);m.vx+=dx/d*k;m.vy+=dy/d*k;const v=Math.hypot(m.vx,m.vy);if(v>7){m.vx*=7/v;m.vy*=7/v}m.x+=m.vx;m.y+=m.vy;if(d<13||m.t>90)m.gone=1}G.motes=G.motes.filter(m=>!m.gone)}
 function drawMotes(g){for(const m of G.motes){glow(g,m.x,m.y,6,'rgba(170,255,90,.95)',.85);g.strokeStyle='rgba(190,255,120,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x-m.vx*2.4,m.y-m.vy*2.4);g.stroke()}}
@@ -104,7 +112,8 @@ const blast=(x,y,r)=>part({ring:r,x,y,life:18,c:'#b6ff4a'});
 function float(x,y,s,c='#ffe9b0'){part({txt:s,x,y,vy:-.5,life:44,c})}
 function stepParts(){const P=G.parts;let n=0;for(const p of P){p.t++;p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;if(p.grow)p.s+=p.grow;if((p.drop||p.chunk||p.maggot)&&!p.stuck&&p.vy>0&&solidAt(p.x,p.y)&&!solidAt(p.x,Math.floor(p.y/T)*T-3)){p.stuck=1;p.y=Math.floor(p.y/T)*T+1;p.vx=p.vy=p.g=p.vr=0;p.life=p.t+(p.maggot?34:18)}if(p.t<p.life)P[n++]=p}P.length=n}
 function drawParts(g){for(const p of G.parts){const k=1-p.t/p.life;
-  if(p.sheet)spr(g,p.sheet,p.i,p.x,p.y,{mid:p.mid,s:p.s,rot:p.rot,a:p.fade?k*.75:Math.min(1,k*2.5),add:p.add,flip:p.flip});
+  if(p.burst){const im=IMG['ui/splat'],w=im.width*p.s*(1.15-.45*k*k);g.save();g.globalAlpha=Math.min(1,k*2.2);g.translate(p.x,p.y);g.rotate(p.rot);g.drawImage(im,-w/2,-w/2,w,w*im.height/im.width);g.restore()}
+  else if(p.sheet)spr(g,p.sheet,p.i,p.x,p.y,{mid:p.mid,s:p.s,rot:p.rot,a:p.fade?k*.75:Math.min(1,k*2.5),add:p.add,flip:p.flip});
   else if(p.ring){g.globalAlpha=k;g.strokeStyle=p.c;g.lineWidth=5*k+1;g.beginPath();g.arc(p.x,p.y,p.ring*(1-k*k*.8),0,7);g.stroke();g.globalAlpha=1}
   else if(p.maggot){g.save();g.globalAlpha=Math.min(1,k*3);g.translate(p.x,p.y);g.rotate(p.rot);const q=Math.sin(p.t*.6)*1.4;g.lineCap='round';g.strokeStyle='#3a2a12';g.lineWidth=3.4;g.beginPath();g.moveTo(-3.4,0);g.quadraticCurveTo(0,q-1.6,3.4,0);g.stroke();g.strokeStyle='#efe2b8';g.lineWidth=2.2;g.stroke();g.restore()}
   else if(p.drop){g.globalAlpha=Math.min(1,k*2);g.strokeStyle=p.c;g.lineCap='round';g.lineWidth=p.r*1.9;g.beginPath();g.moveTo(p.x-(p.stuck?p.r:0),p.y);g.lineTo(p.x+(p.stuck?p.r:-p.vx*.9),p.y-p.vy*.9);g.stroke();g.globalAlpha=1}

@@ -6,14 +6,15 @@ const Snd={ctx:null,buf:{},mus:null,want:null,muted:false,
     const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     const c=this.ctx=new A();this.master=c.createGain();this.master.connect(c.destination);
-    this.mg=c.createGain();this.mg.connect(this.master);
-    const comp=c.createDynamicsCompressor();comp.connect(this.master);this.sg=c.createGain();this.sg.gain.value=.55;this.sg.connect(comp);
+    this.mv=c.createGain();this.mv.connect(this.master);this.mg=c.createGain();this.mg.connect(this.mv);this.vv=c.createGain();this.vv.connect(this.master);this.fv=c.createGain();this.fv.connect(this.master);
+    const comp=c.createDynamicsCompressor();comp.connect(this.fv);this.sg=c.createGain();this.sg.gain.value=.55;this.sg.connect(comp);
     const n=c.createBuffer(1,c.sampleRate,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=n;
-    this.mute(this.muted);c.resume();if(this.want)this.music(this.want,true);
+    this.levels();this.mute(this.muted);c.resume();if(this.want)this.music(this.want,true);
     for(const v of ['vo_day','vo_cat','vo_brother','vo_conquered'])this.load(v+'.mp3');
     this.load('farts.mp3');this.ready(['r1',...Object.values(QUIPS).flat().map(q=>q[2])]);
   },
   load(f){ return this.buf[f]||(this.buf[f]=fetch('assets/'+f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).catch(e=>{delete this.buf[f];return null})) },
+  levels(){if(!this.ctx)return;const c=this.ctx.currentTime;for(const[n,k]of[['mv','music'],['vv','voice'],['fv','fx']])this[n].gain.setTargetAtTime(Opt[k],c,.03)},
   mute(m){this.muted=m;if(this.ctx)this.master.gain.value=m?0:1},
   async music(id,force){ if(this.want===id&&!force)return;this.want=id;if(!this.ctx)return;
     const c=this.ctx,old=this.mus;this.mus=null;
@@ -24,11 +25,11 @@ const Snd={ctx:null,buf:{},mus:null,want:null,muted:false,
     s.start();this.mus={s,g,id};
   },
   duck(v,t=.08){ if(this.ctx)this.mg.gain.setTargetAtTime(v,this.ctx.currentTime,t) },
-  async voice(id){ if(!this.ctx)return;const k=this.tk=(this.tk||0)+1,b=await this.load(id+'.mp3');if(!b||this.tk!==k)return;this.hush();const s=this.ctx.createBufferSource(),g=this.ctx.createGain();g.gain.value=1.1;s.buffer=b;s.connect(g);g.connect(this.master);s.start();this.vo=s;
+  async voice(id){ if(!this.ctx)return;const k=this.tk=(this.tk||0)+1,b=await this.load(id+'.mp3');if(!b||this.tk!==k)return;this.hush();const s=this.ctx.createBufferSource(),g=this.ctx.createGain();g.gain.value=1.1;s.buffer=b;s.connect(g);g.connect(this.vv);s.start();this.vo=s;
     this.duck(.35);s.onended=()=>{if(this.vo===s){this.vo=null;if(!G.reck)this.duck(1,.4)}} },
   // one spoken line, assets/say/<id>.mp3. Each is its own small file, so a phone never has to unpack minutes of speech at once.
   // If the player has moved on before it arrives, it stays quiet instead of talking over the next line.
-  async line(id){ const d=VOICES[id]||2;if(!this.ctx||this.muted)return d;const k=this.tk=(this.tk||0)+1,b=await this.load('say/'+id+'.mp3');if(!b||this.tk!==k)return d;this.hush();const s=this.ctx.createBufferSource(),g=this.ctx.createGain();g.gain.value=1.15;s.buffer=b;s.connect(g);g.connect(this.master);s.start();this.vo=s;
+  async line(id){ const d=VOICES[id]||2;if(!this.ctx||this.muted)return d;const k=this.tk=(this.tk||0)+1,b=await this.load('say/'+id+'.mp3');if(!b||this.tk!==k)return d;this.hush();const s=this.ctx.createBufferSource(),g=this.ctx.createGain();g.gain.value=1.15;s.buffer=b;s.connect(g);g.connect(this.vv);s.start();this.vo=s;
     if(!G.reck)this.duck(.4);s.onended=()=>{if(this.vo===s){this.vo=null;if(!G.reck)this.duck(1,.4)}};return b.duration },
   ready(ids){ if(this.ctx)for(const i of ids)if(i)this.load('say/'+i+'.mp3') },
   drop(ids){ for(const i of ids)delete this.buf['say/'+i+'.mp3'] },
@@ -69,6 +70,7 @@ const Snd={ctx:null,buf:{},mus:null,want:null,muted:false,
       case'step':this.hiss(520*r,160,.05,{v:.1});this.tone(88*r,52,.05,{type:'sine',v:.1});break;
       case'stomp':this.tone(74*r,30,.24,{type:'sine',v:.5});this.hiss(420,70,.2,{v:.24});break;
       case'skid':this.hiss(1500*r,420,.16,{v:.1,type:'bandpass',Q:.9});break;
+      case'page':this.hiss(2600*r,900,.16,{v:.2,type:'bandpass',Q:.6});this.hiss(1200*r,3400,.13,{v:.13,at:.09,type:'bandpass',Q:.7});break;
       case'ui':this.tone(660,880,.06,{v:.07});break;
     }},
   buzz(d,v=.13){ const c=this.ctx;if(!c)return;const t=c.currentTime,o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),b=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.value=185;l.frequency.value=7;lg.gain.value=22;l.connect(lg);lg.connect(o.frequency);b.type='bandpass';b.frequency.value=900;b.Q.value=1.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.12);g.gain.linearRampToValueAtTime(v*.5,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);o.connect(b);b.connect(g);g.connect(this.sg);o.start(t);l.start(t);o.stop(t+d);l.stop(t+d) },

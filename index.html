@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07050e">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Grenze+Gotisch:wght@700&family=Jost:wght@400;500&display=swap">
 <link rel="icon" type="image/webp" href="assets/icon.webp"><link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Turd Slinger">
-<link rel="preload" as="image" href="assets/opening.webp"><link rel="stylesheet" href="style.css?v=6">
+<link rel="preload" as="image" href="assets/opening.webp"><link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="stage">
@@ -19,7 +19,7 @@
     <div id="boss" hidden><span id="bossname"></span><div class="b"><i id="bossbar"></i></div><div class="b soil"><i id="bosssoil"></i></div></div>
     <button id="pausebtn" aria-label="Pause and map"><span></span><span></span></button>
   </div>
-  <div id="hint"></div><div id="caption"></div><div id="shout"></div><div id="card"></div>
+  <div id="hint"></div><div id="caption"></div><div id="shout"></div><div id="card"></div><div id="count"></div>
   <div id="bark"><b id="barkwho"></b><span id="barkline"></span></div>
   <div id="controls">
     <div id="stick"><div id="base"><div id="nub"></div></div></div>
@@ -34,8 +34,19 @@
       <div class="two"><button id="codebtn">Save code</button><button id="mute1">Sound on</button><button id="full">Full screen</button></div></div>
     <p class="by">A game by Jacob Lash and Jonathan M. Miljuš</p>
   </section>
-  <section id="pause" class="panel" hidden><h2>Paused</h2><div id="mapwrap" class="scroll"><canvas id="map"></canvas></div><p id="mapnote"></p>
-    <div class="two"><button id="resume" class="main">Resume</button><button id="pcode">Save code</button><button id="mute2">Sound on</button><button id="full2">Full screen</button><button id="quit">Save and quit</button></div></section>
+  <section id="pause" hidden aria-label="Paused">
+    <div class="book"></div><div id="stains"></div><i class="orn c1"></i><i class="orn c2"></i><i class="orn c3"></i><i class="orn c4"></i>
+    <nav role="tablist"><button data-tab="map" role="tab">Map</button><button data-tab="spells" role="tab">Spells</button><button data-tab="ledger" role="tab">Ledger</button><button data-tab="options" role="tab">Options</button><button data-tab="controls" role="tab">Controls</button></nav>
+    <button id="resume"><b>Resume</b><i></i></button>
+    <div class="leaf" data-leaf="map"><canvas id="map"></canvas><div class="mhead"><h2 id="parea"></h2><p id="pgoal"></p><p id="prule"></p></div><div class="mcat"><canvas id="pcaticon" width="44" height="56"></canvas><span id="pcats"></span></div>
+      <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zhome" aria-label="Find him">Him</button></div><div class="mfoot"><p id="pnote"></p><button id="flush" class="wax" hidden>Flush him there</button></div></div>
+    <div class="leaf pages" data-leaf="spells" hidden><div><div id="splist"></div></div><div class="center"><canvas id="spbig" width="120" height="96"></canvas><h2 id="spn"></h2><p id="spd"></p><div id="spx"><div class="meter"><i id="spbar"></i></div><small><span id="spnext"></span> <span id="spcost"></span></small></div><i class="orn div"></i><div id="spsup"><b>Super attack: <span id="supn"></span></b><p id="supd"></p></div></div></div>
+    <div class="leaf pages" data-leaf="ledger" hidden><div class="center"><p class="big"><b id="ldays"></b> <span id="ldayw"></span></p><i class="orn div"></i><dl id="lstats"></dl><div id="lcats"></div><small id="lcatn"></small></div><div><div id="lnames"></div><p class="entry"><b id="lwho"></b> <span id="lline"></span></p></div></div>
+    <div class="leaf pages" data-leaf="options" hidden><div class="opts"><label>Music<input type="range" id="o_music" min="0" max="100" step="5"></label><label>Effects<input type="range" id="o_fx" min="0" max="100" step="5"></label><label>Voices<input type="range" id="o_voice" min="0" max="100" step="5"></label><div class="obtn"><button id="mute2">Sound on</button><button id="full2">Full screen</button><button id="pcode">Save code</button></div></div>
+      <div class="opts"><div class="row2"><span>Gore</span><button data-opt="gore" data-v="1">Full</button><button data-opt="gore" data-v="0">Less</button></div><div class="row2"><span>Screen shake</span><button data-opt="shake" data-v="1">On</button><button data-opt="shake" data-v="0">Off</button></div><div class="row2" id="rowtouch"><span>Buttons</span><button data-opt="size" data-v="0">S</button><button data-opt="size" data-v="1">M</button><button data-opt="size" data-v="2">L</button></div><div class="row2" id="rowside"><span>Attack with</span><button data-opt="left" data-v="1">Left</button><button data-opt="left" data-v="0">Right</button></div><div class="row2" id="rowbuzz"><span>Vibration</span><button data-opt="buzz" data-v="1">On</button><button data-opt="buzz" data-v="0">Off</button></div></div></div>
+    <div class="leaf pages" data-leaf="controls" hidden><div><dl id="ckeys"></dl></div><div class="tips"><p>Half the gold bar is a super attack. A full bar is the Reckoning, and everyone on screen has their day at once.</p><p>Hit one of them enough and they are befouled. They take more than half again as much.</p><p>An outhouse heals him, saves the game, and connects to every other outhouse he has used.</p></div></div>
+    <div id="leafturn"></div><footer><span id="pfoot"></span><button id="quit">Save and quit</button></footer><canvas id="filth"></canvas>
+  </section>
   <section id="codes" class="panel" hidden><h2>Save code</h2><div id="codebox"><p>Your progress in one short code. Type it on any device to continue there.</p><div class="two"><output id="code"></output><button id="copy" class="main">Copy</button></div></div>
     <label for="codein">Have a code? Three letters alone open the same descent a friend is in.</label><div class="two"><input id="codein" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDEF-GHJKLM"><button id="load">Load it</button></div><p id="codemsg" role="status"></p><button id="codeback">Back</button></section>
   <section id="home" class="panel" hidden><h2>Play without the browser</h2><p>iPhone browsers do not let a page fill the screen. An icon on your Home Screen does.</p>
@@ -45,6 +56,6 @@
   <div id="loading"><div class="nave"></div><div class="op"><h1>The Turd Slinger</h1><p class="tag">A game by</p><p class="names"><span>Jacob Lash</span><i></i><span>Jonathan M. Miljuš</span></p></div>
     <div class="foot"><div class="b"><i id="bar"></i></div><p id="loadmsg">The flies arrive first.</p></div></div>
 </div>
-<script src="js/config.js?v=6"></script><script src="js/sprites.js?v=6"></script><script src="js/sprites2.js?v=6"></script><script src="js/level1.js?v=6"></script><script src="js/audio.js?v=6"></script><script src="js/input.js?v=6"></script><script src="js/save.js?v=6"></script><script src="js/engine.js?v=6"></script><script src="js/hero.js?v=6"></script><script src="js/supers.js?v=6"></script><script src="js/foes.js?v=6"></script><script src="js/bosses.js?v=6"></script><script src="js/story.js?v=6"></script><script src="js/barks.js?v=6"></script><script src="js/says.js?v=6"></script><script src="js/descent.js?v=6"></script><script src="js/vespers.js?v=6"></script><script src="js/ui.js?v=6"></script><script src="js/main.js?v=6"></script>
+<script src="js/config.js?v=7"></script><script src="js/sprites.js?v=7"></script><script src="js/sprites2.js?v=7"></script><script src="js/level1.js?v=7"></script><script src="js/audio.js?v=7"></script><script src="js/input.js?v=7"></script><script src="js/save.js?v=7"></script><script src="js/engine.js?v=7"></script><script src="js/hero.js?v=7"></script><script src="js/supers.js?v=7"></script><script src="js/foes.js?v=7"></script><script src="js/bosses.js?v=7"></script><script src="js/story.js?v=7"></script><script src="js/barks.js?v=7"></script><script src="js/says.js?v=7"></script><script src="js/descent.js?v=7"></script><script src="js/vespers.js?v=7"></script><script src="js/ui.js?v=7"></script><script src="js/pause.js?v=7"></script><script src="js/main.js?v=7"></script>
 </body>
 </html>

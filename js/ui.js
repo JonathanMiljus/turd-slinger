@@ -24,21 +24,13 @@ const UI={
     this.full=txt;this.shown=0;c.age=0},
   talkStep(){const c=G.cut;if(!c||!this.full)return;c.age++;if(this.shown<this.full.length){this.shown=Math.min(this.full.length,this.shown+1.1);el('line').textContent=this.full.slice(0,Math.floor(this.shown))}},
   endTalk(){const c=G.cut;if(!c)return;G.cut=null;this.full=null;el('talk').hidden=true;document.body.classList.remove('cut');In.clear();Snd.hush();Snd.drop(c.lines.map(l=>this.voiceOf(l)));c.done&&c.done()},
-  key(k){if(G.cut){if(G.cut.age>8&&(k==='ok'||k==='jump'||k==='fire'))this.next();if(k==='pause')this.endTalk();return}if(k==='pause'){if(G.mode==='play')this.pause();else if(G.mode==='pause')this.resume()}},
+  key(k){if(G.cut){if(G.cut.age>8&&(k==='ok'||k==='jump'||k==='fire'))this.next();if(k==='pause')this.endTalk();return}if(G.mode==='pause'&&!el('pause').hidden)return Pause.key(k);if(k==='pause'&&(G.mode==='play'||G.mode==='ready'))this.pause()},
   // the credits stay up until somebody taps or presses a key. That first touch is also what lets a phone play the title music.
   opening(){const o=el('loading');G.mode='opening';o.classList.add('ready');el('loadmsg').textContent=In.touch?'Tap to begin':'Press any key';
     const go=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;removeEventListener('keydown',go);o.removeEventListener('click',go);Snd.init();o.classList.add('gone');setTimeout(()=>o.hidden=true,700);this.title()};addEventListener('keydown',go);o.addEventListener('click',go)},
   title(){G.mode='title';G.hero=null;this.boss(null);this.show('title');if(!this.ch)try{this.ch=+localStorage.getItem('turdslinger.last')||1}catch(e){this.ch=1}for(const b of document.querySelectorAll('[data-ch]'))b.classList.toggle('on',+b.dataset.ch===this.ch);const s=Save.load(),deep=this.ch===2;el('new').textContent=deep?(s?'New descent':'Descend'):'New game';el('title').classList.toggle('ch3',this.ch===3);el('chnote').textContent=this.ch===3?'The darkest house on the road. Somebody in it has the cat.':deep?'Halls that are dug as he goes. No two descents alike.':'The road, the sewer, the laboratory, and a missing cat.';el('continue').hidden=!s;el('new').classList.toggle('main',!s);el('erase').hidden=true;el('new').hidden=false;if(s)el('contnote').textContent=this.ch===3?`${bits(s.cats)} of 6 strays · ${this.clock(s.time)}`:deep?`Depth ${s.depth} · ${s.ruined} days ruined · halls of ${Descent.letters(s.seed)}`:`${bits(s.cats)} of 7 cats · ${this.clock(s.time)}`;el('contnote').hidden=!s;Snd.music('title')},
   clock:t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`,
-  pause(){if(G.mode!=='play'||G.hero.dead)return;G.mode='pause';In.clear();this.show('pause');Snd.duck(.3);this.map();el('mapnote').textContent=G.save.ch===3?`${LEVEL.name} · ${bits(G.save.cats)} of 6 strays · ${G.save.deaths} deaths · ${this.clock(G.time)}`:G.save.ch===2?`Depth ${G.save.depth}: ${LEVEL.name} · ${G.save.strays} strays · ${G.save.deaths} deaths · halls of ${Descent.letters(G.save.seed)}`:`${bits(G.save.cats)} of 7 cats · ${bits(G.save.vials)} of 2 heart vials · ${G.save.deaths} deaths · ${this.clock(G.time)}`},
-  resume(){G.mode='play';this.show(null);Snd.duck(1)},
-  map(){const c=el('map'),g=c.getContext('2d'),k=3,W=LEVEL.w;c.width=W*k;c.height=LH*k;g.fillStyle='#0b0814';g.fillRect(0,0,c.width,c.height);
-    for(const key of G.seen){const cxi=key%50,cyi=Math.floor(key/50);for(let j=0;j<8;j++)for(let i=0;i<8;i++){const x=cxi*8+i,y=cyi*8+j;if(x>=W||y>=LH)continue;const t=map[y*LW+x];
-      g.fillStyle=t===1?'#1d1830':t===3?'#c98a3c':t===5?'#7fd3ff':t===2?'#8e86b8':{lab:'#5b2347',sewer:'#2f5a34',road:'#36407a',deep:LEVEL.id===3?'#3a2350':['#2f5a34','#6b2f36','#4a5f8c','#4a2468'][stratum(G.save.depth||1)]}[zoneAt(x*T,y*T+8)];g.fillRect(x*k,y*k,k,k)}}
-    const dot=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x*k,y*k,r,0,7);g.fill()},seen=(x,y)=>G.seen.has(Math.floor(y/8)*50+Math.floor(x/8));
-    for(const s of LEVEL.sanctums)if(seen(s.x,s.y-1)){g.fillStyle='#8dff6a';g.fillRect(s.x*k-5,s.y*k-13,10,13)}
-    LEVEL.cats.forEach((q,i)=>{if(seen(q.x,q.y-1)&&!(G.save.cats>>i&1))dot(q.x,q.y-1,5,'#ffd27a')});
-    dot(G.hero.x/T,G.hero.y/T-1,8,'#fff');dot(G.hero.x/T,G.hero.y/T-1,5,'#ff2f4e');const sc=el('mapwrap');sc.scrollLeft=(G.hero.x/T/W)*sc.scrollWidth-sc.clientWidth/2},
+  // pause and resume live in js/pause.js
   codes(from){this.from=from;this.show('codes');const c=G.save&&from==='pause'?Save.code():(Save.load()?(()=>{const g=G.save,t=G.time;G.save=Save.load();G.time=G.save.time;const r=Save.code();G.save=g;G.time=t;return r})():null);el('codebox').hidden=!c;el('code').textContent=c||'';el('codemsg').textContent='';el('codein').value=''},
   results(){G.mode='results';this.show('results');const s=G.save,n=bits(s.cats),t=G.time;const v=s.ch===3;el('below').hidden=v;el('endnote').textContent=v?'End of Chapter III. It has eight left. That will do.':'End of Chapter I. There is a hole in the laboratory floor. The cat is looking into it.';const r=v?(n===6&&!s.deaths?'Keeper of the Small Bell':n===6?'Friend of All Strays, Again':!s.deaths?'He Did Not Need the Candles':'He Went Back For It'):n===7&&s.deaths===0?'Porcelain Archmage':n===7?'Friend of All Strays':s.deaths===0?'Untouched by the Undead':t<600?'Swift Relief':'Reluctant Protector';
     el('rank').textContent=r;el('rcats').textContent=n+(v?' of 6':' of 7');el('rdeaths').textContent=s.deaths;el('rtime').textContent=this.clock(t)},
@@ -67,9 +59,9 @@ function wire(){
   on('load',function(){const s=Save.parse(el('codein').value);if(!s){el('codemsg').textContent='That code does not read. Check each letter.';return}el('codein').blur();Snd.duck(1);const old=s.ch===2&&Save.load(2);if(old&&old.depth>1&&this.sure!==el('codein').value){this.sure=el('codein').value;el('codemsg').textContent=`This replaces your descent at depth ${old.depth}. Press Load it again to go ahead.`;return}G.save=s;Save.wipe();start(s,s.ch===2&&s.depth===1&&!s.told)});
   for(const id of ['mute1','mute2'])on(id,()=>{Snd.mute(!Snd.muted);for(const i of['mute1','mute2'])el(i).textContent=Snd.muted?'Sound off':'Sound on'});
   on('again',()=>{G.save.cp=G.save.ch===3?2:3;Save.write();UI.title()});for(const id of['full','full2'])on(id,()=>Full.toggle());on('homeback',()=>Full.back());on('homecode',()=>UI.codes(Full.from));
-  Full.setup();
+  Full.setup();Pause.wire();Ledger.load();Opt.load();
   el('talk').addEventListener('pointerdown',e=>{if(!e.target.closest('#skip')&&G.cut&&G.cut.age>8){Snd.init();UI.next()}});el('skip').addEventListener('click',()=>UI.endTalk());
   el('pausebtn').addEventListener('click',()=>UI.pause());
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='play'&&!G.cut){UI.pause()}if(Snd.ctx)Snd.ctx.suspend()}else if(Snd.ctx)Snd.ctx.resume()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if((G.mode==='play'||G.mode==='ready')&&!G.cut){UI.pause()}if(Snd.ctx)Snd.ctx.suspend()}else if(Snd.ctx)Snd.ctx.resume()});
   addEventListener('pointerdown',()=>Snd.ctx&&Snd.ctx.state!=='running'&&Snd.ctx.resume());
 }

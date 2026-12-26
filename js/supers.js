@@ -6,10 +6,10 @@ function evolved(id,lv){const p=G.hero,s=SPELLS.find(q=>q.id===id);Snd.play('rel
   UI.say(s.names[lv-1]+' has evolved. It is now '+s.names[lv]+'.');Save.write()}
 function bloom(b){blast(b.x,b.y,24);gas(b.x,b.y,.7);for(const f of G.foes)if(!f.dead&&!f.ghost&&Math.hypot(f.x-b.x,f.y-f.h/2-b.y)<26+f.w/2)harm(f,2,8,0,true)}
 
-function superStart(){const p=G.hero,L=spells(),s=L[p.spell]||L[0],lv=form(s.id);p.rage-=SUPER_COST;p.inv=Math.max(p.inv,s.id==='sling'?96:60);p.dash=0;G.sup={k:s.id,lv,t:0,dx:p.face,dy:0};
+function superStart(){const p=G.hero,L=spells(),s=L[p.spell]||L[0],lv=form(s.id);p.rage-=SUPER_COST;Ledger.d.supers++;Ledger.sling({sling:300,spatter:900,weight:2400}[s.id]);Opt.thump([30,40,80]);p.inv=Math.max(p.inv,s.id==='sling'?96:60);p.dash=0;G.sup={k:s.id,lv,t:0,dx:p.face,dy:0};
   Snd.duck(.45,.05);Snd.buzz(.5,.12);UI.say('');UI.shout(s.sup);Bark.hero(s.id);if(s.id==='sling')Snd.fart('r',.95);if(s.id==='spatter')Snd.fart('h',.8);part({sheet:'fx',i:7,x:p.x,y:p.y-28,life:30,s:1.5,mid:1,fade:1,add:1,vr:.08});if(s.id!=='sling')p.vx=0}
 function superEnd(){G.sup=null;if(!Snd.vo)Snd.duck(1,.3)}
-const superHit=(f,d,soil)=>{harm(f,d,soil,0,true);splat(f.x+rnd(-f.w/2,f.w/2),f.y-rnd(4,f.h),4,Math.random()<.3,5)};
+const superHit=(f,d,soil)=>{if(Math.random()<.22)flourish(f.x,f.y-f.h*.5,.8,4);harm(f,d,soil,0,true);splat(f.x+rnd(-f.w/2,f.w/2),f.y-rnd(4,f.h),4,Math.random()<.3,5)};
 function superStep(){const u=G.sup,p=G.hero;tideStep();monolithStep();if(!u)return;u.t++;if(p.dead)return superEnd();
   if(u.k==='sling'){ // Torrent: a steerable stream of everything he has
     p.vx*=.8;p.vy=Math.min(p.vy,.5);if(Math.abs(In.x)>.3||Math.abs(In.y)>.3){const m=Math.hypot(In.x,In.y),k=.14;if(Math.abs(In.x)>.3)p.face=sgn(In.x);u.dx+=(In.x/m-u.dx)*k;u.dy+=(In.y/m-u.dy)*k;const n=Math.hypot(u.dx,u.dy)||1;u.dx/=n;u.dy/=n}
@@ -36,7 +36,7 @@ function tideStep(){for(const w of G.tides){w.t++;w.x+=w.d*4.6;let gy=null;for(l
 function monolithStep(){const m=G.mono;if(!m)return;m.t++;if(m.t<30){if(m.who&&!m.who.dead)m.x+=(m.who.x-m.x)*.25;return}m.vy=Math.min(m.vy+1.1,19);m.y+=m.vy;
   if(m.t%2)gas(m.x+rnd(-24,24),m.y-60,.8);let gy=null;for(let y=G.hero.y-90;y<G.cam.y+VH+30;y+=8)if(solidAt(m.x,y)){gy=Math.floor(y/T)*T;break}
   if(m.y+58<(gy===null?G.cam.y+VH:gy))return;const y=gy===null?G.cam.y+VH:gy;G.mono=null;Snd.fart('huge',1.15,.9);Snd.play('boom');Snd.play('stone');Snd.play('splat');G.shake=24;blast(m.x,y-20,130);splat(m.x,y-30,34,true,10);splat(m.x-34,y-14,16,true);splat(m.x+34,y-14,16,true);rubble(m.x,y-6,16);
-  for(let i=0;i<9;i++)stain(m.x+rnd(-90,90),y+1,true,rnd(1.5,3));for(let i=0;i<3;i++)G.lens.push(lensSpot());
+  for(let i=0;i<9;i++)stain(m.x+rnd(-90,90),y+1,true,rnd(1.5,3));if(Opt.gore)for(let i=0;i<3;i++)G.lens.push(lensSpot());flourish(m.x,y-30,2.4,8);
   for(const f of G.foes)if(!f.dead&&!f.ghost&&Math.abs(f.x-m.x)<104+f.w/2&&f.y>y-150&&f.y<y+30)superHit(f,84+m.lv*18,f.boss?80:999);
   for(const o of G.items)if(o.k==='urn'&&!o.gone&&Math.abs(o.x-m.x)<110&&Math.abs(o.y-y)<80)breakUrn(o);
   LEVEL.walls.forEach((w,i)=>{if(!(G.save.walls>>i&1)&&m.x>w.x*T-110&&m.x<(w.x+w.w)*T+110&&y>w.y*T-10&&y<(w.y+w.h)*T+60)breakWall(i)})}
