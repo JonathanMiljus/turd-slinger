@@ -31,7 +31,7 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   go(tab,first){const o=['map','spells','ledger','options','controls'];if(!first&&tab!==this.tab){const n=el('leafturn');n.className='';void n.offsetWidth;n.className=o.indexOf(tab)>o.indexOf(this.tab)?'fwd':'back';Snd.play('page');this.spat()}
     this.tab=tab;for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}for(const n of document.querySelectorAll('[data-leaf]'))n.hidden=n.dataset.leaf!==tab;
     if(tab==='map')this.map();if(tab==='spells')this.spells();if(tab==='ledger')this.ledger();if(tab==='options')this.options();if(tab==='controls')this.controls();this.foot()},
-  foot(){const s=G.save;el('pfoot').textContent=[s.ch===2?`Depth ${s.depth}`:s.ch===3?'Chapter III':'Chapter I',UI.clock(G.time),`${s.deaths} ${s.deaths===1?'death':'deaths'}`].join(' · ')},
+  foot(){const s=G.save;el('pfoot').textContent=[s.ch===2?`Depth ${s.depth} · halls of ${Descent.letters(s.seed)}`:s.ch===3?'Chapter III':'Chapter I',...(s.ch===2?[]:[UI.clock(G.time)]),`${s.deaths} ${s.deaths===1?'death':'deaths'}`].join(' · ')},
 
   // ---- MAP. Drawn once in ink onto IMG.ink, then panned and zoomed.
   goal(){const s=G.save;if(G.arena)return 'Finish this first.';if(LEVEL.id===3)return s.done?'The cat is safe.':'Somebody in this house has the cat.';
@@ -55,10 +55,10 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   size(c){const w=c.clientWidth,h=c.clientHeight,r=Math.min(Math.max(2,this.sc),(devicePixelRatio||1)*this.sc);if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}return[w,h,r]},
   map(){el('parea').textContent=LEVEL.id===1?({road:'The Aqueduct Road',sewer:'The Sewer',lab:'The Laboratory'})[zoneAt(G.hero.x,G.hero.y-20)]:LEVEL.name;el('pgoal').textContent=this.goal();const n=LEVEL.cats.length+(LEVEL.id===1?1:0);el('pcats').textContent=`${bits(G.save.cats)} of ${n}`;UI.icon(el('pcaticon'),'prop',8);
     el('prule').textContent=LEVEL.rule||'';if(!this.view)this.home();this.chip();this.draw()},
-  home(fit){const[w,h]=this.size(el('map')),b=this.box,bw=b[2]-b[0]+4,bh=b[3]-b[1]+4,full=clamp(Math.min(w/bw,(h-34)/bh),1.4,8),z=fit?full:Math.max(full,4.6),hw=w/z/2-7,hh=h/z/2-6;this.view={z,x:bw*z<=w+8?(b[0]+b[2])/2:clamp(G.hero.x/T,b[0]+hw,b[2]-hw+62/z),y:bh*z<=h?(b[1]+b[3])/2:clamp(G.hero.y/T-1.5,b[1]+hh,Math.max(b[1]+hh,b[3]-hh))}},
+  home(fit){const[w,h]=this.size(el('map')),b=this.box,bw=b[2]-b[0]+4,bh=b[3]-b[1]+4,full=clamp(Math.min(w/bw,(h-34)/bh),1.4,8),z=fit?full:Math.max(full,4.6),hw=w/z/2-7,hh=h/z/2-6;this.view={z,x:bw*z<=w+8?(b[0]+b[2])/2:clamp(G.hero.x/T,b[0]+hw,b[2]-hw+62/z),y:bh*z<=h-90?(b[1]+b[3])/2-30/z:clamp(G.hero.y/T-1.5,b[1]+(h/2-108)/z,Math.max(b[1]+(h/2-108)/z,b[3]-hh))}},
   zoom(k){const v=this.view;v.z=clamp(v.z*k,1.4,12);this.draw()},
   scr(x,y){const c=el('map'),v=this.view;return[(x-v.x)*v.z+c.clientWidth/2,(y-v.y)*v.z+c.clientHeight/2+8]},
-  draw(){const c=el('map'),[w,h,r]=this.size(c),g=c.getContext('2d'),v=this.view,b=this.box;v.x=clamp(v.x,b[0],b[2]);v.y=clamp(v.y,b[1],b[3]);g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.imageSmoothingEnabled=true;
+  draw(){const c=el('map'),[w,h,r]=this.size(c),g=c.getContext('2d'),v=this.view,b=this.box;v.x=clamp(v.x,b[0],b[2]);v.y=clamp(v.y,b[1]-20,b[3]);g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.imageSmoothingEnabled=true;
     const[ox,oy]=this.scr(0,0),k=v.z/8;g.drawImage(IMG.ink,ox,oy,IMG.ink.width*k,IMG.ink.height*k);
     const see=(x,y)=>G.seen.has((y>>3)*50+(x>>3)),u=clamp(v.z/5,.62,1.25),put=(f,x,y,s,a=1)=>{const[X,Y]=this.scr(x,y);spr(g,'prop',f,X,Y,{s:s*u,a})};
     if(LEVEL.id===1){g.textAlign='center';g.fillStyle='rgba(74,18,20,.8)';g.font=`700 ${Math.round(19*u)}px "Grenze Gotisch",serif`;for(const[s,x,y]of[['The Road',46,22],['The Arches',92,20],['The Sewer',122,59.4],['The Courtyard',205,20],['The Laboratory',276,14]])if([...G.seen].some(q=>Math.abs(q%50*8-x)<12)){const[X,Y]=this.scr(x,y);if(Y>118||X>w*.5)g.fillText(s,X,Y)}}
