@@ -94,3 +94,7 @@ section{position:absolute;inset:0;touch-action:auto}
 #title.ch3 .art.r{background-image:url(assets/title_countess.webp);background-position:50% 10%}
 #home ol{margin:0;padding:0 0 0 22px;text-align:left;display:grid;gap:7px;max-width:46ch;font-size:18px}#home svg{vertical-align:-3px}#home p{color:var(--ink)}
 @media(max-height:360px){#title{padding-bottom:18px}.mid{gap:4px;padding:0}.sub{font-size:16px;line-height:1.2;margin:0}.panel{gap:6px}.panel h2{font-size:27px}#home ol{gap:3px;font-size:16px}#home p{font-size:15px}}
+/* how hard is it today */
+#hards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,760px)}#hards button{display:grid;align-content:start;justify-items:center;gap:6px;padding:14px 12px;min-height:148px;text-align:center}#hards small{font-size:15px;color:var(--gold)}#hards b{font:700 clamp(22px,7.4vmin,30px)/1 "Grenze Gotisch",Grenze,Georgia,serif}#hards span{font-weight:400;font-size:17px;line-height:1.2;color:var(--ink);text-wrap:balance}#hards button.on{border-color:var(--gold);background:rgba(90,50,10,.75)}
+#pause .row2 .wide{min-width:150px}.bile.gulp{border-color:#efffd0;box-shadow:0 0 9px #9be04a}.bile.gulp i{filter:brightness(1.35)}
+@media(max-height:360px){#hards button{min-height:118px;padding:9px 8px;gap:4px}#hards span{font-size:15px}}

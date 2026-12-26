@@ -89,7 +89,7 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
     const r=DAYS.find(q=>q[0]===this.day),c=d.kills[this.day]||0;el('lwho').textContent=c?r[1]:'Not met yet';el('lline').textContent=c?r[4]:'Their day is written down. It has not come.'},
 
   // ---- OPTIONS
-  options(){for(const k of['music','fx','voice']){const n=el('o_'+k);n.value=Math.round(this.o(k)*100);n.style.setProperty('--p',n.value+'%')}for(const b of document.querySelectorAll('[data-opt]'))b.classList.toggle('on',Opt[b.dataset.opt]===+b.dataset.v);el('rowtouch').hidden=el('rowside').hidden=!In.touch;el('rowbuzz').hidden=!(In.touch&&navigator.vibrate)},o:k=>Opt[k],
+  options(){el('o_diff').textContent=Diff().name;for(const k of['music','fx','voice']){const n=el('o_'+k);n.value=Math.round(this.o(k)*100);n.style.setProperty('--p',n.value+'%')}for(const b of document.querySelectorAll('[data-opt]'))b.classList.toggle('on',Opt[b.dataset.opt]===+b.dataset.v);el('rowtouch').hidden=el('rowside').hidden=!In.touch;el('rowbuzz').hidden=!(In.touch&&navigator.vibrate)},o:k=>Opt[k],
 
   // ---- CONTROLS, for whatever is in his hands
   controls(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean),i=p?2:In.touch?0:1,R=[['Move and aim','Left thumb','Arrows or WASD','Left stick'],['Sling','Sling','J or X','X'],['Jump, twice','Jump','Space or K','A'],['Dash through harm','Dash','Shift or L','B'],['Change spell','Spell','Q or E','LB'],['Super attack','Gold button','F or R','Y'],['Drop off a ledge','Down and Jump','Down and jump','Down and A']];
@@ -121,6 +121,7 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
     on('zin',()=>{Snd.play('ui');this.zoom(1.4)});on('zout',()=>{Snd.play('ui');this.zoom(1/1.4)});on('zhome',()=>{Snd.play('ui');this.home();this.draw()});on('flush',()=>this.flush());
     el('splist').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');b&&this.take(b.dataset.sp)});el('lnames').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){this.day=b.dataset.day;Snd.play('ui');this.ledger();const n=document.querySelector(`[data-day="${this.day}"]`);n&&n.focus({preventScroll:true})}});
     for(const k of['music','fx','voice']){const n=el('o_'+k);n.addEventListener('input',()=>{Opt.set(k,n.value/100);n.style.setProperty('--p',n.value+'%')});n.addEventListener('change',()=>{Snd.init();if(k==='fx')Snd.fart('w',.7);if(k==='voice')Snd.line('r1');})}
+    el('o_diff').addEventListener('click',()=>{Snd.init();Snd.play('ui');G.save.diff=((G.save.diff??1)+1)%DIFFS.length;Save.write();this.options()});
     for(const b of document.querySelectorAll('[data-opt]'))b.addEventListener('click',()=>{Snd.init();Snd.play('ui');Opt.set(b.dataset.opt,+b.dataset.v);this.options();if(b.dataset.opt==='buzz')Opt.thump(40)});
     root.addEventListener('pointerdown',e=>{if(e.target.id!=='map'&&e.target.type!=='range')this.print(e);this.shoo(e)});
     // drag to pan, pinch or wheel to zoom, tap to choose an outhouse

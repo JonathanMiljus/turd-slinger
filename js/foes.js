@@ -5,13 +5,18 @@ const KIND={
   choir:{w:18,h:46,hp:16,dmg:9,soilMax:30,fly:1,thru:1},attendant:{w:20,h:42,hp:22,dmg:10,soilMax:44},gargoyle:{w:28,h:40,hp:40,dmg:14,soilMax:55},
 };
 const makeFoe=([k,x,y,elite])=>{const f={k,x:x*T+8,y:y*T,vx:0,vy:0,face:-1,soil:0,foul:0,flash:0,t:Math.floor(rnd(0,90)),st:'wait',ground:false,...KIND[k],hx:x*T+8,hy:y*T,elite};LEVEL.scale(f,x);f.max=f.hp;return f};
-function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;
+// the crowd for today's difficulty. Works on the level's own list and never changes it, so friends still share the same halls.
+function crowd(L){const n=Diff().crowd;if(n<0)return L.filter((_,i)=>i%3!==1);return n?L.concat(L.filter((_,i)=>i%2===0).map(beside).filter(Boolean)):L}
+function beside([k,x,y]){const fly=KIND[k].fly,open=(X,Y)=>{const t=tile(X,Y);return t===0||t===2};
+  for(const o of[2,-2,3,-3]){let ok=true;const X=x+o;for(let i=Math.min(x,X-1);i<=Math.max(x,X+1);i++)for(let j=1;j<4;j++)if(!open(i,y-j))ok=false;
+    for(let i=X-1;ok&&!fly&&i<=X+1;i++){const t=tile(i,y);if(!(hard(t)||t===2))ok=false}if(ok)return[k,X,y,0]}return null}
+function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;d/=Diff().hp; // tougher enemies are the same enemies, each blow just counts for less
   if(f.k==='gargoyle'&&f.st==='wait'){f.st='wake';f.t=0;Snd.play('stone')}
   const m=f.foul?1.6:1;f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5)*(LEVEL.gold||1))}
   if(!f.boss&&f.k!=='gargoyle')f.vx+=clamp(vx,-1,1)*.9;
-  if(!f.foul){f.soil+=soil;if(f.soil>=f.soilMax){f.soil=f.soilMax;f.foul=f.boss?130:260;Snd.play('full');float(f.x,f.y-f.h-10,'BEFOULED','#c8ff5a');f.onFoul&&f.onFoul()}}
+  if(!f.foul){f.soil+=soil;if(f.soil>=f.soilMax){f.soil=f.soilMax;f.foul=f.boss?130:260;Snd.play('full');float(f.x,f.y-f.h-10,'BEFOULED','#c8ff5a');if(f.boss)orbs(f.x,f.y-f.h/2,BOSS_ORBS);f.onFoul&&f.onFoul()}}
   if(f.hp<=0){f.hp=0;if(f.boss){Ledger.kill(f.k);flourish(f.x,f.y-f.h*.55,2.2,10)}f.onDeath?f.onDeath():killFoe(f)}}
-function killFoe(f){Ledger.kill(f.k);flourish(f.x,f.y-f.h*.55,f.k==='gargoyle'?1.25:f.k==='bat'?.7:1);if(LEVEL.id>1)Descent.ruin(f);f.dead=1;f.t=0;f.vy=f.fly?-1:-2;f.vx=-f.face*.8;Snd.play('kill');splat(f.x,f.y-f.h/2,14,true,f.k==='gargoyle'||f.k==='skeleton'?0:18);stain(f.x,f.y-f.h*.5,false,1.3);if(!f.fly)stain(f.x,f.y+1,true,1.9);if(f.k==='gargoyle')rubble(f.x,f.y-20,10);if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
+function killFoe(f){Ledger.kill(f.k);orbs(f.x,f.y-f.h*.55,Math.round((ORBS[f.k]||14)*(f.elite?1.5:1)*(f.foul?2:1)));flourish(f.x,f.y-f.h*.55,f.k==='gargoyle'?1.25:f.k==='bat'?.7:1);if(LEVEL.id>1)Descent.ruin(f);f.dead=1;f.t=0;f.vy=f.fly?-1:-2;f.vx=-f.face*.8;Snd.play('kill');splat(f.x,f.y-f.h/2,14,true,f.k==='gargoyle'||f.k==='skeleton'?0:18);stain(f.x,f.y-f.h*.5,false,1.3);if(!f.fly)stain(f.x,f.y+1,true,1.9);if(f.k==='gargoyle')rubble(f.x,f.y-20,10);if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
 function foeStep(){const p=G.hero;
   for(const f of G.foes){f.t++;if(f.flash)f.flash--;
     if(f.dead){f.vx*=.92;f.vy+=.3;if(f.dead<90||f.boss)moveBody(f);f.dead++;continue}

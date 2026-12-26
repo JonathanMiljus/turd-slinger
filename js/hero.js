@@ -56,14 +56,14 @@ function sling(ix,iy){const p=G.hero,L=spells(),s=L[p.spell]||L[0];if(p.bile<s.c
   part({sheet:'fx',i:7,x:ox,y:oy,life:12,s:s.id==='weight'?1.1:.62,mid:1,fade:1,add:1,vr:.12});part({sheet:'fx',i:4,x:ox+dx*8,y:oy+dy*8,life:7,s:1.05,rot:rnd(0,6),mid:1});
   for(let i=0;i<(s.id==='sling'?6:16);i++)part({c:i%2?DUNG[i%4]:BILE[i%3],r:rnd(1,2.8),x:ox,y:oy,vx:dx*rnd(1,6)+rnd(-1.3,1.3),vy:dy*rnd(1,6)+rnd(-1.8,.8),g:.2,life:rnd(14,32),[i%2?'chunk':'drop']:1});if(s.id!=='sling')gas(ox,oy,.8);
 }
-function shotStep(){const S=G.shots;G.shots=[];let n=0;for(const b of S){if(!b.h){b.h=[];b.i=[0,2,1,3][G.lump=(G.lump||0)+1&3]}b.h.unshift([b.x,b.y]);if(b.h.length>(b.k==='weight'?14:b.k==='spatter'?6:9))b.h.pop();
+function shotStep(){const S=G.shots;G.shots=[];let n=0;for(const b of S){if(!b.h){b.h=[];b.i=[0,2,1,3][G.lump=(G.lump||0)+1&3];stud(b)}b.h.unshift([b.x,b.y]);if(b.h.length>(b.k==='weight'?14:b.k==='spatter'?6:9))b.h.pop();
     if(b.life%2===0)part({c:b.life%4?BILE[b.life%3]:DUNG[b.life%4],r:rnd(1,b.k==='weight'?3.6:2.2),x:b.x-b.vx*rnd(0,3),y:b.y-b.vy*rnd(0,3)+3,vx:b.vx*.15+rnd(-.5,.5),vy:rnd(0,1.2),g:.2,life:rnd(16,34),[b.life%4?'drop':'chunk']:1});
     if(b.home){let t=null,bd=130;for(const f of G.foes){if(f.dead||f.ghost||f===b.hit)continue;const d=Math.hypot(f.x-b.x,f.y-f.h*.5-b.y);if(d<bd){bd=d;t=f}}if(t){const a=Math.atan2(t.y-t.h*.5-b.y,t.x-b.x);b.vx+=(Math.cos(a)*7.2-b.vx)*.11;b.vy+=(Math.sin(a)*7.2-b.vy)*.11}}
     b.life--;b.vy+=b.g;b.x+=b.vx;b.y+=b.vy;let end=b.life<=0;
     if(solidAt(b.x,b.y)){end=true;landed(b)}
     if(!end)for(const f of G.foes){if(f.dead||f.ghost||f===b.hit)continue;if(Math.abs(b.x-f.x)<f.w/2+b.r&&b.y>f.y-f.h-b.r&&b.y<f.y+b.r){if(b.k==='weight')landed(b);else{harm(f,b.dmg,b.soil,b.vx);if(b.k!=='chunk')gain(b.k,b.dmg);splat(b.x,b.y,4,false,4);if(b.k==='spatter'&&b.lv>1)bloom(b)}if(b.pierce){b.pierce--;b.hit=f}else end=true;break}}
     if(!end)for(const u of G.items)if(u.k==='urn'&&!u.gone&&Math.abs(b.x-u.x)<14&&b.y>u.y-26&&b.y<u.y+4){breakUrn(u);end=b.k!=='weight';break}
-    if(!end)S[n++]=b}S.length=n;G.shots=S.concat(G.shots)}
+    if(!end)S[n++]=b;else shed(b)}S.length=n;G.shots=S.concat(G.shots)}
 function landed(b){if(b.k==='weight'){splat(b.x,b.y,18,true,6);splat(b.x,b.y-8,8,true);surface(b,2.3);for(let i=0;i<4;i++)stain(b.x+rnd(-34,34),b.y+rnd(-22,2),false,rnd(.7,1.2));blast(b.x,b.y,46);Snd.play('boom');G.shake=Math.max(G.shake,8);for(let i=0;i<5;i++)gas(b.x+rnd(-20,20),b.y+rnd(-14,8),.7);
     for(const f of G.foes)if(!f.dead&&!f.ghost&&Math.hypot(f.x-b.x,f.y-f.h/2-b.y)<44+b.lv*12+f.w/2){harm(f,b.dmg+b.lv*8,b.soil,b.vx);gain('weight',b.dmg)}
     for(let i=0;i<b.lv*3;i++)G.shots.push({k:'chunk',lv:0,x:b.x-b.vx*2,y:b.y-b.vy*2-6,vx:rnd(-3.6,3.6),vy:rnd(-6,-3.4),g:.2,r:6,dmg:6,soil:10,life:90});
@@ -75,7 +75,7 @@ function landed(b){if(b.k==='weight'){splat(b.x,b.y,18,true,6);splat(b.x,b.y-8,8
 // stains stick to whichever face of the stone was hit
 function surface(b,s){const px=b.x-b.vx,floor=b.vy>0&&!solidAt(px,b.y-b.vy-6)&&solidAt(px,b.y+4)&&!solidAt(b.x,Math.floor(b.y/T)*T-3);stain(floor?b.x:b.x-b.vx*.4,floor?Math.floor(b.y/T)*T+1:b.y-b.vy*.4,floor,s)}
 function breakWall(i,quiet){const w=LEVEL.walls[i];for(let y=w.y;y<w.y+w.h;y++)for(let x=w.x;x<w.x+w.w;x++){map[y*LW+x]=0;if(!quiet)rubble(x*T+8,y*T+8,3)}dirty();if(!quiet){G.save.walls|=1<<i;Snd.play('stone');G.shake=10;Save.write()}}
-function hurtHero(d,from,force){const p=G.hero;if(p.dead||G.cut||G.reck||(p.inv&&!force)||(force&&p.inv>CFG.hurtIframes-14&&d<900))return;Opt.thump(35);
+function hurtHero(d,from,force){const p=G.hero;if(p.dead||G.cut||G.reck||(p.inv&&!force)||(force&&p.inv>CFG.hurtIframes-14&&d<900))return;if(!force)d=Math.max(1,Math.round(d*Diff().dmg));Opt.thump(35);
   p.hp-=d;p.inv=CFG.hurtIframes;p.hurt=24;p.dash=0;p.rage=Math.min(100,p.rage+6);Snd.play('hurt');G.shake=Math.max(G.shake,6);G.flash=5;p.vx=from?-sgn(from-p.x)*2.6:0;p.vy=Math.min(p.vy,-2.8);
   if(p.hp<=0){p.hp=0;p.dead=1;p.vy=-3;G.save.deaths++;Save.write();Snd.play('die');Snd.duck(.15)}}
 // ---- the Reckoning: silence, one fly, then weather

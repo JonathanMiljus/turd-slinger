@@ -64,7 +64,7 @@ function makeCountess(x,y){const A=G.arena,f={k:'countess',name:'COUNTESS CLOACA
       case'slash':if(f.t<20*q)turn();if(f.t===Math.round(22*q)){Snd.play('dash');if((p.x-f.x)*f.face>-12&&Math.abs(p.x-f.x)<74&&p.y>f.y-64)hurtHero(15,f.x);wave(f.x+f.face*30,floor,f.face,3.8)}if(f.t>52*q)next();return;
       case'lunge':if(f.t<24*q){turn();f.vx=0}else{if(f.t===Math.ceil(24*q)){f.vx=f.face*7.4;Snd.play('throw')}f.x=X(f.x+f.vx);f.vx*=.94}if(f.t>60*q){f.vx=0;next()}return;
       case'moon':turn();if(f.t%Math.round(20*q)===1&&f.t<(f.phase===3?130:90))G.bolts.push({k:'bolt',x:clamp(p.x+p.vx*14,A.x0*T+10,(A.x1+1)*T-10),y:floor,vx:0,vy:0,r:14,dmg:12,tell:44,life:64});if(f.t>132)next();return;
-      case'choir':turn();if(f.t===20){Bark.say([['countess','Sing, my darlings. From the beginning.','c9']]);for(const s of[-1,1])if(G.foes.filter(o=>o.k==='choir'&&!o.dead).length<3){const o=makeFoe(['choir',0,0]);o.x=X(f.x+s*90);o.y=floor-60;o.st='fly';G.foes.push(o);gas(o.x,o.y-20,.8)}}if(f.t>74)next();return;
+      case'choir':turn();if(f.t===20){Bark.say([['countess','Sing, my darlings. From the beginning.','c9']]);for(const s of[-1,1])if(G.foes.filter(o=>o.k==='choir'&&!o.dead).length<Diff().choir){const o=makeFoe(['choir',0,0]);o.x=X(f.x+s*90);o.y=floor-60;o.st='fly';G.foes.push(o);gas(o.x,o.y-20,.8)}}if(f.t>74)next();return;
       case'stained':f.vx=0;if(f.t%18===0)gas(f.x,f.y-24,.55);if(f.t>126&&!f.foul)next();return;
     }};
   f.draw=g=>{if(f.a<=0)return;const i={stand:0,snuff:4,mist:6,form:6,keys:3,waltz:1+((f.anim|0)&1),slash:f.t<22*k()?4:8,lunge:f.t<24*k()?3:7,moon:5,choir:4,stained:f.t<34?9:10,ruined:f.t<60?10:11}[f.st];const tell=(f.st==='slash'&&f.t<22*k())||(f.st==='lunge'&&f.t<24*k())||(f.st==='waltz'&&f.t<26*k());

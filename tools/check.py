@@ -62,7 +62,7 @@ BOSS=r"""()=>{
    if(p.rage>=(G.save.botWait?100:50))In.edge.reckon=7;
    if(p.bile>70&&G.t%200<30){const L=spells();p.spell=G.save.weight&&Math.abs(d)<150?2:Math.min(1,L.length-1)}else if(G.t%60===0)p.spell=0}
  for(const which of['frank','drac'])for(let n=0;n<8;n++){
-   const s=Save.fresh();Object.assign(s,{cp:which==='frank'?2:3,gas:1,spatter:1,weight:which==='drac'?1:0,boss1:which==='drac'?1:0,vials:1,xp:which==='frank'?{sling:200,spatter:130,weight:0}:{sling:430,spatter:200,weight:130}});start(s);G.manual=1;G.save.botWait=n%2;
+   const s=Save.fresh();Object.assign(s,{diff:window.DF??1,cp:which==='frank'?2:3,gas:1,spatter:1,weight:which==='drac'?1:0,boss1:which==='drac'?1:0,vials:1,xp:which==='frank'?{sling:200,spatter:130,weight:0}:{sling:430,spatter:200,weight:130}});start(s);G.manual=1;G.save.botWait=n%2;
    const a=LEVEL.arenas[which];G.hero.x=(a.trigger-1)*16;G.hero.y=a.y*16;In.stick={x:1,y:0};let t=0,fight=0,min=999,phases=[];
    while(t++<60*400){if(G.cut){G.cut.age=20;UI.endTalk();continue}if(!G.arena)In.stick={x:1,y:0};else{const f=G.foes.find(f=>f.k==='dracenstein'&&f.hp>0&&f.st!=='sat')||G.foes.find(f=>f.boss&&f.hp>0);if(f&&f.hp>0)fight++;bot(f&&f.hp>0?f:null,G.hero)}
      tick();if(!phases.includes(G.boss&&G.boss.phase))phases.push(G.boss&&G.boss.phase);min=Math.min(min,G.hero.hp);if(G.hero.dead||G.mode==='results'||which==='frank'&&G.save.boss1)break}
@@ -72,7 +72,7 @@ DEEP=r"""()=>{
  G.manual=1;const out=[];
  BOT
  for(const[d,mode]of[[3,'boss'],[6,'boss'],[9,'boss'],[12,'boss'],[15,'boss'],[24,'boss'],[2,'ambush'],[5,'ambush'],[8,'ambush'],[14,'ambush'],[33,'boss'],[33,'ambush']])for(let n=0;n<3;n++){
-   const s=d===33?Vespers.fresh():Descent.fresh(100+n*7);if(d===33)Object.assign(s,{heard:1,mid:1,vials:7,xp:{sling:430,spatter:200,weight:200}});else Object.assign(s,{depth:d,told:d,spatter:1,gas:1,weight:d>3?1:0,vials:(1<<Math.min(5,d>>1))-1,xp:d<5?{sling:200,spatter:130,weight:0}:{sling:430,spatter:430,weight:430}});start(s);G.manual=1;
+   const s=d===33?Vespers.fresh():Descent.fresh(100+n*7);if(d===33)Object.assign(s,{heard:1,mid:1,vials:7,xp:{sling:430,spatter:200,weight:200}});else Object.assign(s,{depth:d,told:d,spatter:1,gas:1,weight:d>3?1:0,vials:(1<<Math.min(5,d>>1))-1,xp:d<5?{sling:200,spatter:130,weight:0}:{sling:430,spatter:430,weight:430}});s.diff=window.DF??1;start(s);G.manual=1;
    const a=mode==='boss'?LEVEL.arenas.deep:LEVEL.ambush[0];G.hero.x=(a.trigger-1)*16;G.hero.y=a.y*16;let t=0,fight=0,won=false;
    while(t++<60*300){if(G.cut){G.cut.age=20;UI.endTalk();continue}if(!G.arena){if(fight){won=mode==='boss'?(d===33?s.done:s.met===d):a.done;if(won)break}In.stick={x:1,y:0}}else{fight++;const L=G.foes.filter(f=>f.hp>0&&!f.dead&&!f.ghost&&f.st!=='sat');L.sort((p,q)=>Math.abs(p.x-G.hero.x)-Math.abs(q.x-G.hero.x));const f=G.boss&&G.boss.hp>0?G.boss:L[0];if(f&&f.fly&&G.t%40<20)In.stick={x:.4*sgn(f.x-G.hero.x),y:-1},In.held.fire=true;else bot(f||null,G.hero)}
      tick();if(G.hero.dead)break;if(d===33&&mode==='boss'&&s.done){won=true;break}}
@@ -108,7 +108,17 @@ try:
         if r[0]: bad+=1;print('DEPTH',d,'seed',s*2741+d,r)
     r=g.evaluate(DEPTHS,[int(g.evaluate('VESPERS.seed')),33]);ok&=not r[0];print('VESPERS','ok, every stray and the Countess reachable' if not r[0] else r)
     ok&=not bad;print('DESCENT',f'{16*N-bad} of {16*N} generated depths can be finished, every stray and relic reachable' if not bad else f'{bad} bad',f'({time.time()-t0:.0f}s)')
-    for w in page().evaluate(BOSS): print('BOSS',*w[:4])
-    for w in page().evaluate(DEEP): print('DEEP',*w);ok&=w[1]!='STUCK'
+    # difficulty: codes carry it, a kill gives exactly its orbs, a miss gives none, and the crowd never stands in stone or spikes
+    v=page().evaluate("""()=>{const bad=[];for(const mk of[()=>Object.assign(Save.fresh(),{cp:1,cats:3}),()=>Object.assign(Descent.fresh(77),{depth:9}),()=>Vespers.fresh()])for(let d=0;d<3;d++)for(let k=0;k<60;k++){const s=mk();s.diff=d;s.deaths=k;G.save=s;G.time=k*40;const q=Save.parse(Save.code());if(!q||q.diff!==d||q.deaths!==k)bad.push('code '+d+' '+k)}
+      if((Save.parse('YALAES-GKE25C')||{}).cats!==5)bad.push('a code from before difficulty no longer loads');
+      for(const k in ORBS)for(const foul of[0,1]){start(Save.fresh());G.manual=1;timers.length=0;G.cut=null;G.foes=[];CFG.bileRegen=0;G.hero.bile=0;const f=makeFoe([k,14,40]);G.foes.push(f);f.foul=foul*200;f.st='walk';harm(f,999);for(let i=0;i<220;i++)tick();if(G.hero.bile!==ORBS[k]*(1+foul))bad.push(k+' gave '+G.hero.bile)}
+      G.hero.bile=0;surface({x:200,y:639,vx:3,vy:4},1);for(let i=0;i<200;i++)tick();if(G.hero.bile)bad.push('a miss gave bile');
+      for(let d=1;d<17;d++)for(let s=0;s<4;s++){start(Object.assign(Descent.fresh(s*911+d),{depth:d,told:d,diff:2}));for(const e of crowd(LEVEL.enemies).slice(LEVEL.enemies.length)){const t=tile(e[1],e[2]-1);if(hard(t)||t>3)bad.push('crowd at '+e)}}return bad.slice(0,8)}""")
+    ok&=not v;print('DIFFICULTY AND ORBS','ok' if not v else v)
+    for df,name in((0,'easy'),(1,'medium'),(2,'hard')):
+      for tag,js in(('BOSS',BOSS),('DEEP',DEEP)):
+        g=page();g.evaluate(f'window.DF={df}');W=g.evaluate(js);ok&=all(w[1]!='STUCK' for w in W);by={}
+        for w in W: by.setdefault(w[0],[]).append(w)
+        for k,L in by.items(): print(tag,name.ljust(6),k.ljust(20),f"won {sum(w[1]=='WIN' for w in L)} of {len(L)}",'fight',L[0][2],'health left',L[0][3])
 finally: srv.kill()
 sys.exit(0 if ok else 1)

@@ -56,7 +56,7 @@ function digDepth(seed,depth,V){ // V: a fixed chapter's own plan, see js/vesper
 const Descent={
   // carry: a Chapter I save whose spells and hearts come along
   fresh(seed,carry){const s=Object.assign(Save.fresh(),{ch:2,seed:seed==null?Math.floor(Math.random()*32768):seed,depth:1,best:1,told:0,strays:0,ruined:0,downs:0});
-    if(carry)for(const k of['spatter','gas','weight','xp'])s[k]=JSON.parse(JSON.stringify(carry[k]));return s},
+    if(carry)for(const k of['spatter','gas','weight','xp'])s[k]=JSON.parse(JSON.stringify(carry[k]));s.diff=carry?carry.diff??1:1;return s},
   letters:n=>[10,5,0].map(b=>Save.AB[n>>b&31]).join(''),
   load(){const s=G.save,d=digDepth(s.seed,s.depth);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(s.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});this.paint()},
     // the painted hall behind everything, washed with this movement's colour
@@ -68,7 +68,7 @@ const Descent={
     if(A&&!this.beaten&&p.x>A.trigger*T&&p.x<A.x1*T&&p.ground)return LEVEL.id===3?Vespers.boss(A):this.boss(A);
     for(const a of LEVEL.ambush)if(!a.done&&p.ground&&p.x>a.trigger*T&&p.x<a.x1*T-60&&Math.abs(p.y-a.y*T)<14*T){a.wave=0;G.arena=a;setGates(a,1);G.shots.length=0;Snd.play('stone');Snd.buzz(.8,.12);UI.shout('Occupied');this.wave(a);return}
     const i=LEVEL.inscription;if(!i.read&&Math.abs(p.x-i.x*T)<40&&Math.abs(p.y-i.y*T)<80){i.read=1;UI.say('Carved in the wall: “'+(LEVEL.carved?LEVEL.carved[1]:Bark.inscription(s.depth))+'”')}},
-  wave(a){for(const e of a.waves[a.wave]){const f=makeFoe(e);f.st=e[0]==='bat'||e[0]==='choir'?'fly':e[0]==='gargoyle'?'wake':'walk';f.t=0;f.amb=1;G.foes.push(f);for(let i=0;i<5;i++)gas(f.x+rnd(-10,10),f.y-rnd(0,30),.8)}Snd.play('tele')},
+  wave(a){for(const e of crowd(a.waves[a.wave])){const f=makeFoe(e);f.st=e[0]==='bat'||e[0]==='choir'?'fly':e[0]==='gargoyle'?'wake':'walk';f.t=0;f.amb=1;G.foes.push(f);for(let i=0;i<5;i++)gas(f.x+rnd(-10,10),f.y-rnd(0,30),.8)}Snd.play('tele')},
   step(){const a=G.arena;if(!a||!a.waves||G.hero.dead)return;if(G.foes.some(f=>f.amb&&!f.dead))return;a.wave++;if(a.wave<a.waves.length)return this.wave(a);
     a.done=1;setGates(a,0);G.arena=null;Snd.play('stone');UI.shout('Vacant');const p=G.hero;for(const d of[-1,0,1])G.items.push({k:d?'heart':'bile',x:clamp(p.x+d*30,a.x0*T+30,a.x1*T-20),y:p.y-60,vy:-2,t:0})},
   // ---- the brothers

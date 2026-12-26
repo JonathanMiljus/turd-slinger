@@ -15,13 +15,26 @@ const SPELLS=[
 ];
 const EVOLVE=[0,130,430];   // damage dealt with a spell before it reaches forms I, II, III
 const SUPER_COST=50;        // half the gold bar. A full bar becomes the Reckoning instead.
+// How hard is it today? hp and dmg multiply what the enemies have and do (never spikes or holy water).
+// crowd: -1 leaves out every third enemy, 1 gives every second one a companion. choir: how many singers the Countess may keep.
+// The place in this list is what saves and save codes store, so keep the order.
+const DIFFS=[
+  {name:'Liquid Diarrhea',tag:'Easy',hp:.7,dmg:.6,crowd:-1,choir:2,note:'It passes quickly. Fewer of them come, and they go down soft.'},
+  {name:'Bowel Movement',tag:'Medium',hp:1,dmg:1,crowd:0,choir:3,note:'Regular. The day as it was meant to be.'},
+  {name:'Constipation',tag:'Hard',hp:1.4,dmg:1.5,crowd:1,choir:4,note:'Nothing moves without a fight. More of them, and they hurt.'},
+];
+const Diff=()=>DIFFS[G.save&&G.save.diff!=null?G.save.diff:1];
+// corn, whole, in the three ordinary spells: one Sling lump in this many carries a kernel, one Spatter lump in this many, and this many ride in each Great Weight
+const CORN={sling:3,spatter:4,weight:3};
+// one orb is one bile. A kill lets out this many, twice as many if the enemy was befouled. A boss lets out BOSS_ORBS each time it is befouled.
+const ORBS={bat:8,thrall:14,choir:16,skeleton:18,attendant:20,gargoyle:30},BOSS_ORBS=40;
 // loop points in seconds, printed by tools/loop_music.py
 const MUSIC={
   title:{file:'title.mp3',vol:.8},
-  stage:{file:'stage.mp3',vol:.62,start:27.1209,end:94.7219},
+  stage:{file:'stage.mp3',vol:.62,start:22.8600,end:83.5597},
   dusk:{file:'dusk.mp3',vol:.7,start:28.1658,end:123.0681},        // Jonathan's Suno harpsichord motif from the witches video
   dread:{file:'dread.mp3',vol:.62,start:7.86,end:177.1587},        // same video, Symphonic Dread
   countess:{file:'countess.mp3',vol:.62,start:23.4057,end:91.2457},
-  boss:{file:'boss.mp3',vol:.62,start:23.0226,end:78.7233},
+  boss:{file:'boss.mp3',vol:.62,start:10.3213,end:99.5493},
   victory:{file:'victory.mp3',vol:.7,once:true},
 };

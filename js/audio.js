@@ -67,6 +67,7 @@ const Snd={ctx:null,buf:{},mus:null,want:null,muted:false,
       case'throw':this.hiss(900,2300,.12,{v:.13,type:'bandpass'});break;
       case'flies':this.buzz(1.6);break;
       case'full':this.tone(147,147,.5,{type:'sawtooth',v:.14,q:900});this.tone(220,220,.5,{type:'sawtooth',v:.12,at:.08,q:900});this.buzz(.7);break;
+      case'gulp':this.tone(210*r,430*r,.06,{type:'sine',v:.12});this.hiss(700*r,1500,.04,{v:.05,type:'bandpass',Q:5});break;
       case'step':this.hiss(520*r,160,.05,{v:.1});this.tone(88*r,52,.05,{type:'sine',v:.1});break;
       case'stomp':this.tone(74*r,30,.24,{type:'sine',v:.5});this.hiss(420,70,.2,{v:.24});break;
       case'skid':this.hiss(1500*r,420,.16,{v:.1,type:'bandpass',Q:.9});break;

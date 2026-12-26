@@ -6,7 +6,7 @@ Run: `python3 -m http.server` in this folder, open http://localhost:8000. Hostin
 ## Read only what the task needs
 | Task | Open |
 |---|---|
-| Jump, speed, HP, spell cost, music loop points | `js/config.js` |
+| Jump, speed, HP, spell cost, music loop points, difficulty (`DIFFS`), orbs per kill (`ORBS`), corn (`CORN`) | `js/config.js` |
 | Chapter I rooms, ledges, enemies, cats, secrets, dialogue, hints | `js/level1.js` (all data, coordinates in tiles) |
 | Chapter II: generated halls, ambushes, boss order and strength, the way down | `js/descent.js` |
 | Chapter III: the Countess's house, its darkness, her fight, its story and its room plan | `js/vespers.js` |
@@ -40,14 +40,17 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 - `#controls` covers the screen and must stay `pointer-events:none`, or it swallows taps on the pause button.
 - Full screen is `Full` in `js/ui.js`. Phones that allow it enter by themselves when a game starts. iPhone browsers do not allow it, so there the button shows the Home Screen steps (`#home`). `manifest.webmanifest` makes the installed icon open with no browser.
 - After changing any script or the stylesheet, raise the `?v=` number in `index.html`, or phones keep the old files.
-- Readability first: stains hold about 1.3 seconds (`STAIN_HOLD` in `js/engine.js`), then dissolve into motes that fly to the hero. Nothing permanent may cover the path.
+- Readability first: stains hold about 1.3 seconds (`STAIN_HOLD` in `js/engine.js`), then dissolve. Nothing permanent may cover the path.
+- Orbs are bile, one for one, and only a kill (or a boss being befouled) lets them out. Befouled kills let out double. Never spawn orbs as decoration.
+- Difficulty is `G.save.diff` (0 Liquid Diarrhea, 1 Bowel Movement, 2 Constipation), read through `Diff()`. It acts in three places only: `hurtHero` (enemy damage, never hazards), `harm` (enemy health) and `crowd()` (how many). Do not put it in level data or `digDepth`. Save codes carry it inside the check digits (`Save.seal`), so codes keep their length and old codes still load.
+- Corn rides in the three ordinary spells only, whole and sparse. The kernel seen in the lump is the one that falls out where it lands (`stud`, `shed` in `js/engine.js`).
 - The pause screen is his ledger, a physical book. New pages go in as a `[data-leaf]` with a `[data-tab]` ribbon. Keep words off the stained margins, keep touch targets 40 px or more, and check 568x320, 844x390 and 1024x768. `Opt` holds the player's options, `Ledger` the lifetime counts (own storage keys, never part of save codes). A new enemy needs a row in `DAYS`.
 - `flourish(x, y, size, curls)` in `js/engine.js` is the scrollwork a death leaves in the air. It lasts half a second and is skipped when Gore is set to Less.
 - Outhouses he has used are `G.save.huts` (bits). Without it, every outhouse up to `cp` counts.
 - Edit in place with small patches. Do not reformat, minify or bundle.
 
 ## Check your work
-`python3 tools/check.py [N]` proves every Chapter I item is reachable, that the pause button answers a real tap, that Vespers and N seeds of depths 1 to 16 can be finished with every stray and relic in reach, and that a bot can fight all bosses and ambushes. Use N=20 after touching `digDepth`.
+`python3 tools/check.py [N]` proves every Chapter I item is reachable, that the pause button answers a real tap, that Vespers and N seeds of depths 1 to 16 can be finished with every stray and relic in reach, that codes carry the difficulty and kills give exactly their orbs, and that a bot can fight all bosses and ambushes on all three difficulties. Use N=20 after touching `digDepth`.
 
 ## Assets
 - New music: `python3 tools/loop_music.py song.mp3 stage`, then paste the printed start and end into `MUSIC` in `js/config.js`. Names in use: title, stage, boss, victory, dusk, dread, countess.
@@ -60,5 +63,5 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 - Chapter I sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.
 
 ## Backlog
-1. Swap in the Suno music for `stage` and `boss`.
+1. Hard may be too hard: test bots win half the Dracenstein fights and almost none against Descent bosses at depths 9, 12 and 24. Try `dmg` 1.35 in `DIFFS` if players say so.
 2. New enemies and a new boss for the descent. Below depth 12 the Countess's household joins the four common enemies and the brothers.

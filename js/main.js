@@ -8,7 +8,7 @@ function start(s,fresh){G.save=s;UI.ch=s.ch||1;if(s.ch===3)return Vespers.start(
 function startDescent(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.music('stage');Snd.duck(1);Descent.enter();Save.write()}
 function reset(){const s=G.save;map.set(BASE_MAP);dirty();LEVEL.walls.forEach((w,i)=>{if(s.walls>>i&1)breakWall(i,true)});timers.length=0;
   Object.assign(G,{shots:[],parts:[],puddles:[],arena:null,boss:null,reck:null,rain:null,shake:0,flash:0,hinted:G.hinted||{}});G.bolts.length=0;G.decals.length=0;G.motes.length=0;G.lens.length=0;G.curls.length=0;G.tides.length=0;G.mono=null;G.sup=null;G.cut=null;UI.full=null;Bark.clear();for(const a of LEVEL.ambush||[])a.done=0;el('talk').hidden=true;document.body.classList.remove('cut');UI.boss(null);UI.caption('');UI.say('');In.clear();
-  G.hero=makeHero(s);G.lastCp=s.cp;G.foes=LEVEL.enemies.map(makeFoe);
+  G.hero=makeHero(s);G.lastCp=s.cp;G.foes=crowd(LEVEL.enemies).map(e=>makeFoe(e));
   G.movers=LEVEL.movers.map(m=>({...m,x0:m.x*T+m.w*8,x:m.x*T+m.w*8,y:m.y*T,w:m.w*T,rx:m.dx*T,dx:0}));
   G.snuffed=0;G.items=[];LEVEL.cats.forEach((c,i)=>{if(!(s.cats>>i&1))G.items.push({k:'cat',i,f:c.f,x:c.x*T+8,y:c.y*T,t:i*40})});LEVEL.vials.forEach((v,j)=>{const i=v.id??j;if(!(s.vials>>i&1))G.items.push({k:'vial',i,x:v.x*T+8,y:v.y*T,t:0})});
   LEVEL.relics.forEach(r=>{if(!s[r.id])G.items.push({k:'relic',id:r.id,f:r.f,x:r.x*T+8,y:r.y*T-(r.ped?32:8),t:0})});if(LEVEL.id===1&&s.boss1&&!s.weight)G.items.push({k:'relic',id:'weight',f:13,x:206*T,y:40*T-6,t:0});
