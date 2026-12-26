@@ -39,7 +39,8 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 - Every attack farts: `Snd.fart('s'|'w'|'h'|'r'|'huge')`.
 - `#controls` covers the screen and must stay `pointer-events:none`, or it swallows taps on the pause button.
 - Full screen is `Full` in `js/ui.js`. Phones that allow it enter by themselves when a game starts. iPhone browsers do not allow it, so there the button shows the Home Screen steps (`#home`). `manifest.webmanifest` makes the installed icon open with no browser.
-- After changing any script or the stylesheet, raise the `?v=` number in `index.html`, or phones keep the old files.
+- After changing any script or the stylesheet, raise the `?v=` number in `index.html` and set the same number in `version.json`. Phones compare the two and reload themselves (`newer()` in `js/config.js`). The title screen shows the version.
+- The difficulty buttons sit on the title screen (`UI.setDiff`). With a saved game they change that game's difficulty; New game uses whichever is marked.
 - Readability first: stains hold about 1.3 seconds (`STAIN_HOLD` in `js/engine.js`), then dissolve. Nothing permanent may cover the path.
 - Orbs are bile, one for one, and only a kill (or a boss being befouled) lets them out. Befouled kills let out double. Never spawn orbs as decoration.
 - Difficulty is `G.save.diff` (0 Liquid Diarrhea, 1 Bowel Movement, 2 Constipation), read through `Diff()`. It acts in three places only: `hurtHero` (enemy damage, never hazards), `harm` (enemy health) and `crowd()` (how many). Do not put it in level data or `digDepth`. Save codes carry it inside the check digits (`Save.seal`), so codes keep their length and old codes still load.

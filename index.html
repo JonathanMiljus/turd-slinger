@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07050e">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Grenze+Gotisch:wght@700&family=Jost:wght@400;500&display=swap">
 <link rel="icon" type="image/webp" href="assets/icon.webp"><link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Turd Slinger">
-<link rel="preload" as="image" href="assets/opening.webp"><link rel="stylesheet" href="style.css?v=9">
+<link rel="preload" as="image" href="assets/opening.webp"><link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div id="stage">
@@ -29,10 +29,10 @@
   <div id="talk" hidden><div id="face"></div><div class="tx"><b id="who"></b><p id="line"></p></div><button id="skip">Skip</button></div>
   <section id="title" hidden>
     <div class="art l"></div><div class="art r"></div>
-    <div class="mid"><h1>The Turd Slinger</h1><div class="two chap"><button data-ch="1">I. Aqueduct</button><button data-ch="2">II. Descent</button><button data-ch="3">III. Vespers</button></div><p class="sub" id="chnote"></p>
-      <div class="two"><button id="continue" class="main">Continue</button><button id="new">New game</button><button id="erase" class="warn" hidden>Erase and begin</button></div><small id="contnote"></small>
+    <div class="mid"><h1>The Turd Slinger</h1><div class="two chap"><button data-ch="1">I. Aqueduct</button><button data-ch="2">II. Descent</button><button data-ch="3">III. Vespers</button></div><div class="two chap" id="diffs" role="group" aria-label="Difficulty"></div><p class="sub" id="chnote"></p>
+      <div class="two"><button id="continue" class="main">Continue<small id="contnote"></small></button><button id="new">New game</button><button id="erase" class="warn" hidden>Erase and begin</button></div>
       <div class="two"><button id="codebtn">Save code</button><button id="mute1">Sound on</button><button id="full">Full screen</button></div></div>
-    <p class="by">A game by Jacob Lash and Jonathan M. Miljuš</p>
+    <p class="by">A game by Jacob Lash and Jonathan M. Miljuš<span id="ver"></span></p>
   </section>
   <section id="pause" hidden aria-label="Paused">
     <div class="book"></div><div id="stains"></div><i class="orn c1"></i><i class="orn c2"></i><i class="orn c3"></i><i class="orn c4"></i>
@@ -47,7 +47,6 @@
     <div class="leaf pages" data-leaf="controls" hidden><div><dl id="ckeys"></dl></div><div class="tips"><p>Half the gold bar is a super attack. A full bar is the Reckoning, and everyone on screen has their day at once.</p><p>The dead let go of green orbs. Each is one bile. Befoul them first: they break sooner and let go of twice as many.</p><p>An outhouse heals him, saves the game, and connects to every other outhouse he has used.</p></div></div>
     <div id="leafturn"></div><footer><span id="pfoot"></span><button id="quit">Save and quit</button></footer><canvas id="filth"></canvas>
   </section>
-  <section id="hard" class="panel" hidden><h2>How hard is it today?</h2><div id="hards"></div><p class="sub">It can be changed later, in his ledger under Options.</p><button id="hardback">Back</button></section>
   <section id="codes" class="panel" hidden><h2>Save code</h2><div id="codebox"><p>Your progress in one short code. Type it on any device to continue there.</p><div class="two"><output id="code"></output><button id="copy" class="main">Copy</button></div></div>
     <label for="codein">Have a code? Three letters alone open the same descent a friend is in.</label><div class="two"><input id="codein" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDEF-GHJKLM"><button id="load">Load it</button></div><p id="codemsg" role="status"></p><button id="codeback">Back</button></section>
   <section id="home" class="panel" hidden><h2>Play without the browser</h2><p>iPhone browsers do not let a page fill the screen. An icon on your Home Screen does.</p>
@@ -57,6 +56,6 @@
   <div id="loading"><div class="nave"></div><div class="op"><h1>The Turd Slinger</h1><p class="tag">A game by</p><p class="names"><span>Jacob Lash</span><i></i><span>Jonathan M. Miljuš</span></p></div>
     <div class="foot"><div class="b"><i id="bar"></i></div><p id="loadmsg">The flies arrive first.</p></div></div>
 </div>
-<script src="js/config.js?v=9"></script><script src="js/sprites.js?v=9"></script><script src="js/sprites2.js?v=9"></script><script src="js/level1.js?v=9"></script><script src="js/audio.js?v=9"></script><script src="js/input.js?v=9"></script><script src="js/save.js?v=9"></script><script src="js/engine.js?v=9"></script><script src="js/hero.js?v=9"></script><script src="js/supers.js?v=9"></script><script src="js/foes.js?v=9"></script><script src="js/bosses.js?v=9"></script><script src="js/story.js?v=9"></script><script src="js/barks.js?v=9"></script><script src="js/says.js?v=9"></script><script src="js/descent.js?v=9"></script><script src="js/vespers.js?v=9"></script><script src="js/ui.js?v=9"></script><script src="js/pause.js?v=9"></script><script src="js/main.js?v=9"></script>
+<script src="js/config.js?v=10"></script><script src="js/sprites.js?v=10"></script><script src="js/sprites2.js?v=10"></script><script src="js/level1.js?v=10"></script><script src="js/audio.js?v=10"></script><script src="js/input.js?v=10"></script><script src="js/save.js?v=10"></script><script src="js/engine.js?v=10"></script><script src="js/hero.js?v=10"></script><script src="js/supers.js?v=10"></script><script src="js/foes.js?v=10"></script><script src="js/bosses.js?v=10"></script><script src="js/story.js?v=10"></script><script src="js/barks.js?v=10"></script><script src="js/says.js?v=10"></script><script src="js/descent.js?v=10"></script><script src="js/vespers.js?v=10"></script><script src="js/ui.js?v=10"></script><script src="js/pause.js?v=10"></script><script src="js/main.js?v=10"></script>
 </body>
 </html>

@@ -114,6 +114,9 @@ try:
       for(const k in ORBS)for(const foul of[0,1]){start(Save.fresh());G.manual=1;timers.length=0;G.cut=null;G.foes=[];CFG.bileRegen=0;G.hero.bile=0;const f=makeFoe([k,14,40]);G.foes.push(f);f.foul=foul*200;f.st='walk';harm(f,999);for(let i=0;i<220;i++)tick();if(G.hero.bile!==ORBS[k]*(1+foul))bad.push(k+' gave '+G.hero.bile)}
       G.hero.bile=0;surface({x:200,y:639,vx:3,vy:4},1);for(let i=0;i<200;i++)tick();if(G.hero.bile)bad.push('a miss gave bile');
       for(let d=1;d<17;d++)for(let s=0;s<4;s++){start(Object.assign(Descent.fresh(s*911+d),{depth:d,told:d,diff:2}));for(const e of crowd(LEVEL.enemies).slice(LEVEL.enemies.length)){const t=tile(e[1],e[2]-1);if(hard(t)||t>3)bad.push('crowd at '+e)}}return bad.slice(0,8)}""")
+    import re,json
+    H=open(ROOT+'/index.html').read();vs=set(re.findall(r'\?v=(\d+)',H))
+    if vs!={str(json.load(open(ROOT+'/version.json'))['v'])}:v.append('version.json does not match the ?v= numbers in index.html')
     ok&=not v;print('DIFFICULTY AND ORBS','ok' if not v else v)
     for df,name in((0,'easy'),(1,'medium'),(2,'hard')):
       for tag,js in(('BOSS',BOSS),('DEEP',DEEP)):

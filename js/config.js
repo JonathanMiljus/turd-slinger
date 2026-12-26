@@ -38,3 +38,7 @@ const MUSIC={
   boss:{file:'boss.mp3',vol:.62,start:10.3213,end:99.5493},
   victory:{file:'victory.mp3',vol:.7,once:true},
 };
+// The version is the ?v= number in index.html, and version.json must say the same. A page a phone has kept too long sees a newer one there and reloads itself, but never in the middle of a game.
+const VER=+(((document.currentScript||{}).src||'').match(/v=(\d+)/)||[])[1]||0;
+async function newer(){if(!VER||!/github\.io$/.test(location.hostname))return;try{const v=(await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;if(v>VER&&sessionStorage.getItem('turdslinger.tried')!=v&&!/play|ready|pause|results/.test(G.mode)&&document.getElementById('codes').hidden){sessionStorage.setItem('turdslinger.tried',v);location.replace('./?v='+v)}}catch(e){}}
+addEventListener('load',newer);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});
