@@ -94,6 +94,10 @@ try:
       LEVEL.sanctums.forEach((q,i)=>{G.foes=[];UI.pause();Pause.pick=i;if(!Pause.why()){Pause.flush();for(let k=0;k<40;k++)tick();if(G.save.cp!==i||Math.abs(G.hero.x-q.x*T)>60||Math.abs(G.hero.y-q.y*T)>8)bad.push('outhouse '+i)}else UI.resume(true)});return bad}""")
     ok&=not v;print('LEDGER','ok' if not v else v)
     # every line a character speaks in a scene has a recording, and the file is there
+    # scenes: ten seconds of mashing never cuts a voice off, and Skip still ends a scene line by line
+    v=page().evaluate("""()=>{const bad=[];start(Save.fresh());G.manual=1;timers.length=0;UI.heard.clear();UI.talk(SCRIPT.drac);let cut=0,line=0;for(let i=0;i<600&&G.cut;i++){const c=G.cut;if(c.i!==line){line=c.i}const need=c.min,a=c.age,at=c.i;UI.key('fire');if(G.cut&&G.cut.i!==at&&a<need)cut++;tick()}if(cut)bad.push('a tap cut a line off');
+      if(G.cut)UI.endTalk();UI.heard.clear();UI.talk(SCRIPT.drac);let n=0;while(G.cut&&n++<40){for(let i=0;i<13;i++)tick();UI.skip()}if(n!==SCRIPT.drac.length)bad.push('skip took '+n+' presses for '+SCRIPT.drac.length+' lines');return bad}""")
+    ok&=not v;print('SCENES','ok' if not v else v)
     v=page().evaluate("""()=>{const C=['slinger','frankula','dracenstein','countess'],bad=[],ids=new Set(Object.keys(VOICES));let n=0;
       const walk=(o,seen)=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o)&&C.includes(o[0])&&typeof o[1]==='string'){n++;const v=UI.voiceOf(o);if(!v)bad.push(o[0]+': '+o[1]);else if(!v.startsWith('vo_'))ids.add(v);return}for(const k of Object.values(o))walk(k,seen)};
       const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3])walk(o,S);return [n,bad,[...ids]]}""")

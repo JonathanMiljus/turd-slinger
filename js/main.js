@@ -3,9 +3,11 @@ const BASE_MAP=map.slice();
 function layout(){if(document.activeElement&&document.activeElement.tagName==='INPUT')return;const W=innerWidth,H=innerHeight,s=el('stage');In.rot=In.touch&&H>W*1.05;document.body.classList.toggle('rot',In.rot);
   const w=In.rot?H:W,h=In.rot?W:H;s.style.width=w+'px';s.style.height=h+'px';G.view=clamp(Math.round(VH*w/h),400,620);cv.width=G.view*2;cv.height=VH*2;
   const k=Math.min(w/G.view,h/VH);cv.style.width=G.view*k+'px';cv.style.height=VH*k+'px';s.style.setProperty('--u',Math.min(1.25,Math.max(.8,h/390))*[.86,1,1.16][Opt.size]);if(G.hero)camera(true);if(G.mode==='pause')Pause.fit()}
-function start(s,fresh){G.save=s;UI.ch=s.ch||1;if(s.ch===3)return Vespers.start(s,fresh);if(s.ch===2)return startDescent(s,fresh);useLevel(CH1.def,CH1.tiles);Object.assign(G.zoneMix,{road:1,sewer:0,lab:0,deep:0});G.hinted=G.hinted1=G.hinted1||{};G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();reset();G.mode='play';UI.show(null);Snd.music('stage');Snd.duck(1);Save.write();
-  if(fresh)after(30,()=>UI.talk(SCRIPT.open))}
-function startDescent(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.music('stage');Snd.duck(1);Descent.enter();Save.write()}
+function start(s,fresh){G.save=s;UI.ch=s.ch||1;if(s.ch===3)return Vespers.start(s,fresh);if(s.ch===2)return startDescent(s,fresh);useLevel(CH1.def,CH1.tiles);Object.assign(G.zoneMix,{road:1,sewer:0,lab:0,deep:0});G.hinted=G.hinted1=G.hinted1||{};G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();reset();G.mode='play';UI.show(null);Snd.music(tune('stage'));Snd.duck(1);Save.write();
+  if(fresh)opening(SCRIPT.open)}
+// a first scene waits, three seconds at the most, until its voices are here
+function opening(lines,done){let n=0;const go=()=>Snd.has(lines)||++n>30?UI.talk(lines,done):after(6,go);after(30,go)}
+function startDescent(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.duck(1);Descent.enter();Save.write()}
 function reset(){const s=G.save;map.set(BASE_MAP);dirty();LEVEL.walls.forEach((w,i)=>{if(s.walls>>i&1)breakWall(i,true)});timers.length=0;
   Object.assign(G,{shots:[],parts:[],puddles:[],arena:null,boss:null,reck:null,rain:null,shake:0,flash:0,hinted:G.hinted||{}});G.bolts.length=0;G.decals.length=0;G.motes.length=0;G.lens.length=0;G.curls.length=0;G.tides.length=0;G.mono=null;G.sup=null;G.cut=null;UI.full=null;Bark.clear();for(const a of LEVEL.ambush||[])a.done=0;el('talk').hidden=true;document.body.classList.remove('cut');UI.boss(null);UI.caption('');UI.say('');In.clear();
   G.hero=makeHero(s);G.lastCp=s.cp;G.foes=crowd(LEVEL.enemies).map(e=>makeFoe(e));
@@ -13,7 +15,7 @@ function reset(){const s=G.save;map.set(BASE_MAP);dirty();LEVEL.walls.forEach((w
   G.snuffed=0;G.items=[];LEVEL.cats.forEach((c,i)=>{if(!(s.cats>>i&1))G.items.push({k:'cat',i,f:c.f,x:c.x*T+8,y:c.y*T,t:i*40})});LEVEL.vials.forEach((v,j)=>{const i=v.id??j;if(!(s.vials>>i&1))G.items.push({k:'vial',i,x:v.x*T+8,y:v.y*T,t:0})});
   LEVEL.relics.forEach(r=>{if(!s[r.id])G.items.push({k:'relic',id:r.id,f:r.f,x:r.x*T+8,y:r.y*T-(r.ped?32:8),t:0})});if(LEVEL.id===1&&s.boss1&&!s.weight)G.items.push({k:'relic',id:'weight',f:13,x:206*T,y:40*T-6,t:0});
   for(const[x,y]of LEVEL.urns)G.items.push({k:'urn',x:x*T+8,y:y*T,t:0});camera(true)}
-function respawn(){Snd.duck(1);reset();if(Descent.beaten&&LEVEL.arenas.deep)setGates(LEVEL.arenas.deep,0);Snd.want=null;Snd.music(LEVEL.id===3?Vespers.song():'stage')}
+function respawn(){Snd.duck(1);reset();if(Descent.beaten&&LEVEL.arenas.deep)setGates(LEVEL.arenas.deep,0);Snd.want=null;Snd.music(tune('stage'))}
 function breakUrn(u){u.gone=1;rubble(u.x,u.y-10,7);Snd.play('stone');if(Math.random()<.62)G.items.push({k:'heart',x:u.x,y:u.y-12,vy:-2.6,t:0});else G.items.push({k:'bile',x:u.x,y:u.y-12,vy:-2.6,t:0})}
 const RELIC={spatter:['Spatter','A wide, short curse. What it leaves on the floor slows the dead.'],gas:['The Scarab of Becoming','Every spell he knows takes its next form.'],weight:['The Great Weight','Slow. Heavy. Cracked stone will not hold against it.']};
 function itemStep(){const p=G.hero;let ch=false;for(const u of G.items){u.t++;if(u.gone){ch=true;continue}
@@ -66,5 +68,5 @@ function draw(){const g=cx,c=G.cam;g.setTransform(2,0,0,2,0,0);g.imageSmoothingE
 let last=0,acc=0;
 function loop(n){requestAnimationFrame(loop);const d=Math.min(100,n-last);last=n;if(G.mode==='pause'){Pause.frame();return}if(G.mode!=='play'||G.manual)return;acc+=d;let k=0;while(acc>=1000/60&&k<5){tick();acc-=1000/60;k++;if(G.mode!=='play')break}if(k===5)acc=0;if(G.hero){draw();UI.hud()}}
 (async()=>{In.bindTouch();wire();document.body.classList.toggle('touch',In.touch);layout();addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
-  const L=['atlas','stone','sky','aqueduct','sewer','lab','log','guts','porcelain','atlas2','dusk','ui/drips','ui/splat','ui/print'];let n=0;try{await loadImages(L,()=>{n++;el('bar').style.width=n/L.length*100+'%'})}catch(e){el('loadmsg').textContent='Some art did not load. Reload the page.';return}
-  for(const[id,s,i]of[['caticon','prop',8]])UI.icon(el(id),s,i);UI.opening();requestAnimationFrame(loop)})();
+  const L=['atlas','stone','sky','aqueduct','sewer','lab','log','guts','porcelain','atlas2','dusk','ui/drips','ui/splat','ui/print','face_slinger','face_frankula','face_dracenstein','face_countess'];let n=0;try{await loadImages(L,()=>{n++;el('bar').style.width=n/L.length*100+'%'})}catch(e){el('loadmsg').textContent='Some art did not load. Reload the page.';return}
+  for(const[id,s,i]of[['caticon','prop',8]])UI.icon(el(id),s,i);let ch=1;try{ch=+localStorage.getItem('turdslinger.last')||1}catch(e){}await Promise.race([Snd.load('title.mp3'),new Promise(r=>setTimeout(r,4000))]);UI.opening();requestAnimationFrame(loop);Snd.rest(ch).catch(()=>{})})();

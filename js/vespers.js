@@ -12,7 +12,7 @@ const V3={
 const Vespers={
   fresh(){const c=Save.load(2)||Save.load(1),s=Object.assign(Save.fresh(),{ch:3,spatter:1,gas:1,weight:1,strays:0,ruined:0,heard:0});for(const q of SPELLS)s.xp[q.id]=Math.max(EVOLVE[1],c&&c.xp[q.id]||0);s.vials=(1<<Math.max(2,c?Math.min(4,bits(c.vials)):2))-1;return s},
   start(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.duck(1);this.load();reset();Descent.beaten=0;G.fade=40;Snd.music(this.song());Save.write();
-    if(s.heard)UI.card('Chapter III',LEVEL.name);else after(30,()=>UI.talk(V3.open,()=>{s.heard=1;Save.write();UI.card('Chapter III',LEVEL.name)}))},
+    if(s.heard)UI.card('Chapter III',LEVEL.name);else opening(V3.open,()=>{s.heard=1;Save.write();UI.card('Chapter III',LEVEL.name)})},
   load(){const d=digDepth(VESPERS.seed,VESPERS.depth,VESPERS);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(G.save.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});Descent.paint();G.storm=500;G.light=0;G.snuffed=0},
   song:()=>G.save.cp?LEVEL.music2:LEVEL.music,
   check(){const s=G.save,p=G.hero;if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V3.mid,()=>Snd.music(LEVEL.music2));return true}},

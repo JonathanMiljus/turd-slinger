@@ -32,12 +32,16 @@ const ORBS={bat:8,thrall:14,choir:16,skeleton:18,attendant:20,gargoyle:30},BOSS_
 const MUSIC={
   title:{file:'title.mp3',vol:.8},
   stage:{file:'stage.mp3',vol:.62,start:22.8600,end:83.5597},
+  stage2:{file:'stage_first.mp3',vol:.62,start:27.1209,end:94.7219}, // the first stage theme (ElevenLabs). Jonathan likes both, so both play
   dusk:{file:'dusk.mp3',vol:.7,start:28.1658,end:123.0681},        // Jonathan's Suno harpsichord motif from the witches video
   dread:{file:'dread.mp3',vol:.62,start:7.86,end:177.1587},        // same video, Symphonic Dread
   countess:{file:'countess.mp3',vol:.62,start:23.4057,end:91.2457},
   boss:{file:'boss.mp3',vol:.62,start:10.3213,end:99.5493},
+  boss2:{file:'boss_first.mp3',vol:.62,start:23.0226,end:78.7233},   // the first boss theme
   victory:{file:'victory.mp3',vol:.7,once:true},
 };
+// Which song plays where. Chapter I: Suno stage, first boss theme for Frankula, first stage theme after him, Suno boss for Dracenstein. The Descent takes turns by depth.
+const tune=(kind,s=G.save)=>s.ch===3?(kind==='boss'?'countess':s.cp?'dread':'dusk'):s.ch===2?(kind==='boss'?(s.depth%6?'boss2':'boss'):s.depth%2?'stage2':'stage'):kind==='boss'?(s.boss1?'boss':'boss2'):s.boss1?'stage2':'stage';
 // The version is the ?v= number in index.html, and version.json must say the same. A page a phone has kept too long sees a newer one there and reloads itself, but never in the middle of a game.
 const VER=+(((document.currentScript||{}).src||'').match(/v=(\d+)/)||[])[1]||0;
 async function newer(){if(!VER||!/github\.io$/.test(location.hostname))return;try{const v=(await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;if(v>VER&&sessionStorage.getItem('turdslinger.tried')!=v&&!/play|ready|pause|results/.test(G.mode)&&document.getElementById('codes').hidden){sessionStorage.setItem('turdslinger.tried',v);location.replace('./?v='+v)}}catch(e){}}
