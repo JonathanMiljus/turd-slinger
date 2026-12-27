@@ -13,7 +13,7 @@ const Ledger={KEY:'turdslinger.ledger.v1',d:{kills:{},slung:0,supers:0,reck:0,fl
   meet(n){if(!this.d.met[n]){this.d.met[n]=1;this.write()}},
   // cats saved before the book had a page for them
   recall(){if(this.d.met.Aby){delete this.d.met.Aby;this.d.met.Abby=1} // her name was spelled wrong in versions 22 and 23
-    for(const ch of[1,2,3,4]){const s=Save.load(ch);if(!s)continue;if(ch===2)CATS[2].slice(0,s.strays|0).forEach(c=>this.d.met[c.n]=1);else CATS[ch].forEach((c,i)=>{if(s.cats>>i&1)this.d.met[c.n]=1});if(s.done&&(ch===1||ch===3))this.d.met['Mr. Meow Meow']=1;if(s.done&&ch===4)this.d.met.Snowball=1}},
+    for(const ch of[1,2,3,4,5]){const s=Save.load(ch);if(!s)continue;if(ch===2)CATS[2].slice(0,s.strays|0).forEach(c=>this.d.met[c.n]=1);else CATS[ch].forEach((c,i)=>{if(s.cats>>i&1)this.d.met[c.n]=1});if(s.done&&(ch===1||ch===3))this.d.met['Mr. Meow Meow']=1;if(s.done&&ch===4)this.d.met.Snowball=1}},
   load(){try{const s=JSON.parse(localStorage.getItem(this.KEY));if(s&&s.kills)Object.assign(this.d,s)}catch(e){}},
   write(){try{localStorage.setItem(this.KEY,JSON.stringify(this.d))}catch(e){}},
   kill(k){this.d.kills[k]=(this.d.kills[k]||0)+1},sling(lb){this.d.slung+=lb},
@@ -23,7 +23,8 @@ const DAYS=[
   ['thrall','Thralls','enemy',0,'Woke expecting a Tuesday.'],['bat','Bats','enemy',7,'Slept upside down. It did not help.'],['skeleton','Skeletons','enemy',12,'He had nothing left inside him. Now he does.'],
   ['gargoyle','Gargoyles','enemy',18,'Held the same expression for nine hundred years.'],['choir','The Choir','vesper',0,'They held it as long as they could.'],['attendant','Attendants','vesper',6,'Brought a bucket. Right idea, wrong size.'],
   ['frankula','Frankula','frank',0,'Asked if it was food. It was too late to tell him.'],['dracenstein','Dracenstein','drac',0,'Had a cape made for the occasion.'],['countess','The Countess','countess',0,'Spotless for four hundred years. Then he visited.'],
-  ['breathless','The Breathless','frost',0,'Held it for a thousand winters. It was only air.'],['snowling','Snowlings','frost',6,'Somebody built him for fun.'],['snowman','The Snowman','snowman',0,'Sucked it in for a thousand years. Then he let it out.']];
+  ['breathless','The Breathless','frost',0,'Held it for a thousand winters. It was only air.'],['snowling','Snowlings','frost',6,'Somebody built him for fun.'],['snowman','The Snowman','snowman',0,'Sucked it in for a thousand years. Then he let it out.'],
+  ...(FIVE?[['netman','The Net Fighters','gladius',0,'Caught a great many people. Was not ready for this.'],['bearer','The Shield Bearers','gladius',6,'Kept everything out. It got in from behind.'],['lion','The Lions','gladius',12,'He had not eaten since Rome.'],['wherewolf','Wherewolf','wolf',0,'Held it for three hundred years. Nobody had opened the door.']]:[])];
 const LORE={
   sling:{f:['One lump, thrown straight. It costs nothing.','Two lumps, side by side.','Three. They follow people home, and pass through the first one.'],s:'One long stream. Steer it.'},
   spatter:{f:['Five lumps, short and wide. What lands on the floor slows the dead.','Seven lumps, just as rude.','Nine, and each one bursts.'],s:'The floor answers. A wave carries off whoever is standing there.',lost:'Lost in the sewer. Nobody has asked for it back.'},
@@ -36,14 +37,14 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   go(tab,first){const o=['map','spells','ledger','cats','options','controls'];if(!first&&tab!==this.tab){const n=el('leafturn');n.className='';void n.offsetWidth;n.className=o.indexOf(tab)>o.indexOf(this.tab)?'fwd':'back';Snd.play('page');this.spat()}
     this.tab=tab;for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}for(const n of document.querySelectorAll('[data-leaf]'))n.hidden=n.dataset.leaf!==tab;
     if(tab==='map')this.map();if(tab==='spells')this.spells();if(tab==='ledger')this.ledger();if(tab==='cats')this.cats();if(tab==='options')this.options();if(tab==='controls')this.controls();this.foot()},
-  foot(){const s=G.save;el('pfoot').textContent=[s.ch===2?`Depth ${s.depth} · halls of ${Descent.letters(s.seed)}`:s.ch===4?'Chapter IV':s.ch===3?'Chapter III':'Chapter I',...(s.ch===2?[]:[UI.clock(G.time)]),`${s.deaths} ${s.deaths===1?'death':'deaths'}`].join(' · ')},
+  foot(){const s=G.save;el('pfoot').textContent=[s.ch===2?`Depth ${s.depth} · halls of ${Descent.letters(s.seed)}`:s.ch===5?'Chapter V':s.ch===4?'Chapter IV':s.ch===3?'Chapter III':'Chapter I',...(s.ch===2?[]:[UI.clock(G.time)]),`${s.deaths} ${s.deaths===1?'death':'deaths'}`].join(' · ')},
 
   // ---- MAP. Drawn once in ink onto IMG.ink, then panned and zoomed.
-  goal(){const s=G.save;if(G.arena)return 'Finish this first.';if(LEVEL.id===4)return s.done?'The pass is open.':s.cp===2?'Somebody very large is holding something in.':'Get nine hundred cats over the mountain.';if(LEVEL.id===3)return s.done?'The cat is safe.':'Somebody in this house has the cat.';
+  goal(){const s=G.save;if(G.arena)return 'Finish this first.';if(LEVEL.id===5)return s.done?'The gate is open.':s.night>2?'He is behind you.':'Every morning there are fewer.';if(LEVEL.id===4)return s.done?'The pass is open.':s.cp===2?'Somebody very large is holding something in.':'Get nine hundred cats over the mountain.';if(LEVEL.id===3)return s.done?'The cat is safe.':'Somebody in this house has the cat.';
     if(LEVEL.id===2)return Descent.beaten?'The way down is open.':bossAt(s.depth)?'The brothers are at the end of this hall.':'Find the way down.';
     return s.done?'The cat is safe.':!s.boss1?(s.gas?'Frankula is in the courtyard, to the east.':'Something is glowing down in the sewer.'):!s.weight?'Take what Frankula was standing on.':'The cat is in the laboratory, behind cracked stone.'},
   ink(){const K=8,W=LEVEL.w,c=IMG.ink||(IMG.ink=document.createElement('canvas'));c.width=W*K;c.height=LH*K;const g=c.getContext('2d'),seen=(x,y)=>G.seen.has((y>>3)*50+(x>>3)),at=(x,y)=>x<0||y<0||x>=W||y>=LH?1:map[y*LW+x],rock=t=>t===1||t===3||t===6,h=(x,y,n=0)=>((x*73856093^y*19349663^n*83492791)>>>0)%997/997;
-    const wash={road:'#4d5f96',sewer:'#5e7d2c',lab:'#93304a',deep:LEVEL.id===4?'#6f93b8':LEVEL.id===3?'#5b3a7a':['#5e7d2c','#93304a','#4d6f96','#5b3a7a'][stratum(G.save.depth||1)]};this.box=[1e9,1e9,0,0];
+    const wash={road:'#4d5f96',sewer:'#5e7d2c',lab:'#93304a',deep:LEVEL.id===5?'#6a63a8':LEVEL.id===4?'#6f93b8':LEVEL.id===3?'#5b3a7a':['#5e7d2c','#93304a','#4d6f96','#5b3a7a'][stratum(G.save.depth||1)]};this.box=[1e9,1e9,0,0];
     for(let y=0;y<LH;y++)for(let x=0;x<W;x++){if(!seen(x,y))continue;const t=at(x,y);if(rock(t)&&t!==3)continue;const b=this.box;b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x+1);b[3]=Math.max(b[3],y+1);
       g.globalAlpha=.3;g.fillStyle=t===5?'#2b86b8':wash[zoneAt(x*T+8,y*T+8)];g.fillRect(x*K,y*K,K,K);g.globalAlpha=1;
       if(t===3){g.strokeStyle='#a3182c';g.lineWidth=1.6;g.beginPath();g.moveTo(x*K,y*K+K*h(x,y));g.lineTo(x*K+K*.5,y*K+K*h(x,y,1));g.lineTo(x*K+K,y*K+K*h(x,y,2));g.stroke()}
@@ -95,9 +96,9 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
 
   // ---- THE CATS. He knows all their names. Tap one to hear it
   mog:'Mr. Meow Meow',
-  cats(){Ledger.recall();const L=[MEOW,...CATS[1],...CATS[2],...CATS[3],...CATS[4],SNOWBALL],met=Ledger.d.met,n=L.filter(c=>met[c.n]).length,box=el('cgrid'),y=box.scrollTop;el('ccount').textContent=n;el('cof').textContent=`of ${L.length} written down`;box.innerHTML='';
+  cats(){Ledger.recall();const L=[MEOW,...CATS[1],...CATS[2],...CATS[3],...CATS[4],...(FIVE?CATS[5]:[]),SNOWBALL],met=Ledger.d.met,n=L.filter(c=>met[c.n]).length,box=el('cgrid'),y=box.scrollTop;el('ccount').textContent=n;el('cof').textContent=`of ${L.length} written down`;box.innerHTML='';
     for(const c of L){const b=document.createElement('button'),v=document.createElement('canvas');v.width=80;v.height=72;b.className='cat'+(met[c.n]?'':' unmet')+(this.mog===c.n?' sel':'');b.dataset.cat=c.n;b.setAttribute('aria-label',met[c.n]?c.n:'Not found yet');b.append(v);box.append(b);UI.icon(v,c.s,c.sit)}box.scrollTop=y;
-    const c=L.find(q=>q.n===this.mog)||MEOW,ok=met[c.n],where=c===MEOW||CATS[1].includes(c)?'I. Beneath the Aqueduct':CATS[2].includes(c)?'II. The Descent':CATS[3].includes(c)?'III. Vespers for a Cat':'IV. The Pass of Held Breath',big=el('cbig');UI.icon(big,c.s,ok?c.own:c.sit);big.classList.toggle('gone',!ok);el('cname').textContent=ok?c.n:'Not found yet';el('cline').textContent=ok?c.l:'Somebody is waiting to be found.';el('cwhere').textContent=where},
+    const c=L.find(q=>q.n===this.mog)||MEOW,ok=met[c.n],where=c===MEOW||CATS[1].includes(c)?'I. Beneath the Aqueduct':CATS[2].includes(c)?'II. The Descent':CATS[3].includes(c)?'III. Vespers for a Cat':CATS[5].includes(c)?'V. The Arena of Everywhere':'IV. The Pass of Held Breath',big=el('cbig');UI.icon(big,c.s,ok?c.own:c.sit);big.classList.toggle('gone',!ok);el('cname').textContent=ok?c.n:'Not found yet';el('cline').textContent=ok?c.l:'Somebody is waiting to be found.';el('cwhere').textContent=where},
   hear(n){this.mog=n;const c=[MEOW,SNOWBALL,...Object.values(CATS).flat()].find(q=>q.n===n);if(Ledger.d.met[n])Snd.meow(n===MEOW.n?['m_offended','m_sigh','m_no','m_maam','m_late','m_charge','m_count','m_growl'][this.said=((this.said??-1)+1)%8]:c.m,1.25,c.r);else Snd.play('ui');this.cats();const b=document.querySelector(`[data-cat="${n}"]`);if(b)b.focus({preventScroll:true})},
 
   // ---- OPTIONS

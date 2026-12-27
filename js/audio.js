@@ -27,11 +27,11 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
   // what the chapter marked on the title screen will need first
   async prep(ch){ const s=Save.load(ch),n=ch===1?Save.fresh():ch===2?{ch:2,depth:1}:{ch,cp:0},id=tune('stage',s||n),f=MUSIC[id].file;
     if(this.prepped&&this.prepped!==f&&!(this.mus&&MUSIC[this.mus.id].file===this.prepped))this.forget(this.prepped);this.prepped=f;
-    const L=ch===1?SCRIPT.open:ch===4?V4.open:ch===3?V3.open:TALES[s?s.depth:1]||[];await Promise.all([...this.files(L).map(q=>this.load(q)),this.ahead(id)]);if(s)this.raw(MUSIC[tune('stage',n)].file).catch(()=>{}) },
+    const L=ch===1?SCRIPT.open:ch===5?V5.open:ch===4?V4.open:ch===3?V3.open:TALES[s?s.depth:1]||[];await Promise.all([...this.files(L).map(q=>this.load(q)),this.ahead(id)]);if(s)this.raw(MUSIC[tune('stage',n)].file).catch(()=>{}) },
   // every spoken line a chapter can need, brought in quietly, four at a time, so no scene waits for its voices
   lines(o,out=[]){ if(Array.isArray(o)&&typeof o[0]==='string'&&typeof o[1]==='string'){const v=UI.voiceOf(o);if(v)out.push(v.startsWith('vo_')?v+'.mp3':'say/'+v+'.mp3')}else if(o&&typeof o==='object')for(const k in o)this.lines(o[k],out);return out },
   async pack(files){ const Q=[...new Set(files)];await Promise.all([0,1,2,3].map(async()=>{while(Q.length)await this.raw(Q.shift()).catch(()=>{})})) },
-  async rest(ch){ for(const n of['title_hero','title_villains','title_descent','title_countess','title_snowman']){const i=new Image();i.src='assets/'+n+'.webp';this.keep.push(i)}await this.prep(ch);await this.load('farts.mp3');await this.load('gore.mp3');await this.load('meows.mp3');const all={1:SCRIPT,2:[TALES,CHATTER],3:V3,4:V4};await this.pack(this.lines(all[ch]));await this.pack({1:['omen','brothers'],2:['descentboss'],3:['countess','dread'],4:['snowman']}[ch].map(m=>MUSIC[m].file));await this.pack([...Object.keys(VOICES).map(v=>'say/'+v+'.mp3'),...this.lines(Object.values(all))]);this.ready(['r1',...Object.values(QUIPS).flat().map(q=>q[2])]) },
+  async rest(ch){ for(const n of['title_hero','title_villains','title_descent','title_countess','title_snowman']){const i=new Image();i.src='assets/'+n+'.webp';this.keep.push(i)}await this.prep(ch);await this.load('farts.mp3');await this.load('gore.mp3');await this.load('meows.mp3');const all={1:SCRIPT,2:[TALES,CHATTER],3:V3,4:V4,5:V5};await this.pack(this.lines(all[ch]));await this.pack({1:['omen','brothers'],2:['descentboss'],3:['countess','dread'],4:['snowman'],5:['boss2','omen']}[ch].map(m=>MUSIC[m].file));await this.pack([...Object.keys(VOICES).map(v=>'say/'+v+'.mp3'),...this.lines(Object.values(all))]);this.ready(['r1',...Object.values(QUIPS).flat().map(q=>q[2])]) },
   levels(){if(!this.ctx)return;const c=this.ctx.currentTime;for(const[n,k]of[['mv','music'],['vv','voice'],['fv','fx']])this[n].gain.setTargetAtTime(Opt[k],c,.03)},
   mute(m){this.muted=m;if(this.ctx)this.master.gain.value=m?0:1},
   async music(id,force){ if(this.want===id&&!force)return;this.want=id;if(!this.ctx)return;
@@ -55,7 +55,7 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
   fart(kind,v=.5,rate=1){ if(!this.ctx)return;const L=Object.keys(FARTS).filter(k=>k.replace(/\d/g,'')===kind);let k;do k=L[Math.random()*L.length|0];while(L.length>1&&k===this.lastFart);this.lastFart=k;const f=FARTS[k];this.load('farts.mp3').then(b=>{if(!b)return;const c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate*(.86+Math.random()*.3);g.gain.value=v;s.connect(g);g.connect(this.sg);s.start(0,f[0],f[1]);
     if(kind==='d'||kind==='g'){const o=this.df;this.df={s,g};if(o)try{o.g.gain.setTargetAtTime(0,c.currentTime,.03);o.s.stop(c.currentTime+.2)}catch(e){}}}) }, // a new dash cuts the last one short
   // a death, in its own voice. tap: the sound a piece makes when it lands
-  die(k){ if(!this.ctx)return;const n=({breathless:'choir',snowling:'bat',snowman:'gargoyle'}[k]||k)+(Math.random()*2|0),q=GORE_S[n];this.load('gore.mp3').then(b=>{if(!b)return;const c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=.92+Math.random()*.18;g.gain.value=.95;s.connect(g);g.connect(this.sg);s.start(0,q[0],q[1])}) },
+  die(k){ if(!this.ctx)return;const n=({breathless:'choir',snowling:'bat',snowman:'gargoyle',netman:'thrall',lion:'thrall',bearer:'skeleton'}[k]||k)+(Math.random()*2|0),q=GORE_S[n];this.load('gore.mp3').then(b=>{if(!b)return;const c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=.92+Math.random()*.18;g.gain.value=.95;s.connect(g);g.connect(this.sg);s.start(0,q[0],q[1])}) },
   tap(k){ if(!this.ctx)return;const now=performance.now();if(now-(this.tapT||0)<45)return;this.tapT=now;const r=.85+Math.random()*.35;
     if(k==='bone'){this.tone(1180*r,900*r,.05,{type:'triangle',v:.16});this.tone(2300*r,1900,.03,{type:'triangle',v:.07})}
     else if(k==='wood'){this.tone(420*r,300*r,.07,{type:'triangle',v:.2});this.hiss(900,300,.05,{v:.1})}
@@ -83,6 +83,7 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
       case'die':this.tone(260,40,1.1,{type:'sawtooth',v:.3,q:900});break;
       case'kill':this.hiss(1500*r,90,.28,{v:.35});this.tone(240*r,45,.24,{type:'square',v:.12,q:900});break;
       case'stone':this.hiss(420,80,.4,{v:.65});this.tone(90,40,.3,{type:'square',v:.22,q:300});break;
+      case'chain':for(let i=0;i<9;i++)this.tone((1700+Math.random()*1000),(900+Math.random()*500),.05,{type:'square',v:.05,at:i*.075+Math.random()*.03});break;
       case'bell':for(const[f,a]of[[2093,.2],[3140,.1],[4699,.06]])this.tone(f,f*.995,.9,{type:'sine',v:a});break;
       case'meow':this.meow();break;
       case'pick':[523,659,784,1047].forEach((f,i)=>this.tone(f,f,.18,{v:.09,at:i*.055}));break;

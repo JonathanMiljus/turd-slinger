@@ -46,7 +46,7 @@ const Bark={bags:{},q:[],cur:null,last:null,
   inscription(d){return CARVED[d-1]||CARVED[12+Math.imul(d,7)%(CARVED.length-12)]},
 };
 const master=()=>G.save&&(G.save.ch>=3||G.save.ch===2&&G.save.met>=12);
-const WHO=w=>w==='slinger'?(master()?'The Turd Slinging Master':'The Turd Slinger'):w===F?'Frankula':w===D?'Dracenstein':({countess:'Countess Cloaca',dook:'Dookmeister Flatulous',snowman:'The Abdominable Snowman',meow:'Mr. Meow Meow',voice:'A voice'})[w]||'';
+const WHO=w=>w==='slinger'?(master()?'The Turd Slinging Master':'The Turd Slinger'):w===F?'Frankula':w===D?'Dracenstein':({countess:'Countess Cloaca',dook:'Dookmeister Flatulous',snowman:'The Abdominable Snowman',meow:'Mr. Meow Meow',voice:'A voice',scatman:'SCATMAN'})[w]||'';
 
 // ---- the four movements. pal: wash over the stone, lit edge, moss, ledge edge
 const LOOKS=[

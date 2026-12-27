@@ -1,6 +1,7 @@
 // WHAT A SCENE LINE SHOWS. The fourth value of a line in any scene names a picture or a pose, the fifth a face: ['snowman','It is warm.','purr','h3','relief'].
 // The third is a sound: a name from MEOWS or from Snd.play. It plays first, and a recorded voice waits for it.
 // Characters look at Show.is('...') in their own draw(). Close-ups and crowds are drawn here, over the world and under the words.
+// 'chain' in a scene is his collar. See Arena.rattle()
 const Show={
   is:k=>!!G.cut&&G.cut.show===k,
   // things that lie in the world
