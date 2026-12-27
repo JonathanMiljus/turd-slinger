@@ -12,7 +12,8 @@ const Opt={KEY:'turdslinger.options.v1',music:1,fx:1,voice:1,shake:1,gore:1,size
 const Ledger={KEY:'turdslinger.ledger.v1',d:{kills:{},slung:0,supers:0,reck:0,flushes:0,met:{}},
   meet(n){if(!this.d.met[n]){this.d.met[n]=1;this.write()}},
   // cats saved before the book had a page for them
-  recall(){for(const ch of[1,2,3,4]){const s=Save.load(ch);if(!s)continue;if(ch===2)CATS[2].slice(0,s.strays|0).forEach(c=>this.d.met[c.n]=1);else CATS[ch].forEach((c,i)=>{if(s.cats>>i&1)this.d.met[c.n]=1});if(s.done&&(ch===1||ch===3))this.d.met['Mr. Meow Meow']=1;if(s.done&&ch===4)this.d.met.Snowball=1}},
+  recall(){if(this.d.met.Aby){delete this.d.met.Aby;this.d.met.Abby=1} // her name was spelled wrong in versions 22 and 23
+    for(const ch of[1,2,3,4]){const s=Save.load(ch);if(!s)continue;if(ch===2)CATS[2].slice(0,s.strays|0).forEach(c=>this.d.met[c.n]=1);else CATS[ch].forEach((c,i)=>{if(s.cats>>i&1)this.d.met[c.n]=1});if(s.done&&(ch===1||ch===3))this.d.met['Mr. Meow Meow']=1;if(s.done&&ch===4)this.d.met.Snowball=1}},
   load(){try{const s=JSON.parse(localStorage.getItem(this.KEY));if(s&&s.kills)Object.assign(this.d,s)}catch(e){}},
   write(){try{localStorage.setItem(this.KEY,JSON.stringify(this.d))}catch(e){}},
   kill(k){this.d.kills[k]=(this.d.kills[k]||0)+1},sling(lb){this.d.slung+=lb},

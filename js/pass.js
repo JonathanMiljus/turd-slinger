@@ -31,7 +31,7 @@ const Pass={
     if(s.heard)UI.card('Chapter IV',LEVEL.name);else opening(V4.open,()=>{s.heard=1;Save.write();UI.card('Chapter IV',LEVEL.name)})},
   load(){const d=digDepth(PASS.seed,PASS.depth,PASS);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(G.save.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});Descent.paint();G.curtain=0},
   // after every reset: new line of cats, no ice in the air, and the strays still where they froze
-  reset(){for(const c of[MEOW,SANSA,IZZY,MAPLE,LOUIS,ABY,TOM,JERRY,MUFFIN,FREDDY])Ledger.meet(c.n);this.trail=[];this.moved=0;this.wash=0;this.washed=null;this.yell=0;this.next=G.t+900;this.gone=0;this.riding=0;this.line=Array.from({length:HERD.length+1},(_,i)=>({x:G.hero.x-14-i*13,y:G.hero.y,a:i*2.3,face:1,t:i*37,go:0}));G.hero.chill=0;G.hero.ice=0;G.wind=null},
+  reset(){for(const c of[MEOW,SANSA,IZZY,MAPLE,LOUIS,ABBY,TOM,JERRY,MUFFIN,FREDDY])Ledger.meet(c.n);this.trail=[];this.moved=0;this.wash=0;this.washed=null;this.yell=0;this.next=G.t+900;this.gone=0;this.riding=0;this.line=Array.from({length:HERD.length+1},(_,i)=>({x:G.hero.x-14-i*13,y:G.hero.y,a:i*2.3,face:1,t:i*37,go:0}));G.hero.chill=0;G.hero.ice=0;G.wind=null},
   check(){const s=G.save,p=G.hero,r=LEVEL.rider;if(r&&!s.rider&&p.ground&&p.x>r.trigger*T&&p.x<(r.x+3)*T){s.rider=this.riding=1;p.face=1;UI.talk(V4.rider,()=>{this.gone=this.gone||1;Save.write()});return true}
     if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V4.mid,()=>Save.write());return true}},
   boss(A){Story.enter(A);const f=makeSnowman((A.x1-7)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V4.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);UI.bossName(f.name+' · '+ABS);Snd.music(tune('boss'))})},
@@ -70,8 +70,8 @@ const Pass={
     const on=G.t-this.moved<8;this.line.forEach((f,i)=>{f.t++;const q=L[L.length-1-(9+i*8)];let vx=0;
       if(on&&q){const dx=q[0]-f.x,dy=q[1]-f.y;vx=dx*.22;f.x+=vx;f.y+=dy*.3}else{const j=Math.floor((f.y+1)/T),t=tile(Math.floor(f.x/T),j);if(!(hard(t)||t===2||t===4||t===5)&&f.y<LH*T)f.y+=3.4;else if(f.y>j*T)f.y=j*T}
       const v=Math.abs(vx);if(v>.25){f.face=sgn(vx);f.a+=Math.min(v,3)/26*6;f.go=10;f.t=i*53}else if(f.go)f.go--})},
-  // every half minute or so, for no reason, Muffin
-  loud(){if(this.yell>0)this.yell--;if(G.cut||G.arena||Bark.cur||Snd.vo||this.wash>0||G.t<(this.next??900))return;this.next=G.t+1500+Math.random()*900;Snd.meow('muffin',.75);this.yell=170},
+  // every half minute or so, for no reason, Abby
+  loud(){if(this.yell>0)this.yell--;if(G.cut||G.arena||Bark.cur||Snd.vo||this.wash>0||G.t<(this.next??900))return;this.next=G.t+1500+Math.random()*900;Snd.meow('abby',.75);this.yell=170},
   // stand still long enough and his mother washes him, in front of everybody
   mother(){if(this.wash>0){if(G.t-this.moved<8||G.cut)this.wash=0;else if(--this.wash===88){Snd.meow('m_offended',.7);this.yowl=60}return}if(G.cut||G.arena||Bark.cur||Snd.vo||G.t-this.moved<270||G.t-(this.washed??-9e3)<1500)return;this.washed=G.t;this.said=G.t;this.wash=170;Snd.meow('sansa',.8)},
   // Mr. Meow Meow says what he thinks when nothing happens for a while, and now and then after a super attack
@@ -88,8 +88,8 @@ const Pass={
       if(Math.abs(x-G.cam.x-G.view/2)>G.view/2+30)continue;const o={flip,a:this.dim},n=Math.floor(f.a+i+(Show.is('wander')?G.t*.16:0));
       if(!i){if(this.gag&&!run)spr(g,'mix',this.gagk?8:this.gag>26?9:8,x,f.y+1,o);else if(this.yowl>0&&!run){this.yowl--;spr(g,'mix',6,x,f.y+1,o)}else spr(g,'calico',run?Math.floor(f.a)%6:f.t<70?7:f.t<300?8:f.t<520?9:10,x,f.y+1,o)}
       else if(run)spr(g,q.w[0],q.w[1]+n%(q.n||6),x,f.y+1,{...o,s:q.s||1});else if(i===1&&this.wash>0){const m=this.line[0],d=sgn(m.face)*Math.min(1,(170-this.wash)/16);spr(g,'sansa',this.wash%64>34?7:9,x+(m.x-m.face*17-x)*Math.abs(d),m.y+1,{...o,flip:m.face>0})}
-      else if(q.c===ABY&&this.line[i-1].t>1100)spr(g,'royal',17,this.line[i-1].x,this.line[i-1].y-13+Math.sin(this.line[i-1].t*.07)*.5,o)
-      else if(q.c===MUFFIN&&this.yell>0)spr(g,'trio',21,x+Math.sin(G.t*1.9)*.8,f.y+1,o)
+      else if(q.c===ABBY&&this.line[i-1].t>1100)spr(g,'royal',this.yell>0?16:17,this.line[i-1].x,this.line[i-1].y-13+Math.sin(this.line[i-1].t*.07)*.5,o)
+      else if(q.c===ABBY&&this.yell>0)spr(g,'royal',16,x+Math.sin(G.t*1.9)*.8,f.y+1,o)
       else if(q.c.idle)spr(g,q.c.s,f.t>1500?q.c.sleep:q.c.idle[Math.floor(f.t/160)%q.c.idle.length],x,f.y+1,{...o,sy:1+Math.sin(f.t*.07)*.02});else Cat.draw(g,q.c,f.t>1100?'sleep':f.t%600>420?'own':'sit',x,f.y+1,{...o,sy:1+Math.sin(f.t*.07)*.02})}},
   // a cat that is not simply sitting there
   cat(g,u){const c=Cat.of(u.i),L=G.hero.x>u.x;if(u.ice>0){const[sh,i]=[['herd',12],['herd',13],['herd',14],['herd',14],['mix',0],['mix',1]][u.i];spr(g,sh,i,u.x,u.y+1,{flip:L,flash:u.ice<3?'rgba(255,255,255,.18)':null});glow(g,u.x,u.y-14,26,'rgba(130,200,255,.6)',.3+Math.sin(u.t*.05)*.08);return true}

@@ -7,7 +7,7 @@ RAW=sys.argv[1] if len(sys.argv)>1 else '.';HERE=os.path.dirname(os.path.dirname
 TAKES={'hero_torrent':'t1 t2 t3 t4 t5 t6 t7','hero_tide':'b1 b2 b3 b4 b5 b6','hero_monolith':'m1 m2 m3 m4 m5 m6 m7','hero_reckoning':'r2 r3 r4 r5 r6 r7',
  'frankula_a':'f1 f2 f3 f4 f5 f6 f7 f8','frankula_b':'f9 f10 f11 f12 f13 f14 f15 f16 f17 f18','dracenstein_a':'d1 d2 d3 d4 d5 d6 d7 d8 d9','dracenstein_b':'d10 d11 d12 d13 d14 d15 d16 d17 d18 d19',
  'countess_a':'c1 c2 c3 c4 c5 c6 c7 c8 c9','countess_b':'c10 c11 c12 c13 c14 c15 c16','hero_vespers':'h1 h2 h3 h4 h5 h6 h7 h8 h9',
- 'frankula_empty':'f8 - -','hero_pass':'w1 w2 w3 w4 w5 - - - - - -','names_d':'q37 q38 - -','names_e':'q39 q40','names_f':'q41 q42 q43 q44','names_a':'q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12','names_b':'q13 q14 q15 q16 q17 q18 q19 q20 q21 q22 q23 -','names_c':'q25 q26 q27 q28 q29 q30 q31 q32 q33 q34 q35 q36','snowman_fight':'s1 s2 s3 s4 s5 s6 s7 s8 s9'}   # a later take replaces an earlier line; - is a spare reading
+ 'frankula_empty':'f8 - -','hero_pass':'w1 w2 w3 w4 w5 - - - - - -','names_d':'q37 q38 - -','names_e':'q39 -','names_f':'q41 q42 - q44','names_g':'q40 q43','names_a':'q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12','names_b':'q13 q14 q15 q16 q17 q18 q19 q20 q21 q22 q23 -','names_c':'q25 q26 q27 q28 q29 q30 q31 q32 q33 q34 q35 q36','snowman_fight':'s1 s2 s3 s4 s5 s6 s7 s8 s9'}   # a later take replaces an earlier line; - is a spare reading
 def load(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
 def pieces(a,n):
     """the n-1 longest silences are the seams"""
