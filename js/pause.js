@@ -92,7 +92,7 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   options(){el('o_diff').textContent=Diff().name;for(const k of['music','fx','voice']){const n=el('o_'+k);n.value=Math.round(this.o(k)*100);n.style.setProperty('--p',n.value+'%')}for(const b of document.querySelectorAll('[data-opt]'))b.classList.toggle('on',Opt[b.dataset.opt]===+b.dataset.v);el('rowtouch').hidden=el('rowside').hidden=!In.touch;el('rowbuzz').hidden=!(In.touch&&navigator.vibrate)},o:k=>Opt[k],
 
   // ---- CONTROLS, for whatever is in his hands
-  controls(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean),i=p?2:In.touch?0:1,R=[['Move and aim','Left thumb','Arrows or WASD','Left stick'],['Sling','Sling','J or X','X'],['Jump, twice','Jump','Space or K','A'],['Dash through harm','Dash','Shift or L','B'],['Change spell','Spell','Q or E','LB'],['Super attack','Gold button','F or R','Y'],['Drop off a ledge','Down and Jump','Down and jump','Down and A']];
+  controls(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean),i=p?2:In.touch?0:1,R=[['Move and aim','Left thumb','Arrows or WASD','Left stick'],['Sling','Sling','J or X','X'],['Jump, twice','Jump','Space or K','A'],['Dash through harm','Dash','Shift or L','B'],['Change spell','Spell','Q or E','LB'],['Super attack','Glowing button','F or R','Y'],['Drop off a ledge','Down and Jump','Down and jump','Down and A']];
     el('ckeys').innerHTML=R.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1+i]}</dd></div>`).join('')},
 
   // ---- filth that lives on the page: drips, flies, fingerprints, fresh splatter. All of it stays off the words.

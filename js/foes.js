@@ -25,7 +25,7 @@ function foeStep(){const p=G.hero;
     else{if(Math.abs(f.x-G.cam.x-G.view/2)>G.view/2+150||Math.abs(f.y-G.cam.y-VH/2)>VH/2+120)continue;AI[f.k](f,p);
       let slow=f.foul?.45:1;if(f.ground&&G.puddles.some(q=>Math.abs(q.x-f.x)<20&&Math.abs(q.y-f.y)<4)){slow*=.5;if(!f.foul&&f.t%20===0)f.soil=Math.min(f.soilMax,f.soil+3)}
       const vx=f.vx;f.vx*=slow;if(f.thru){f.x+=f.vx;f.y+=f.vy}else moveBody(f);if(STRIDE[f.k]&&f.ground)f.anim=(f.anim||0)+Math.abs(f.vx)/STRIDE[f.k]*6;if(!f.wall)f.vx=vx}
-    if(!f.ghost&&!p.dead&&!f.harmless&&f.st!=='wait'&&boxHit({x:f.x,y:f.y-2,w:f.w*.8,h:f.h*.85},p))hurtHero(f.dmg,f.x);
+    if(!f.ghost&&!p.dead&&!f.harmless&&f.st!=='wait'&&boxHit({x:f.x,y:f.y-2,w:f.w*.8,h:f.h*.85},p))hurtHero(f.dmg,f.x,false,f);
   }
   G.foes=G.foes.filter(f=>!(f.dead>80&&!f.boss));
 }
@@ -77,7 +77,7 @@ function boltStep(){const p=G.hero,B=G.bolts;let n=0;for(const b of B){b.life--;
     if(b.k==='bolt'){if(b.t===b.tell){Snd.play('zap');G.shake=Math.max(G.shake,5)}if(b.t>=b.tell&&b.t<b.tell+14&&Math.abs(p.x-b.x)<15+p.w/2&&p.y>b.y-210)hurtHero(b.dmg,b.x)}
     else{if(b.k==='wave'){if(solidAt(b.x+sgn(b.vx)*6,b.y-8)||!hard(tile(Math.floor(b.x/T),Math.floor((b.y+3)/T))))end=true}
       else if(solidAt(b.x,b.y)&&b.k!=='orb'){end=true;for(let i=0;i<(b.k==='pail'?7:1);i++)part({c:b.k==='pail'?'#bfeaff':'#d9d2b8',r:2,x:b.x,y:b.y,vx:b.k==='pail'?rnd(-2,2):0,vy:b.k==='pail'?rnd(-2.4,0):0,g:b.k==='pail'?.18:0,life:b.k==='pail'?22:12})}
-      const cy=b.k==='wave'?b.y-10:b.y;if(Math.abs(p.x-b.x)<p.w/2+b.r&&cy>p.y-p.h-b.r&&cy<p.y+b.r){if(!p.inv){hurtHero(b.dmg,b.x);end=b.k!=='wave'||end}}}
+      const cy=b.k==='wave'?b.y-10:b.y;if(Math.abs(p.x-b.x)<p.w/2+b.r&&cy>p.y-p.h-b.r&&cy<p.y+b.r){if(!p.inv||p.dash&&!p.saved){hurtHero(b.dmg,b.x);end=b.k!=='wave'||end}}}
     if(!end)B[n++]=b}B.length=n}
 function drawBolts(g){for(const b of G.bolts){
   if(b.k==='bone')spr(g,'fx',14,b.x,b.y,{mid:1,rot:b.t*.35});

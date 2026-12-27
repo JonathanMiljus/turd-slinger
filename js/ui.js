@@ -26,7 +26,8 @@ const UI={
     const vo=this.voiceOf(c.lines[c.i]);if(vo)vo.startsWith('vo_')?Snd.voice(vo):Snd.line(vo);else Snd.play(snd||'ui');
     const f=el('face'),im=IMG['face_'+who];f.hidden=!im;if(im)f.replaceChildren(im);el('who').textContent=WHO(who);el('talk').hidden=false;el('talk').classList.toggle('right',who==='frankula'||who==='dracenstein'||who==='countess');
     this.full=txt;this.shown=0;c.age=0;c.quiet=0;const say=vo?(VOICES[vo]||0)*60:0;c.min=Math.max(50,say,vo?0:txt.length*1.5);c.hold=Math.max(say,Snd.ctx&&!Snd.muted&&vo?60:70+txt.length*4)},
-  talkStep(){const c=G.cut;if(!c||!this.full)return;c.age++;c.quiet=Snd.vo||Snd.pend&&c.age<240?0:c.quiet+1;if(this.shown<this.full.length){this.shown=Math.min(this.full.length,this.shown+1.1);el('line').textContent=this.full.slice(0,Math.floor(this.shown))}else if(c.quiet>=32&&c.age>=c.hold)this.next()},
+  talkStep(){const c=G.cut;if(!c||!this.full)return;c.age++;c.quiet=Snd.vo||Snd.pend&&c.age<240?0:c.quiet+1;if(Snd.pend&&!this.shown&&c.age<90)return; // the words wait for the voice, so they start together
+    if(this.shown<this.full.length){this.shown=Math.min(this.full.length,this.shown+1.1);el('line').textContent=this.full.slice(0,Math.floor(this.shown))}else if(c.quiet>=32&&c.age>=c.hold)this.next()},
   tap(){const c=G.cut;if(!c||c.age<20)return;if(this.shown<this.full.length){this.shown=this.full.length;el('line').textContent=this.full}else if(c.quiet&&c.age>=c.min)this.next()},
   skip(){const c=G.cut;if(!c||c.age<12)return;c.heard?this.endTalk():this.next()},
   endTalk(){const c=G.cut;if(!c)return;G.cut=null;this.full=null;this.esc=0;this.heard.add(c.key);try{localStorage.setItem('turdslinger.heard',JSON.stringify([...this.heard].slice(-200)))}catch(e){}el('talk').hidden=true;document.body.classList.remove('cut');In.clear();Snd.hush();Snd.drop(c.lines.map(l=>this.voiceOf(l)));c.done&&c.done()},

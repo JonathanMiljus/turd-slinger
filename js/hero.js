@@ -13,8 +13,10 @@ function heroStep(){const p=G.hero,s=G.save;
   const slow=Math.abs(ix)<.6&&Math.abs(ix)>.3,tgt=p.hurt>12?p.vx:Math.abs(ix)>.3?sgn(ix)*(slow?CFG.walk:CFG.run):0; // a light push of the stick is a slow, deliberate walk
   if(!p.dash){if(Math.abs(ix)>.3&&!p.hurt){if(p.face!==sgn(ix)&&p.ground&&Math.abs(p.vx)>1.5){p.skid=9;Snd.play('skid');footfall(p.x+p.face*9,p.y,-p.face,6,1.2)}p.face=sgn(ix)}const a=!tgt?CFG.friction:tgt*p.vx<0?CFG.turn:CFG.accel;p.vx+=clamp(tgt-p.vx,-a,a)}
   // dash
-  if(free&&!p.dashCd&&!p.dash&&In.hit('dash')){p.brushed=[];p.dash=CFG.dashTime;p.dashCd=CFG.dashCooldown;p.inv=Math.max(p.inv,CFG.dashTime+3);p.vy=0;Snd.play('dash');if(Math.abs(ix)>.3)p.face=sgn(ix)}
+  if(free&&!p.dashCd&&!p.dash&&In.hit('dash')){p.brushed=[];p.saved=0;p.dash=CFG.dashTime;p.dashCd=CFG.dashCooldown;p.inv=Math.max(p.inv,CFG.dashTime+3);p.vy=0;Snd.play('slip');Snd.fart('d',.95);if(Math.abs(ix)>.3)p.face=sgn(ix)}
   if(p.dash){p.dash--;p.vx=p.face*CFG.dashSpeed;p.vy=0;if(p.dash%3===0)gas(p.x-p.face*10,p.y-12,.45);
+    for(let i=0;i<2;i++)part({c:i?DUNG[p.dash%4]:BILE[p.dash%3],r:rnd(1,2.6),x:p.x-p.face*9,y:p.y-15,vx:-p.face*rnd(.6,3.4),vy:rnd(-1.7,.6),g:.2,life:rnd(14,28),[i?'chunk':'drop']:1});
+    if(p.dash%4===0&&p.ground&&G.puddles.length<22){const j=Math.floor((p.y+2)/T),t=tile(Math.floor(p.x/T),j);if(hard(t)||t===2)G.puddles.push({x:p.x,y:j*T,t:150})} // the wet streak: whoever follows him steps in it
     for(const f of G.foes)if(!f.dead&&!f.ghost&&!f.harmless&&!p.brushed.includes(f)&&Math.abs(f.x-p.x)<f.w/2+10&&f.y>p.y-p.h&&f.y-f.h<p.y){p.brushed.push(f);harm(f,3,18,p.face)} // whoever he dashes through wears it
     if(!p.dash)p.vx=p.face*CFG.run}
   else p.vy=Math.min(p.vy+CFG.gravity*(!p.ground&&In.held.jump&&Math.abs(p.vy)<.7?CFG.hang:1),CFG.maxFall);
@@ -80,7 +82,13 @@ function landed(b){if(b.k==='weight'){splat(b.x,b.y,18,true,6);splat(b.x,b.y-8,8
 // stains stick to whichever face of the stone was hit
 function surface(b,s){const px=b.x-b.vx,floor=b.vy>0&&!solidAt(px,b.y-b.vy-6)&&solidAt(px,b.y+4)&&!solidAt(b.x,Math.floor(b.y/T)*T-3);stain(floor?b.x:b.x-b.vx*.4,floor?Math.floor(b.y/T)*T+1:b.y-b.vy*.4,floor,s)}
 function breakWall(i,quiet){const w=LEVEL.walls[i];for(let y=w.y;y<w.y+w.h;y++)for(let x=w.x;x<w.x+w.w;x++){map[y*LW+x]=0;if(!quiet)rubble(x*T+8,y*T+8,3)}dirty();if(!quiet){G.save.walls|=1<<i;Snd.play('stone');G.shake=10;Save.write()}}
-function hurtHero(d,from,force){const p=G.hero;if(p.dead||G.cut||G.reck||(p.inv&&!force)||(force&&p.inv>CFG.hurtIframes-14&&d<900))return;if(!force)d=Math.max(1,Math.round(d*Diff().dmg));Opt.thump(35);
+// Dashing through a blow in the moment it lands. f is the enemy whose body touched him, and only counts while it is attacking.
+const striking=f=>!f||/^(lunge|dive|swoop|charge|jump|slash|waltz)$/.test(f.st);
+function relieved(from){const p=G.hero;p.saved=1;p.dashCd=0;p.inv=Math.max(p.inv,26);p.bile=Math.min(100,p.bile+25);p.rage=Math.min(100,p.rage+12);freeze(8);Snd.fart('g',1.1);Opt.thump(20);
+  float(p.x,p.y-84,'RELIEVED','#ffe08a');for(let i=0;i<7;i++)gas(p.x+rnd(-26,26),p.y-rnd(4,40),rnd(.7,1.1));splat(p.x-p.face*8,p.y-14,12,true,6);
+  for(const f of G.foes)if(!f.dead&&!f.ghost&&!f.harmless&&Math.hypot(f.x-p.x,f.y-f.h/2-p.y+20)<78+f.w/2)harm(f,8,30,sgn(f.x-p.x));
+  if(!G.relHint&&!G.cut){G.relHint=1;UI.say('Straight through it. A relief: bile, gold, and he can dash again at once.')}}
+function hurtHero(d,from,force,f){const p=G.hero;if(p.dash&&!force&&!p.saved&&!p.dead&&!G.cut&&!G.reck&&striking(f))return relieved(from);if(p.dead||G.cut||G.reck||(p.inv&&!force)||(force&&p.inv>CFG.hurtIframes-14&&d<900))return;if(!force)d=Math.max(1,Math.round(d*Diff().dmg));Opt.thump(35);
   p.hp-=d;p.inv=CFG.hurtIframes;p.hurt=24;p.dash=0;p.rage=Math.min(100,p.rage+6);Snd.play('hurt');freeze(5);G.shake=Math.max(G.shake,6);G.flash=5;p.vx=from?-sgn(from-p.x)*2.6:0;p.vy=Math.min(p.vy,-2.8);
   if(p.hp<=0){p.hp=0;p.dead=1;p.vy=-3;G.save.deaths++;Save.write();Snd.play('die');Snd.duck(.15)}}
 // ---- the Reckoning: silence, one fly, then weather

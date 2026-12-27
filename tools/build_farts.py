@@ -7,12 +7,15 @@ CUTS=[('s0','short',.5,.5,1,0),('s1','short',11.43,.4,1,0),('s2','short',16.62,.
  ('w0','w0',.45,1.1,1,0),('w1','w1',.5,.62,.92,0),('w2','w2',.55,1.25,1,0),('w3','w3',.2,1,1,0),
  ('h0','w3',.2,1,.74,0),('h1','l3',1.05,2.1,.86,0),('h2','w2',.55,1.25,.78,0),
  ('r0','rip',.3,1.35,1,0),('r1','l0',.35,3.35,1.15,0),('r2','l2',1.25,2.1,1,0),
- ('huge0','l0',.35,3.4,.94,1),('huge1','w3',.2,1,.62,1)]
+ ('huge0','l0',.35,3.4,.94,1),('huge1','w3',.2,1,.62,1),
+ ('d0','dash0',.045,.87,1,0),('d1','dash1',.095,.87,1,0),('d2','dash2',.185,.67,1,0),('d3','dash3',.095,.8,1,0),          # the dash
+ ('g0','relief0',.155,1.66,1,0),('g1','relief1',.135,1.67,1,0),('g2','relief2',.065,1.92,1,0)]                      # a blow dashed through
 src={};out=[];V={};pos=0
 for k,f,s,d,v,echo in CUTS:
     if f not in src: src[f]=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{RAW}/{f}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
     a=src[f][int(s*SR):int((s+d)*SR)].astype(np.float64)
     if v!=1: a=np.interp(np.arange(0,len(a)-1,v),np.arange(len(a)),a)
+    if k[0] in 'dg': a=a+.9*(a-np.convolve(a,np.ones(9)/9,'same'))  # more squelch, so a phone speaker carries it
     n=min(500,len(a)//6);a[:120]*=np.linspace(0,1,120);a[-n:]*=np.linspace(1,0,n)
     if echo:  # stone walls: a few fading slaps, each darker than the last
         o=np.zeros(len(a)+int(1.7*SR));o[:len(a)]+=a;e=a
