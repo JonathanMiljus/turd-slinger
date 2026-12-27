@@ -73,13 +73,13 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   flush(){const i=this.pick,q=LEVEL.sanctums[i],p=G.hero;if(i<0||this.why())return;Ledger.d.flushes++;Object.assign(p,{x:q.x*T+12,y:q.y*T,vx:0,vy:0,face:1,dash:0,ground:true});Object.assign(G,{shots:[],puddles:[]});G.bolts.length=0;G.tides.length=0;G.mono=null;G.lastCp=-1;camera(true);G.fade=34;UI.resume(true);Snd.play('gas');Snd.fart('r',.8,.8);for(let k=0;k<5;k++)gas(p.x+rnd(-14,14),p.y-rnd(4,36),.8);splat(p.x,p.y-20,8,true)},
 
   // ---- SPELLS
-  spells(){const L=spells(),cur=(L[G.hero.spell]||L[0]).id,box=el('splist');if(!this.sel||!SPELLS.some(s=>s.id===this.sel))this.sel=cur;box.innerHTML='';
+  spells(){const L=spells(),cur=acting().id,box=el('splist');if(!this.sel||!SPELLS.some(s=>s.id===this.sel))this.sel=cur;box.innerHTML='';
     for(const s of SPELLS){const own=L.includes(s),lv=form(s.id),b=document.createElement('button');b.className='srow'+(this.sel===s.id?' sel':'')+(own?'':' lost');b.dataset.sp=s.id;
       b.innerHTML=`<canvas width="88" height="88"></canvas><span><b>${own?s.names[lv]:'A blank line'}</b><small>${own?(cur===s.id?'In his hand':'Tap to take it up'):'Not found yet'}</small></span><i>${own?[0,1,2].map(i=>`<u class="${i<=lv?'on':''}"></u>`).join(''):''}</i>`;box.append(b);const c=b.firstChild;if(own)UI.icon(c,'fx',s.icon)}
     const s=SPELLS.find(q=>q.id===this.sel),own=L.includes(s),lv=form(s.id),O=LORE[s.id],xp=G.save.xp[s.id]||0,left=Math.ceil(EVOLVE[lv+1]-xp);el('spbig').hidden=!own;if(own)UI.icon(el('spbig'),'fx',s.icon);el('spn').textContent=own?s.names[lv]:'Not found yet';el('spd').textContent=own?O.f[lv]:O.lost;
     el('spx').hidden=!own;el('spbar').style.width=(lv>1?100:(xp-EVOLVE[lv])/(EVOLVE[lv+1]-EVOLVE[lv])*100)+'%';el('spnext').textContent=lv>1?'Final form':`${left} damage to ${s.names[lv+1]}`;el('spcost').textContent=own?(s.cost?`${s.cost} bile`:'Free'):'';
     el('spsup').hidden=!own;el('supn').textContent=s.sup;el('supd').textContent=O.s},
-  take(id){this.sel=id;const i=spells().findIndex(s=>s.id===id);if(i>=0&&G.hero.spell!==i){G.hero.spell=i;Snd.play('splat');Snd.fart('s',.4)}else Snd.play('ui');this.spells();const b=document.querySelector(`[data-sp="${id}"]`);if(b)b.focus({preventScroll:true})},
+  take(id){this.sel=id;const i=spells().findIndex(s=>s.id===id);if(i>=0&&G.hero.act!==id){G.hero.act=id;if(i)G.hero.spell=i;Snd.play('splat');Snd.fart('s',.4)}else Snd.play('ui');this.spells();const b=document.querySelector(`[data-sp="${id}"]`);if(b)b.focus({preventScroll:true})},
 
   // ---- LEDGER
   ledger(){const n=Ledger.days(),d=Ledger.d,N=v=>Math.round(v).toLocaleString('en-US');el('ldays').textContent=N(n);el('ldayw').textContent=n===1?'day ruined':'days ruined';
@@ -92,7 +92,7 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   options(){el('o_diff').textContent=Diff().name;for(const k of['music','fx','voice']){const n=el('o_'+k);n.value=Math.round(this.o(k)*100);n.style.setProperty('--p',n.value+'%')}for(const b of document.querySelectorAll('[data-opt]'))b.classList.toggle('on',Opt[b.dataset.opt]===+b.dataset.v);el('rowtouch').hidden=el('rowside').hidden=!In.touch;el('rowbuzz').hidden=!(In.touch&&navigator.vibrate)},o:k=>Opt[k],
 
   // ---- CONTROLS, for whatever is in his hands
-  controls(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean),i=p?2:In.touch?0:1,R=[['Move and aim','Left thumb','Arrows or WASD','Left stick'],['Sling','Sling','J or X','X'],['Jump, twice','Jump','Space or K','A'],['Dash through harm','Dash','Shift or L','B'],['Change spell','Spell','Q or E','LB'],['Super attack','Glowing button','F or R','Y'],['Drop off a ledge','Down and Jump','Down and jump','Down and A']];
+  controls(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean),i=p?2:In.touch?0:1,R=[['Move and aim','Left thumb','Arrows or WASD','Left stick'],['Sling, free','Sling','J or X','X'],['Spell, costs bile','Above Sling','U or V','LT or RT'],['Jump, twice','Jump','Space or K','A'],['Dash through harm','Dash','Shift or L','B'],['Swap the spell','Swap','Q or E','LB'],['Super attack','Glowing button','F or R','Y'],['Drop off a ledge','Down and Jump','Down and jump','Down and A']];
     el('ckeys').innerHTML=R.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1+i]}</dd></div>`).join('')},
 
   // ---- filth that lives on the page: drips, flies, fingerprints, fresh splatter. All of it stays off the words.

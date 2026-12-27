@@ -1,18 +1,18 @@
-// One control state fed by touch, keyboard and gamepad. Game code only reads In.x, In.y, In.fire and In.hit('jump').
+// One control state fed by touch, keyboard and gamepad. Game code only reads In.x, In.y, In.fire, In.cast and In.hit('jump').
 const In={x:0,y:0,fire:false,held:{},edge:{},touch:matchMedia('(pointer:coarse)').matches,rot:false,
   hit(k){const v=this.edge[k];this.edge[k]=0;return !!v},
   press(k){this.held[k]=true;this.edge[k]=8},release(k){this.held[k]=false},
   tick(){for(const k in this.edge)if(this.edge[k]>0)this.edge[k]--;this.pad();
     const h=this.held;let x=(h.right?1:0)-(h.left?1:0),y=(h.down?1:0)-(h.up?1:0);
     if(this.stick){x=this.stick.x;y=this.stick.y}if(this.gp&&(this.gp.x||this.gp.y)){x=this.gp.x;y=this.gp.y}
-    this.x=x;this.y=y;this.fire=!!h.fire||!!this.gpFire},
+    this.x=x;this.y=y;this.fire=!!h.fire||!!this.gpFire;this.cast=!!h.cast||!!this.gpCast},
   clear(){this.held={};this.edge={};this.stick=null},
-  pad(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);if(!p){this.gp=null;this.gpFire=false;return}
+  pad(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);if(!p){this.gp=null;this.gpFire=this.gpCast=false;return}
     const b=i=>p.buttons[i]&&p.buttons[i].pressed,d=v=>Math.abs(v)>.35?v:0;
-    this.gp={x:d(p.axes[0])||((b(15)?1:0)-(b(14)?1:0)),y:d(p.axes[1])||((b(13)?1:0)-(b(12)?1:0))};this.gpFire=b(2)||b(7);
+    this.gp={x:d(p.axes[0])||((b(15)?1:0)-(b(14)?1:0)),y:d(p.axes[1])||((b(13)?1:0)-(b(12)?1:0))};this.gpFire=b(2);this.gpCast=b(6)||b(7);
     this.pv=this.pv||{};for(const[i,k]of[[0,'jump'],[1,'dash'],[5,'dash'],[3,'reckon'],[4,'spell'],[9,'pause']]){if(b(i)&&!this.pv[i])this.press(k);if(!b(i)&&this.pv[i])this.release(k);this.pv[i]=b(i)}},
 };
-{const K={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyJ:'fire',KeyX:'fire',KeyK:'jump',Space:'jump',KeyZ:'jump',KeyL:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyC:'dash',KeyQ:'spell',KeyE:'spell',KeyF:'reckon',KeyR:'reckon',Escape:'pause',KeyP:'pause',Enter:'ok'};
+{const K={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyJ:'fire',KeyX:'fire',KeyU:'cast',KeyV:'cast',KeyK:'jump',Space:'jump',KeyZ:'jump',KeyL:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyC:'dash',KeyQ:'spell',KeyE:'spell',KeyF:'reckon',KeyR:'reckon',Escape:'pause',KeyP:'pause',Enter:'ok'};
  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=K[e.code];if(!k)return;if(e.target.tagName!=='BUTTON'||k!=='ok'&&e.code!=='Space')e.preventDefault();if(!e.repeat){In.press(k);UI.key(k)}});
  addEventListener('keyup',e=>{const k=K[e.code];if(k)In.release(k)});addEventListener('blur',()=>In.clear());}
 In.bindTouch=function(){
@@ -25,7 +25,7 @@ In.bindTouch=function(){
   const up=e=>{if(e.pointerId!==id)return;id=null;In.stick=null;nub.style.transform='';base.classList.remove('on');base.style.transform=''};
   zone.addEventListener('pointerup',up);zone.addEventListener('pointercancel',up);
   // A thumb may slide from button to button without lifting. One that began on Sling keeps slinging while it also presses Jump or Dash.
-  const keys=[...document.querySelectorAll('[data-k]')],slide=['fire','jump','dash'];
+  const keys=[...document.querySelectorAll('[data-k]')],slide=['fire','cast','jump','dash'];
   const under=e=>{let b=null,m=1.12;for(const q of keys){if(!slide.includes(q.dataset.k))continue;const r=q.getBoundingClientRect();if(!r.width)continue;const d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/(r.width/2);if(d<m){m=d;b=q}}return b};
   keys.forEach(b=>{const k=b.dataset.k;let pid=null,also=null;const down=q=>{q.classList.add('on');In.press(q.dataset.k);UI.key(q.dataset.k)},lift=q=>{q.classList.remove('on');In.release(q.dataset.k)};
     b.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null)return;pid=e.pointerId;In.usedTouch(e);try{b.setPointerCapture(pid)}catch(_){}also=null;down(b)});

@@ -10,8 +10,8 @@ const STRIDE={run:98,walk:64,thrall:44,skeleton:42,frankula:112};
 // names: one per evolution. sup: the super attack this spell unleashes at half a gold bar.
 const SPELLS=[
   {id:'sling',  names:['Sling','Twin Sling','Plague Rope'],                              sup:'Torrent',   cost:0,  every:11, icon:0},
-  {id:'spatter',names:['Spatter','Splatterstorm','Blight Bloom'],                        sup:'Brown Tide',cost:13, every:24, icon:5},
-  {id:'weight', names:['The Great Weight','The Greater Weight','The Final Weight'],      sup:'Monolith',  cost:26, every:42, icon:2},
+  {id:'spatter',names:['Spatter','Splatterstorm','Blight Bloom'],                        sup:'Brown Tide',short:'Spatter',cost:13, every:24, icon:5},
+  {id:'weight', names:['The Great Weight','The Greater Weight','The Final Weight'],      sup:'Monolith',  short:'Weight',cost:26, every:42, icon:2},
 ];
 const EVOLVE=[0,130,430];   // damage dealt with a spell before it reaches forms I, II, III
 const SUPER_COST=50;        // half the gold bar. A full bar becomes the Reckoning instead.

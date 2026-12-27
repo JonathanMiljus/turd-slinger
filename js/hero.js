@@ -1,13 +1,16 @@
 // The Turd Slinger: movement, spells, damage, and the Reckoning.
-function makeHero(s){const q=LEVEL.sanctums[s.cp];return{x:q.x*T+30,y:q.y*T,w:13,h:40,vx:0,vy:0,face:1,hp:CFG.hp+bits(s.vials)*CFG.vialHp,max:CFG.hp+bits(s.vials)*CFG.vialHp,bile:100,rage:0,spell:0,cool:0,inv:0,dash:0,dashCd:0,coy:0,air:0,cast:0,castUp:0,anim:0,ground:true,dead:0,hurt:0,kneel:0}}
+function makeHero(s){const q=LEVEL.sanctums[s.cp];return{x:q.x*T+30,y:q.y*T,w:13,h:40,vx:0,vy:0,face:1,hp:CFG.hp+bits(s.vials)*CFG.vialHp,max:CFG.hp+bits(s.vials)*CFG.vialHp,bile:100,rage:0,spell:0,act:'sling',cool:0,castCool:0,inv:0,dash:0,dashCd:0,coy:0,air:0,cast:0,castUp:0,anim:0,ground:true,dead:0,hurt:0,kneel:0}}
 const bits=n=>{let c=0;while(n){c+=n&1;n>>=1}return c};
 const spells=()=>SPELLS.filter(s=>s.id==='sling'||G.save[s.id]);
+// Two attack buttons: Sling is free and always there. The other throws the chosen spell, which costs bile. p.spell is that choice, p.act is whatever he threw last (it names the super attack).
+const chosen=()=>{const p=G.hero,L=spells();if(L.length<2)return null;if(!p.spell||p.spell>=L.length)p.spell=1;return L[p.spell]};
+const acting=()=>SPELLS.find(s=>s.id===G.hero.act&&(s.id==='sling'||G.save[s.id]))||SPELLS[0];
 function heroStep(){const p=G.hero,s=G.save;
   if(p.dead){p.dead++;p.vy=Math.min(p.vy+CFG.gravity,6);p.vx*=.93;moveBody(p);if(p.dead===82)respawn();return}
   const free=!G.cut&&!G.reck&&!(G.sup&&G.sup.k==='sling'),ix=free?In.x:0,iy=free?In.y:0;
-  if(p.inv)p.inv--;if(p.hurt)p.hurt--;if(p.cool)p.cool--;if(p.cast)p.cast--;if(p.dashCd)p.dashCd--;if(p.kneel)p.kneel--;
+  if(p.inv)p.inv--;if(p.hurt)p.hurt--;if(p.cool)p.cool--;if(p.castCool)p.castCool--;if(p.cast)p.cast--;if(p.dashCd)p.dashCd--;if(p.kneel)p.kneel--;
   p.bile=Math.min(100,p.bile+CFG.bileRegen);
-  if(free&&In.hit('spell')){const L=spells();if(L.length>1){p.spell=(p.spell+1)%L.length;Snd.play('ui');float(p.x,p.y-56,L[p.spell].names[form(L[p.spell].id)])}}
+  if(free&&In.hit('spell')){const L=spells();if(L.length>2){chosen();p.spell=p.spell%(L.length-1)+1;p.act=L[p.spell].id;Snd.play('ui');float(p.x,p.y-56,L[p.spell].names[form(L[p.spell].id)])}}
   if(free&&p.rage>=SUPER_COST&&!G.sup&&In.hit('reckon')){if(p.rage>=100)return reckon();superStart()}
   // run
   const slow=Math.abs(ix)<.6&&Math.abs(ix)>.3,tgt=p.hurt>12?p.vx:Math.abs(ix)>.3?sgn(ix)*(slow?CFG.walk:CFG.run):0; // a light push of the stick is a slow, deliberate walk
@@ -36,7 +39,8 @@ function heroStep(){const p=G.hero,s=G.save;
   if(p.ground&&wasAir&&vy>4)for(let i=0;i<4;i++)part({c:'rgba(150,160,200,.5)',r:rnd(1.5,3),x:p.x+rnd(-7,7),y:p.y,vx:rnd(-.8,.8),vy:rnd(-.6,0),life:16});
   if(G.arena){p.x=clamp(p.x,G.arena.x0*T+8,(G.arena.x1+1)*T-8)}
   // sling
-  if(free&&(In.fire||In.edge.fire>0)&&!p.cool&&!p.dash&&p.hurt<20){In.edge.fire=0;sling(ix,iy)}
+  if(free&&!p.cool&&!p.dash&&p.hurt<20){const c=chosen(),f=In.fire||In.edge.fire>0,big=c&&!p.castCool&&(In.cast||In.edge.cast>0);
+    if(big&&(p.bile>=c.cost||!f)){In.edge.cast=0;sling(ix,iy,c)}else if(f){In.edge.fire=0;sling(ix,iy,SPELLS[0])}} // holding both: the spell whenever there is bile for it, slinging in between
   // hazards
   const ft=tile(Math.floor(p.x/T),Math.floor((p.y-3)/T));
   if(ft===4||ft===5){hurtHero(ft===5?16:20,0,true);if(!p.dead){p.vy=-7.4;p.air=0;if(ft===5)for(let i=0;i<8;i++)part({c:'#dff7ff',r:1.6,x:p.x,y:p.y,vx:rnd(-2,2),vy:rnd(-3,-1),g:.15,life:26})}}
@@ -48,9 +52,9 @@ function heroStep(){const p=G.hero,s=G.save;
 const onLedge=p=>{const j=Math.floor((p.y+1)/T);let l=0;for(const i of[Math.floor((p.x-p.w/2)/T),Math.floor((p.x+p.w/2-.01)/T)]){const t=tile(i,j);if(hard(t))return false;if(t===2)l=1}return l||G.movers.some(m=>Math.abs(p.x-m.x)<m.w/2&&Math.abs(p.y-m.y)<2)};
 // nothing solid between here and there
 const sees=(x,y,tx,ty)=>{const d=Math.hypot(tx-x,ty-y),n=Math.ceil(d/9);for(let i=1;i<n;i++)if(solidAt(x+(tx-x)*i/n,y+(ty-y)*i/n))return false;return true};
-function sling(ix,iy){const p=G.hero,L=spells();let s=L[p.spell]||L[0];
-  if(p.bile<s.cost){if(!p.warn||G.t-p.warn>90){p.warn=G.t;float(p.x,p.y-56,'Not enough bile','#c8ff7a')}s=L[0]} // too dry for the big one: he slings instead, and the big one stays chosen
-  Ledger.sling({sling:1+form(s.id),spatter:5+2*form(s.id),weight:60}[s.id]);p.bile-=s.cost;p.cool=s.every;p.cast=16;
+function sling(ix,iy,s){const p=G.hero;
+  if(p.bile<s.cost){p.castCool=22;Snd.fart('s',.22,1.5);if(!p.warn||G.t-p.warn>60){p.warn=G.t;float(p.x,p.y-56,'Not enough bile','#c8ff7a')}return} // dry: a small sad one
+  Ledger.sling({sling:1+form(s.id),spatter:5+2*form(s.id),weight:60}[s.id]);p.bile-=s.cost;p.act=s.id;p.cool=Math.min(s.every,16);if(s.cost)p.castCool=s.every;p.cast=16;
   let ax=Math.abs(ix)>.3?sgn(ix):0,ay=iy<-.45?-1:(iy>.45&&!p.ground?1:0);if(!ax&&!ay)ax=p.face;if(ay&&Math.abs(ix)<.42)ax=0;
   p.castUp=ay<0&&!ax?1:0;const m=Math.hypot(ax,ay);let dx=ax/m,dy=ay/m;const ox=p.x+(ax?p.face*19:p.face*3),oy=p.y-(p.castUp?52:ay>0?10:ay<0?42:31);
   // gentle aim help

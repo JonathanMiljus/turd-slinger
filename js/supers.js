@@ -6,7 +6,7 @@ function evolved(id,lv){const p=G.hero,s=SPELLS.find(q=>q.id===id);Snd.play('rel
   UI.say(s.names[lv-1]+' has evolved. It is now '+s.names[lv]+'.');Save.write()}
 function bloom(b){blast(b.x,b.y,24);gas(b.x,b.y,.7);for(const f of G.foes)if(!f.dead&&!f.ghost&&Math.hypot(f.x-b.x,f.y-f.h/2-b.y)<26+f.w/2)harm(f,2,8,0,true)}
 
-function superStart(){const p=G.hero,L=spells(),s=L[p.spell]||L[0],lv=form(s.id);p.rage-=SUPER_COST;Ledger.d.supers++;Ledger.sling({sling:300,spatter:900,weight:2400}[s.id]);Opt.thump([30,40,80]);p.inv=Math.max(p.inv,s.id==='sling'?96:60);p.dash=0;G.sup={k:s.id,lv,t:0,dx:p.face,dy:0};
+function superStart(){const p=G.hero,s=acting(),lv=form(s.id);p.rage-=SUPER_COST;Ledger.d.supers++;Ledger.sling({sling:300,spatter:900,weight:2400}[s.id]);Opt.thump([30,40,80]);p.inv=Math.max(p.inv,s.id==='sling'?96:60);p.dash=0;G.sup={k:s.id,lv,t:0,dx:p.face,dy:0};
   Snd.duck(.45,.05);Snd.buzz(.5,.12);UI.say('');UI.shout(s.sup);Bark.hero(s.id);if(s.id==='sling')Snd.fart('r',.95);if(s.id==='spatter')Snd.fart('h',.8);part({sheet:'fx',i:7,x:p.x,y:p.y-28,life:30,s:1.5,mid:1,fade:1,add:1,vr:.08});if(s.id!=='sling')p.vx=0}
 function superEnd(){G.sup=null;if(!Snd.vo)Snd.duck(1,.3)}
 const superHit=(f,d,soil)=>{if(Math.random()<.22)part({burst:1,x:f.x,y:f.y-f.h*.5,life:12,s:.24,rot:rnd(0,6)});harm(f,d,soil,0,true);splat(f.x+rnd(-f.w/2,f.w/2),f.y-rnd(4,f.h),4,Math.random()<.3,5)};

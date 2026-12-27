@@ -31,7 +31,7 @@ const LEVEL={ id:1, w:LW,
     {r:[54,20,64,41],touch:'Hold the stick down and jump to drop through ledges.',key:'Hold down and jump to drop through ledges.'},
     {r:[90,30,104,41],touch:'The wall is sealed. The way on is below.',key:'The wall is sealed. The way on is below.'},
     {r:[106,44,112,56],touch:'Holy water. He does not care for it.',key:'Holy water. He does not care for it.'},
-    {r:[229,28,238,41],touch:'Cracked stone. Bring The Great Weight. Tap SPELL to change magic.',key:'Cracked stone. Bring The Great Weight. Q or E changes magic.'},
+    {r:[229,28,238,41],touch:'Cracked stone. Bring The Great Weight. Tap SWAP until it is ready.',key:'Cracked stone. Bring The Great Weight. Q or E changes the spell, U throws it.'},
     {r:[20,20,34,41],touch:'Tap JUMP again in the air. The gas will carry him.',key:'Press jump again in the air. The gas will carry him.'},
   ],
 };

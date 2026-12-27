@@ -136,7 +136,7 @@ function drawParts(g){for(const p of G.parts){const k=1-p.t/p.life;
 function camera(snap){const p=G.hero,c=G.cam,V=G.view;
   // it leans the way he is going instead of jerking when he turns, and it lets small jumps happen without bobbing
   if(snap||c.lead==null){c.lead=p.face*34;c.gy=p.y}else{c.lead+=(p.face*30+p.vx*9-c.lead)*.045;c.gy=p.ground?p.y:p.y>c.gy?p.y:Math.max(p.y,Math.min(c.gy,p.y+54))}
-  let x=p.x-V/2+c.lead,y=c.gy-VH*(In.touch?.615:.66)+(In.y<-.6&&p.ground&&!In.fire?-26:0)+(In.y>.7&&p.ground?34:0);
+  let x=p.x-V/2+c.lead,y=c.gy-VH*(In.touch?.615:.66)+(In.y<-.6&&p.ground&&!In.fire&&!In.cast?-26:0)+(In.y>.7&&p.ground?34:0);
   if(G.arena){const a=G.arena,w=(a.x1-a.x0+1)*T;x=w<=V?a.x0*T-(V-w)/2:clamp(p.x-V/2,a.x0*T,(a.x1+1)*T-V);y=a.y*T-VH*(In.touch?.625:.745);
     // look up when he or a boss goes high
     let top=p.y-p.h-26;for(const f of G.foes)if(f.boss&&!f.ghost&&!f.dead)top=Math.min(top,Math.max(f.y-f.h-12,a.y*T-215));y=Math.max(Math.min(y,top),a.y*T-VH*.86)}

@@ -60,7 +60,7 @@ BOSS=r"""()=>{
    if(x&&p.face!==sgn(d)&&!bl&&G.t%50<16)In.stick.x=sgn(d)*.5;
    if(th&&Math.random()<.35){if(p.ground)In.edge.jump=7;else In.edge.dash=7;In.held.jump=true}else if(p.vy>=0)In.held.jump=false;
    if(p.rage>=(G.save.botWait?100:50))In.edge.reckon=7;
-   if(p.bile>70&&G.t%200<30){const L=spells();p.spell=G.save.weight&&Math.abs(d)<150?2:Math.min(1,L.length-1)}else if(G.t%60===0)p.spell=0}
+   const L=spells();In.held.cast=p.bile>70&&G.t%200<30&&L.length>1;if(In.held.cast)p.spell=G.save.weight&&Math.abs(d)<150?L.length-1:1}
  for(const which of['frank','drac'])for(let n=0;n<8;n++){
    const s=Save.fresh();Object.assign(s,{diff:window.DF??1,cp:which==='frank'?2:3,gas:1,spatter:1,weight:which==='drac'?1:0,boss1:which==='drac'?1:0,vials:1,xp:which==='frank'?{sling:200,spatter:130,weight:0}:{sling:430,spatter:200,weight:130}});start(s);G.manual=1;G.save.botWait=n%2;
    const a=LEVEL.arenas[which];G.hero.x=(a.trigger-1)*16;G.hero.y=a.y*16;In.stick={x:1,y:0};let t=0,fight=0,min=999,phases=[];
