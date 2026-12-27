@@ -9,7 +9,7 @@ const V6={
     [M5,'I am what this city has become.',0,'by'],[S,'I can tell.',0,'by'],[M5,'We must evacuate the city.',0,'by'],[S,'I intend to.',0,'by'],['meow','Mr. Meow Meow does not evacuate. He leaves.','m_sigh','by','worse'],['','From here on, SCATMAN walks with him.',0,'by']],
   mid:[['dook','You are in the city, my son. Is it still standing?'],[S,'Parts of it.'],['dook','A man of ours went that way once. He carried a shield. He never arrived.'],[S,'What happened to him?'],['dook','I have always assumed it was something he ate.']],
   meet:[['','The square is very quiet. Something enormous has stopped to listen.'],[M5,'It is looking for the rest of itself.',0,'by'],[S,'Which way did the rest go?',0,'by'],[M5,'Up.',0,'by']],
-  end:[[M5,'The foot has gone to sleep.',0,'by'],[S,'They do that.',0,'by'],['','Under the cathedral there is a crypt.',0,'door'],['','Brother Stoolius lies in it. He was a martyr. He looks relieved.',0,'tomb'],['','Beside him is a pilgrim’s shield with a winged turd on it.',0,'shield'],
+  end:[[M5,'The foot has gone to sleep.',0,'by'],[S,'They do that.',0,'by'],['','Under the cathedral there is a crypt.',0,'door'],['','Brother Stoolius lies in it. He was a martyr. He looks relieved.',0,'tomb'],['','He left his last breath to whoever came next.',0,'tomb'],['','Beside him is a pilgrim’s shield with a winged turd on it.',0,'shield'],
     [S,'Is that yours?',0,'shield'],[M5,'It was.',0,'shield'],[S,'You’re late.',0,'shield'],[M5,'I was walking to Bubastis. I stopped to help one city.',0,'shield'],[S,'That was three hundred years ago.',0,'shield'],[M5,'It was a large city.',0,'shield'],
     [S,'The temple’s still there.',0,'by'],[M5,'Then I will walk behind the cats.',0,'by'],['','Every alley cat in the city gets up and follows him.','louis','by']],
   brothers:[['','That night, two people come for the foot.'],['frankula','Brother. It fits.']],
@@ -25,7 +25,7 @@ const City={
   fresh(){const c=[5,4,3,2,1].map(n=>Save.load(n)).find(Boolean),p=Save.load(5)||Save.load(4),s=Object.assign(Save.fresh(),{ch:6,spatter:1,gas:1,weight:1,strays:0,ruined:0,heard:0,mid:0});for(const q of SPELLS)s.xp[q.id]=Math.max(EVOLVE[1],c&&c.xp[q.id]||0);
     s.vials=(1<<Math.max(4,c?Math.min(5,bits(c.vials)):4))-1;s.herd=p?p.herd+bits(p.cats):925;return s},
   start(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.duck(1);this.load();reset();Descent.beaten=0;G.fade=40;Snd.music(tune('stage'));Save.write();
-    if(s.heard)UI.card('Chapter VI',LEVEL.name);else opening(V6.open,()=>{s.heard=1;Save.write();UI.card('Chapter VI',LEVEL.name)})},
+    if(s.heard)UI.card('Chapter VI',LEVEL.name);else opening(V6.open,()=>{s.heard=1;Save.write();UI.card('Chapter VI',LEVEL.name);after(200,()=>Gift.tell())})},
   load(){const d=digDepth(CITY.seed,CITY.depth,CITY);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(G.save.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});Descent.paint();G.curtain=0},
   reset(){Pass.reset();this.feet=[];this.next=G.t+420;this.crowd=[];this.run=G.t+90;this.told=-9e3;this.talked=G.t;this.wolf={x:G.hero.x-190,y:G.hero.y,face:1,go:0};Ally.reset()},
   check(){const s=G.save,p=G.hero;if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V6.mid,()=>Save.write());return true}},
@@ -40,7 +40,7 @@ const City={
     if((G.quiet||0)>=V6.quiet.length||G.t-Math.max(this.talked,this.told)<1100||!p.ground||Math.abs(p.vx)<1||G.foes.some(f=>!f.dead&&f.st!=='wait'&&Math.abs(f.x-p.x)<260))return;
     this.talked=G.t;Bark.say(V6.quiet[G.quiet|0].map(l=>[l[0],l[1],SAYS[l[0]+'|'+l[1]]]));G.quiet=(G.quiet|0)+1},
   // ---- every tick
-  step(){const p=G.hero;if(p.dead)return;Pass.herd();Pass.mother();Pass.loud();Pass.mutter();Ally.step();this.chat();this.people();this.tread();this.tail();if(Show.is('under'))p.kneel=3;if(Show.is('run')&&G.cut.age%26===4)this.spawn(1)},
+  step(){const p=G.hero;if(p.dead)return;Pass.herd();Pass.mother();Pass.loud();Pass.mutter();Pass.kitten();Ally.step();this.chat();this.people();this.tread();this.tail();if(Show.is('under'))p.kneel=3;if(Show.is('run')&&G.cut.age%26===4)this.spawn(1)},
   // Wherewolf, at a distance. The cats have not forgiven him
   tail(){const L=Pass.trail,q=L[L.length-1-142],w=this.wolf;if(!q||G.arena)return;const dx=q[0]-w.x;if(Math.abs(dx)>1.2){w.face=sgn(dx);w.x+=clamp(dx*.2,-3,3);w.go=12}else if(w.go)w.go--;w.y+=(q[1]-w.y)*.3;if(Math.abs(q[0]-w.x)>300){w.x=q[0];w.y=q[1]}},
   // the people. They come from ahead, they do not stop, and nothing ever happens to them that has not happened already
@@ -50,7 +50,7 @@ const City={
     this.crowd=this.crowd.filter(e=>e.t<520&&e.x>G.cam.x-90&&e.y<LH*T)},
   // ---- the shadow, and then the foot. It lands on whoever is there, his enemies too. In a footprint he is safe: it has been there already.
   tread(){if(G.cut)this.next=Math.max(this.next,G.t+420);const p=G.hero,z=LEVEL.zones.find(q=>p.x>q.x0*T&&p.x<q.x1*T);
-    if(!G.cut&&!G.arena&&G.t>this.next&&p.ground&&G.near<0&&!this.feet.length&&p.x<(LEVEL.arenas.deep.x0-8)*T&&!(LEVEL.roof&&p.x>(LEVEL.roof[0]-5)*T&&p.x<(LEVEL.roof[1]+5)*T)){this.next=G.t+(z?210:900+Math.random()*500);const y=z?z.y*T:p.y;this.feet.push({x:p.x,y,t:0,warn:88,face:Math.random()<.5?-1:1});Snd.tone(70,38,1.2,{type:'sine',v:.3});this.says('shadow',2400);if(!G.shadeHint){G.shadeHint=1;UI.say('A shadow, and nothing above it yet. Get out from under, or get down into a footprint.')}}
+    if(!G.cut&&!G.arena&&!Pass.calm&&G.t>this.next&&p.ground&&G.near<0&&!this.feet.length&&p.x<(LEVEL.arenas.deep.x0-8)*T&&!(LEVEL.roof&&p.x>(LEVEL.roof[0]-5)*T&&p.x<(LEVEL.roof[1]+5)*T)){this.next=G.t+(z?210:900+Math.random()*500);const y=z?z.y*T:p.y;this.feet.push({x:p.x,y,t:0,warn:88,face:Math.random()<.5?-1:1});Snd.tone(70,38,1.2,{type:'sine',v:.3});this.says('shadow',2400);if(!G.shadeHint){G.shadeHint=1;UI.say('A shadow, and nothing above it yet. Get out from under, or get down into a footprint.')}}
     for(const r of this.feet){r.t++;if(r.t<r.warn-38)r.x+=clamp(p.x-r.x,-1.9,1.9);if(r.t===r.warn-12)Snd.hiss(200,2600,.3,{v:.25});
       if(r.t===r.warn){Snd.play('boom');Snd.play('stomp');G.shake=Math.max(G.shake,14);rubble(r.x-70,r.y-4,7);rubble(r.x+70,r.y-4,7);for(let i=0;i<10;i++)part({c:'rgba(150,120,120,.5)',r:rnd(3,7),x:r.x+rnd(-90,90),y:r.y-rnd(0,8),vx:rnd(-2,2),vy:-rnd(.2,1.4),life:rnd(20,40)|0,puff:1});
         if(Math.abs(p.x-r.x)<80&&p.y>r.y-70&&p.y<r.y+10)hurtHero(24,r.x);for(const f of G.foes)if(!f.dead&&!f.boss&&Math.abs(f.x-r.x)<84&&f.y>r.y-80&&f.y<r.y+12){harm(f,999);float(f.x,f.y-30,'FLAT','#ffb7a0')}}}
@@ -72,7 +72,7 @@ const City={
 // ---- SCATMAN. He walks between him and the cats, goes for whatever comes close, and comes back. Nothing hurts him, and he is never in the way.
 const Ally={
   reset(){Object.assign(this,{x:G.hero.x-26,y:G.hero.y,face:1,st:'walk',t:0,cd:60,a:0,go:0,mark:null,fire:[]})},
-  floor(x,y){for(let j=Math.floor((y-20)/T);j<Math.floor(y/T)+4;j++){const t=tile(Math.floor(x/T),j);if(hard(t)||t===2)return j*T}return null},
+  floor(x,y){const m=G.movers.find(m=>m.boat&&Math.abs(x-m.x)<m.w/2&&y<m.y+34&&y>m.y-60);if(m)return m.y;for(let j=Math.floor((y-20)/T);j<Math.floor(y/T)+4;j++){const t=tile(Math.floor(x/T),j);if(hard(t)||t===2)return j*T}return null},
   step(){const p=G.hero;this.t++;if(this.cd)this.cd--;for(const b of this.fire){b.t++;const f=b.f;if(!f||f.dead||f.ghost){b.gone=1;continue}const dx=f.x-b.x,dy=f.y-f.h*.5-b.y,d=Math.hypot(dx,dy);b.x+=dx/d*4.6;b.y+=dy/d*4.6;if(b.t%2===0)part({c:b.t%4?'#c79bff':'#7a3fd0',r:rnd(1,2.4),x:b.x,y:b.y,vx:rnd(-.4,.4),vy:rnd(-.6,.2),life:18});if(d<30+f.w*.3||b.t>150){b.gone=1;harm(f,20,8);flower(b.x,b.y,.2);Snd.play('splat')}}this.fire=this.fire.filter(b=>!b.gone);
     if(G.cut&&Show.is('by')){const x=p.x+(p.x>G.cam.x+G.view-110?-52:52);if(Math.abs(x-this.x)>3){this.face=sgn(x-this.x);this.x+=clamp((x-this.x)*.12,-2.4,2.4);this.go=8;this.a+=.12}else{this.face=sgn(p.x-this.x);if(this.go)this.go--}this.y=this.floor(this.x,p.y)??p.y;this.st='walk';return}
     if(this.st==='chain'){if(!G.boss||!/hop|trip/.test(G.boss.st)){this.st='walk';this.t=0}return}
@@ -80,7 +80,7 @@ const Ally={
     if(this.st==='cut'){this.y+=(this.base-this.y)*.4;if(this.t===9){Snd.play('throw');for(const f of G.foes)if(!f.dead&&!f.ghost&&!f.boss&&(f.x-this.x)*this.face>-16&&(f.x-this.x)*this.face<62&&Math.abs(f.y-this.y)<44)harm(f,16,12,this.face)}if(this.t>30){this.st='walk';this.cd=95}return}
     if(this.st==='cast'){if(this.t===18&&this.mark){this.fire.push({x:this.x+this.face*14,y:this.y-46,t:0,f:this.mark});Snd.play('orb')}if(this.t>44){this.st='walk';this.cd=230}return}
     if(!G.cut&&!this.cd){const b=G.boss;if(b&&!b.ghost&&b.hp>0&&b.st!=='asleep'){this.mark=b;this.face=sgn(b.x-this.x);this.st='cast';this.t=0;return}
-      const fl=this.floor(this.x,this.y),f=fl!=null&&G.foes.find(f=>!f.dead&&!f.ghost&&!f.boss&&!f.fly&&f.st!=='wait'&&Math.abs(f.x-this.x)<150&&Math.abs(f.y-fl)<26);if(f){this.base=fl;this.mark=f;this.st='go';this.t=0;if(Math.random()<.35)City.says('near',1300);return}}
+      const fl=this.floor(this.x,this.y),f=fl!=null&&G.foes.find(f=>!f.dead&&!f.ghost&&!f.boss&&!f.fly&&f.st!=='wait'&&Math.abs(f.x-this.x)<150&&Math.abs(f.y-fl)<26);if(f){this.base=fl;this.mark=f;this.st='go';this.t=0;if(Math.random()<.35)(LEVEL.lag?Lagoon:City).says('near',1300);return}}
     // otherwise he keeps to the path his friend has just walked
     const L=Pass.trail;let n=L.length-10;while(n>0&&n>L.length-70&&Math.hypot(L[n][0]-p.x,L[n][1]-p.y)<44)n--;const q=L[Math.max(0,n)];if(!q)return;const dx=q[0]-this.x;if(Math.abs(dx)>260||Math.abs(q[1]-this.y)>120){this.x=q[0];this.y=q[1]}else if(Math.abs(dx)>14||Math.abs(q[1]-this.y)>10){this.x+=clamp(dx*.16,-3.4,3.4);this.y+=(q[1]-this.y)*.28;if(Math.abs(dx)>4)this.face=sgn(dx);this.go=8;this.a+=Math.min(.24,.06+Math.abs(dx)*.012)}else{if(this.go)this.go--;const fl=this.floor(this.x,this.y);if(fl!=null)this.y+=(fl-this.y)*.3}},
   draw(g){for(const b of this.fire){glow(g,b.x,b.y,30,'rgba(170,90,255,.9)',.7);spr(g,'fx',0,b.x,b.y,{mid:1,s:1.1,rot:b.t*.3})}

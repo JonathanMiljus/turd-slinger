@@ -12,7 +12,7 @@ const V5={
   three:[['','The third night. He does not sleep. It makes no difference.',0,'fire'],['meow','Mr. Meow Meow is still here. Nobody has ever managed to take him anywhere.','m_no',0,'worse'],['','His mother is still here too. He had hoped.','sansa','mother'],[M5,'He comes from the place you are not looking.',0,'rider'],[S,'Then I’ll look everywhere.',0,'rider']],
   meet:[['','The collar rattles. It has not been fastened to anything for three hundred years.','chain'],[S,'Sit.'],['','He does not sit.']],
   end:[['','The collar belongs to the throne below. He was the Master’s dog.','chain','collar'],['','Three hundred years ago his master got up, and nobody ever let him out.',0,'bowl'],['','He has been everywhere at once, looking for the door.',0,'gate'],['','The missing cats are asleep in a heap where he sleeps. He took them for the company.','purr','heap'],
-    [S,'That’s a long time to hold it.',0,'dog'],['','The Slinger opens the gate.','stone','gateopen'],[S,'Go on.',0,'gateopen'],['','He is out there for a very long time.',0,'gateopen'],[S,'Good.'],['','He follows the cats after that, at a distance. The cats disapprove.',0,'follow']],
+    [S,'That’s a long time to hold it.',0,'dog'],['','The Slinger opens the gate.','stone','gateopen'],[S,'Go on.',0,'gateopen'],['','He is out there for a very long time.',0,'gateopen'],[S,'Good.'],['','He follows the cats after that, at a distance. The cats disapprove.',0,'follow'],['','Anus Maximus lies under the arena. He left his belt to whoever came next.',0,'statue']],
   brothers:[['dracenstein','Nothing for nine days. I feel magnificent.'],['frankula','I am hungry again, brother.'],['dracenstein','He says that hunger is strength.'],['frankula','Then I am very strong.']],
 };
 const Arena={
@@ -32,7 +32,7 @@ const Arena={
     after(120,()=>{Snd.music(tune('stage'));UI.talk(V5.end,()=>{s.done=1;s.night=0;Save.write();Snd.play('bell');G.hero.kneel=9999;after(90,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V5.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
 
   // ---- every tick
-  step(){const p=G.hero;if(p.dead)return;Pass.herd();Pass.mother();Pass.loud();Pass.mutter();this.through();this.prowl();this.ripStep();if(Show.is('rider'))this.ride++;else if(!G.cut)this.ride=0;
+  step(){const p=G.hero;if(p.dead)return;Pass.herd();Pass.mother();Pass.loud();Pass.mutter();Pass.kitten();this.through();this.prowl();this.ripStep();if(Show.is('rider'))this.ride++;else if(!G.cut)this.ride=0;
     if(this.rat>0&&--this.rat%5===0)Snd.tone(rnd(1700,2700),rnd(900,1400),.05,{type:'square',v:.045})},
   rattle(n=46){this.rat=n},
   // a tear has two ends. He walks in at one and out at the other, and so does whatever he throws
@@ -42,7 +42,7 @@ const Arena={
     for(const b of G.shots)if(!b.warp){const q=E.find(([a])=>at(a,b.x,b.y,84));if(q){b.warp=1;b.x+=(q[1][0]-q[0][0])*T;b.y+=(q[1][1]-q[0][1])*T;b.h=[]}}},
   // ---- the claw. First the rattle, then the tear, then the arm. Enough filth shuts the tear before the arm is through.
   rip(x,y,face,o={}){const r={x,y,face,t:0,warn:44,hold:16,dmg:12,hits:0,...o};this.rips.push(r);this.rattle(r.warn);return r},
-  prowl(){const p=G.hero;if(G.cut||G.arena||G.near>=0||!G.save.night||G.save.done||G.t<this.next||!p.ground||p.x>(LEVEL.arenas.deep.x0-6)*T||this.ends().some(([a])=>Math.abs(p.x-a[0]*T)<90)||LEVEL.camps.some(c=>Math.abs(p.x-c.x*T)<130))return;
+  prowl(){const p=G.hero;if(G.cut||G.arena||Pass.calm||G.near>=0||!G.save.night||G.save.done||G.t<this.next||!p.ground||p.x>(LEVEL.arenas.deep.x0-6)*T||this.ends().some(([a])=>Math.abs(p.x-a[0]*T)<90)||LEVEL.camps.some(c=>Math.abs(p.x-c.x*T)<130))return;
     this.next=G.t+520+Math.random()*420;const d=Math.random()<.7?-p.face:p.face,x=p.x+p.vx*20+d*44;if(solidAt(x,p.y-20)||solidAt(x-d*30,p.y-20))return;this.rip(x,p.y,-d);if(!G.ripHint){G.ripHint=1;UI.say(In.touch?'Chains, and no footsteps. Move, or SLING at the tear until it shuts.':'Chains, and no footsteps. Move, or sling at the tear until it shuts.')}},
   ripStep(){const p=G.hero;for(const r of this.rips){r.t++;if(r.show){if(r.t>r.warn+r.hold)r.gone=1;continue}
       if(r.t<r.warn&&!r.safe)for(const b of G.shots)if(!b.dead&&Math.abs(b.x-r.x)<22&&b.y<r.y&&b.y>r.y-84){r.hits+=b.k==='weight'?4:1;b.dead=1;splat(b.x,b.y,4);if(r.hits>=5&&!r.shut){r.shut=1;r.t=r.warn+r.hold;float(r.x,r.y-80,'SHUT','#c8ff5a');Snd.play('stone');orbs(r.x,r.y-44,10)}}

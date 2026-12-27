@@ -1,7 +1,7 @@
 // How each of them comes apart. Every kind has its own way: a few ticks of warning in the body (POP), then burst() sends out its own pieces.
 // Pieces (G.gibs) fly, bounce, lie for about a second and sink away, so the path is always clear again. GORE_F and GORE_S come from tools/build_gore.py.
 G.gibs=[];G.gush=[];
-const POP={thrall:9,bat:1,skeleton:12,gargoyle:15,choir:17,attendant:8,breathless:16,snowling:7,netman:10,bearer:12,lion:9,flat:8,flea:6,lampman:14};
+const POP={thrall:9,bat:1,skeleton:12,gargoyle:15,choir:17,attendant:8,breathless:16,snowling:7,netman:10,bearer:12,lion:9,flat:8,flea:6,lampman:14,pilgrim:10,eel:9,berg:18,worm:2};
 const WATER=['#9fd0e8','#5f9fc4','#e6f7ff'],DUST=['#d9d2b8','#a89f82','#efe9d4'];
 const wet=(x,y,n,C,v=4.4,up=5.4)=>{for(let i=0;i<n;i++)part({c:C[i%C.length],r:rnd(.5,1.7),x,y,vx:rnd(-v,v),vy:rnd(-up,.6),g:.24,life:rnd(22,46),drop:1})};
 const blood=(x,y,n,v,up)=>{if(Opt.gore)wet(x,y,n,['#7d0a16','#b81626','#4d050d'],v,up)};
@@ -27,7 +27,7 @@ function drawGibs(g){for(const q of G.gibs){if(!onScreen(q,50))continue;const[sx
     if(q.flame&&q.t<26)glow(g,q.x,q.y-8,24,'rgba(255,190,90,.8)',.7*(1-q.t/26));if(q.flame&&q.t>=26&&q.t<90&&q.t%6===0)part({c:'rgba(170,165,185,.5)',r:rnd(1,2),x:q.x,y:q.y-8,vy:-.7,vx:rnd(-.2,.2),life:26,puff:1})}}
 // what the body does between the last blow and the burst. k runs 0 to 1. Changes the drawing options o and returns extra x.
 function dying(f,o,k,g){const w=Math.sin(G.t*2.1);
-  if(f.k==='lampman'){o.sy=1-k*.8;o.sx=1+k*.3;return w*.6}if(f.k==='netman'||f.k==='lion'||f.k==='flat'||f.k==='flea'){o.sx=1+k*.4+w*.04;o.sy=1+k*.12;o.flash=k>.6?'rgba(190,20,30,.35)':null;return w*2*k}if(f.k==='bearer')return w*(1+k*2.4);
+  if(f.k==='lampman'){o.sy=1-k*.8;o.sx=1+k*.3;return w*.6}if(f.k==='netman'||f.k==='lion'||f.k==='flat'||f.k==='flea'||f.k==='eel'||f.k==='berg'){o.sx=1+k*.4+w*.04;o.sy=1+k*.12;o.flash=k>.6?'rgba(190,20,30,.35)':null;return w*2*k}if(f.k==='bearer')return w*(1+k*2.4);
   if(f.k==='thrall'){o.sx=1+k*.55+w*.04;o.sy=1+k*.16;o.flash=k>.6?'rgba(190,20,30,.35)':null;return w*2*k}             // he swells
   if(f.k==='attendant'){o.sx=1+k*.4;o.sy=1+k*.1;o.flash='rgba(150,215,255,.3)';return w*2*k}                                 // so does she, with bathwater
   if(f.k==='skeleton'){o.sy=1;return w*(1+k*2.4)}                                                                             // he rattles
@@ -37,7 +37,7 @@ function dying(f,o,k,g){const w=Math.sin(G.t*2.1);
   if(f.k==='snowling'){o.sy=1-k*.5;o.sx=1+k*.35;return w}
   return 0}
 // the burst. d: which way the blow pushed. f.over: a blow far bigger than was needed, so everything goes further.
-function burst(f){const d=f.vx?sgn(f.vx):sgn(f.x-G.hero.x),o=f.over?1.25:1,x=f.x,y=f.y-f.h*.55,R=['#7d0a16','#b81626','#5a3714'],k={netman:'thrall',lion:'thrall',bearer:'skeleton',flat:'thrall',flea:'thrall',lampman:'choir'}[f.k]||f.k,full=Opt.gore,orb=Math.round((ORBS[f.k]||14)*(f.elite?1.5:1)*(f.foul?2:1)),v=(a,b)=>(d*rnd(.4,1.6)+a)*o,u=(a,b)=>-rnd(a,b)*Math.sqrt(o);Snd.die(k);orbs(x,y,orb); // what he was holding comes out with everything else
+function burst(f){const d=f.vx?sgn(f.vx):sgn(f.x-G.hero.x),o=f.over?1.25:1,x=f.x,y=f.y-f.h*.55,R=['#7d0a16','#b81626','#5a3714'],k={netman:'thrall',lion:'thrall',bearer:'skeleton',flat:'thrall',flea:'thrall',lampman:'choir',pilgrim:'breathless',eel:'thrall',berg:'thrall',worm:'bat'}[f.k]||f.k,full=Opt.gore,orb=Math.round((ORBS[f.k]||14)*(f.elite?1.5:1)*(f.foul?2:1)),v=(a,b)=>(d*rnd(.4,1.6)+a)*o,u=(a,b)=>-rnd(a,b)*Math.sqrt(o);Snd.die(k);orbs(x,y,orb); // what he was holding comes out with everything else
   if(k==='thrall'){slop(x,y,18);blood(x,y,46,5*o,6*o);flower(x,y,.34*o);G.shake=Math.max(G.shake,3.5);
     if(full){gib('zhead',x,y-14,v(.4),u(5.4,7),{bleed:R,b:.45,roll:1,tick:'wet'});gib('ztorso',x,y-3,v(-.6),u(2.8,4.4),{bleed:R,b:.18,tick:'wet'});for(const s of[-1,1]){gib('zarm',x+s*8,y-4,v(s*1.9),u(3.4,5.6),{bleed:R,tick:'wet'});gib('zleg',x+s*4,y+10,v(s*1.4),u(2,3.8),{bleed:R,b:.24})}
       gib('heart',x,y,v(-.3),u(5,7.4),{beat:1,b:.5});gib('eye',x,y-12,v(1),u(6,8),{b:.68,roll:1});gib('muck',x,y,v(-1),u(3,5),{b:.1})}else gib('muck',x,y,v(0),u(3,5),{b:.1});
@@ -49,6 +49,7 @@ function burst(f){const d=f.vx?sgn(f.vx):sgn(f.x-G.hero.x),o=f.over?1.25:1,x=f.x
     for(let i=0;i<7;i++)gib(i%2?'rock1':'rock2',x+rnd(-12,12),y+rnd(-12,14),v(rnd(-3,3)),u(2,6.4),{b:.34,s:rnd(.55,1.1),roll:1,tick:i?0:'stone'})}
   if(k==='choir'){puff(x,f.y-16,16,['#1b1622','#2c2436','#443a50'],1.6);gib('veil',x,f.y-22,d*.4,-1.5,{leaf:1,flip:f.face>0});gib('mask',x+f.face*4,f.y-34,v(0)*.5,u(2.6,3.6),{b:.3,tick:'china'});gib('candle',x+f.face*12,f.y-34,f.face*1.1,-3,{b:.35,flame:1});for(let i=0;i<5;i++)part({maggot:0,c:'#0d0a12',r:rnd(1,2.2),x,y,vx:rnd(-1,1),vy:rnd(-2.6,-.8),life:rnd(30,50),puff:1})}
   if(k==='attendant'){wet(x,y,60,WATER,5.4*o,6.6*o);slop(x,y,8);blood(x,y,24,4*o,5*o);flower(x,y,.17);puff(x,y,8,['rgba(214,238,250,.55)'],1.3);part({ring:46,x,y,life:16,c:'#bfeaff'});G.shake=Math.max(G.shake,3.5);gib('bucket',x-f.face*6,y,v(-.8),u(4.6,6.2),{b:.42,roll:1,tick:'wood'});gib('brush',x+f.face*8,y-8,v(1.4),u(4.6,6.6),{b:.4,vr:.5,tick:'wood'});gib('bonnet',x,y-16,d*.5,-2.8,{leaf:2});if(full){gib('zleg',x,y+8,v(1.2),u(2,4),{bleed:R});gib('heart',x,y,v(.2),u(4.6,6.6),{beat:1,b:.5});gib('eye',x,y-10,v(-1),u(5.4,7.6),{b:.66,roll:1})}stain(x,f.y+1,true,2)}
+  if(f.k==='berg'){slop(x,y,30,1.4);puff(x,y,18,['#d8d0a0','#f3efcf','#a89f72'],1.6);for(const v of[-2.4,2.4])gib('zleg',x+v*4,y,v,-rnd(3,5),{b:.3});gib('femur',x,y-20,.6,-6,{b:.5});G.shake=Math.max(G.shake,8)}
   if(k==='breathless'){puff(x,y,20,['rgba(226,240,255,.6)','rgba(190,216,240,.5)'],1.7);Pass.shards(x,y,16);slop(x,y,8);blood(x,y,14,3.6,4.6);flower(x,y,.2);gib('hood',x,y-12,d*.6,-2.8,{leaf:2});gib('ribs',x,y,v(-.4),u(2.6,4.2),{b:.3,tick:'china'});for(const s of[-1,1])gib('hand',x+s*9,y-4,v(s*1.8),u(3,5.4),{b:.4});gib('zhead',x,y-12,v(.4),u(5,6.8),{bleed:R,b:.45,roll:1,tick:'bone'});Snd.hiss(1400,200,.9,{v:.35});Snd.fart('r',.4,1.3)}
   if(k==='snowling'){snowBurst(x,y,26);slop(x,y,5,.8);flower(x,y,.12);stain(x,f.y+1,true,.9)}
   if(f.over&&full&&G.lens.length<4&&k!=='choir')G.lens.push(lensSpot())}
@@ -58,6 +59,7 @@ function undone(f){const R=['#7d0a16','#b81626','#5a3714'],x=f.x,y=f.y-f.h*.6;sl
     G.gush.push({f,t:0,n:76,fn:(t,f)=>{if(t%9)return;const a=[[-.3,.75],[.35,.6],[0,.9],[-.4,.4],[.4,.35],[.1,.55],[-.1,.7],[.3,.8]][(t/9|0)%8],X=f.x+a[0]*f.w,Y=f.y-a[1]*f.h;blood(X,Y,9,2.6,5);splat(X,Y,5,false);Snd.play('splat');if(Opt.gore&&t%18===0)gib(t%36?'muck':'zarm',X,Y,rnd(-2.6,2.6),-rnd(3,5.5),{bleed:R})}})}
   if(f.k==='dracenstein'){Snd.die('attendant');gib('teeth',x+f.face*6,y-14,f.face*2.6,-5.6,{b:.62,vr:.4,tick:'bone'});if(Opt.gore)gib('heart',x,y,-f.face*1.2,-7,{beat:1,b:.55,s:1.4,bleed:R});for(let i=0;i<4;i++)gib('cape',x+rnd(-12,12),y-rnd(0,20),rnd(-1.8,1.8),-rnd(2,4),{leaf:i+1,s:rnd(.6,1)}); // his teeth leave before he does
     G.gush.push({f,t:0,n:60,fn:(t,f)=>{if(t%6===0)blood(f.x+rnd(-8,8),f.y-rnd(20,60),5,1.8,4)}})}
+  if(f.k==='creature'){Snd.die('gargoyle');splash(x,f.y-6,40,2.4);G.gush.push({f,t:0,n:96,fn:(t,f)=>{if(t%8===0){splash(f.x+rnd(-40,40),f.y-rnd(10,80),5,1.2);gas(f.x+rnd(-40,40),f.y-rnd(10,70),.9)}}})}
   if(f.k==='bigfoot'){Snd.die('gargoyle');rubble(x,f.y-4,20);G.gush.push({f,t:0,n:90,fn:(t,f)=>{if(t%8===0)gas(f.x+rnd(-70,70),f.y-rnd(10,60),1)}})}
   if(f.k==='wherewolf'){Snd.die('gargoyle');Snd.fart('huge',1,.9);for(let i=0;i<4;i++)gib('manacle',x+rnd(-14,14),y,rnd(-3,3),-rnd(4,6.5),{b:.4,tick:'stone'}); // three hundred years
     G.gush.push({f,t:0,n:120,fn:(t,f)=>{if(t%5===0)splat(f.x-f.face*rnd(10,34),f.y-rnd(4,40),5,t%25===0);if(t%20===0){stain(f.x-f.face*rnd(20,64),f.y+1,true,1.7);Snd.play('splat')}}})}

@@ -31,7 +31,7 @@ const Pass={
     if(s.heard)UI.card('Chapter IV',LEVEL.name);else opening(V4.open,()=>{s.heard=1;Save.write();UI.card('Chapter IV',LEVEL.name)})},
   load(){const d=digDepth(PASS.seed,PASS.depth,PASS);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(G.save.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});Descent.paint();G.curtain=0},
   // after every reset: new line of cats, no ice in the air, and the strays still where they froze
-  reset(){for(const c of[MEOW,SANSA,IZZY,MAPLE,LOUIS,ABBY,TOM,JERRY,MUFFIN,FREDDY])Ledger.meet(c.n);this.trail=[];this.moved=0;this.wash=0;this.washed=null;this.yell=0;this.next=G.t+900;this.gone=0;this.riding=0;this.line=Array.from({length:HERD.length+1},(_,i)=>({x:G.hero.x-14-i*13,y:G.hero.y,a:i*2.3,face:1,t:i*37,go:0}));G.hero.chill=0;G.hero.ice=0;G.wind=null},
+  reset(){this.calm=0;for(const c of[MEOW,SANSA,IZZY,MAPLE,LOUIS,ABBY,TOM,JERRY,MUFFIN,FREDDY])Ledger.meet(c.n);this.trail=[];this.moved=0;this.wash=0;this.washed=null;this.yell=0;this.next=G.t+900;this.gone=0;this.riding=0;this.line=Array.from({length:HERD.length+1},(_,i)=>({x:G.hero.x-14-i*13,y:G.hero.y,a:i*2.3,face:1,t:i*37,go:0}));G.hero.chill=0;G.hero.ice=0;G.wind=null},
   check(){const s=G.save,p=G.hero,r=LEVEL.rider;if(r&&!s.rider&&p.ground&&p.x>r.trigger*T&&p.x<(r.x+3)*T){s.rider=this.riding=1;p.face=1;UI.talk(V4.rider,()=>{this.gone=this.gone||1;Save.write()});return true}
     if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V4.mid,()=>Save.write());return true}},
   boss(A){Story.enter(A);const f=makeSnowman((A.x1-7)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V4.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);UI.bossName(f.name+' · '+ABS);Snd.music(tune('boss'))})},
@@ -79,7 +79,7 @@ const Pass={
   sick(){if(G.arena)return;const k=Math.random()*2|0;after(70,()=>{if(!G.arena&&LEVEL.snow){this.gag=52;this.gagk=k;Snd.meow('m_gag'+k)}})},
   // SCATMAN, though nobody has said so yet. He salutes, turns, and is gone
   draw(g){const r=LEVEL.rider,k=this.gone||0;if(r&&k<130&&(!G.save.rider||k||this.riding)){const x=r.x*T+8+Math.max(0,k-8)*2.7,a=1-clamp((k-70)/60,0,1),i=k>8?2+(k>>2)%4:k||Show.is('hat')?1:0;spr(g,'scat',i,x,r.y*T+2-(k>8?Math.abs(Math.sin(k*.2))*3:0),{a});if(k<9)glow(g,x-2,r.y*T-44,16,'rgba(255,205,90,.8)',.45+Math.sin(G.t*.09)*.15)}
-    const c=LEVEL.cart;if(c)spr(g,'herd',16,c.x*T+8,c.y*T+3,{s:1.25});
+    const c=LEVEL.cart;if(c&&!LEVEL.lag&&!LEVEL.city){const w=LEVEL.ring&&IMG.atlas7;spr(g,w?'lag':'herd',w?7:16,c.x*T+8,c.y*T+3,{s:w?1.15:1.25})}
     const z=LEVEL.still||[];for(const q of z){const X=q.x*T,Y=q.y*T,W=q.w*T,H=q.h*T;if(X>G.cam.x+G.view||X+W<G.cam.x)continue;const s=g.createLinearGradient(X,0,X+W,0);s.addColorStop(0,'rgba(190,226,255,0)');s.addColorStop(.5,'rgba(190,226,255,.17)');s.addColorStop(1,'rgba(190,226,255,0)');g.fillStyle=s;g.fillRect(X,Y,W,H);
       for(let i=0;i<16;i++){g.fillStyle='rgba(235,247,255,.75)';g.fillRect(X+(i*53%97)/97*W,Y+(i*71%89)/89*H,1.4,1.4)}} // the snow hangs there and does not fall
     const m=LEVEL.smear;if(m)for(let x=Math.max(m.x0*T,G.cam.x-10);x<Math.min(m.x1*T,G.cam.x+G.view+10);x+=5){const h=2.4+Math.sin(x*.21)*1.2;g.fillStyle='#3a210b';g.fillRect(x,m.y*T-h,5,h+1);g.fillStyle='rgba(190,140,60,.35)';g.fillRect(x,m.y*T-h,5,1)}

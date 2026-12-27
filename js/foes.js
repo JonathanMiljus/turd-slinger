@@ -3,6 +3,7 @@ const KIND={
   thrall:{w:18,h:42,hp:16,dmg:10,soilMax:34},bat:{w:22,h:18,hp:6,dmg:8,soilMax:12,fly:1},
   skeleton:{w:16,h:42,hp:20,dmg:10,soilMax:40},
   choir:{w:18,h:46,hp:16,dmg:9,soilMax:30,fly:1,thru:1},attendant:{w:20,h:42,hp:22,dmg:10,soilMax:44},gargoyle:{w:28,h:40,hp:40,dmg:14,soilMax:55},
+  pilgrim:{w:18,h:46,hp:24,dmg:10,soilMax:44},eel:{w:24,h:26,hp:26,dmg:12,soilMax:44},berg:{w:46,h:52,hp:84,dmg:13,soilMax:110},worm:{w:18,h:12,hp:8,dmg:7,soilMax:18},
   flat:{w:20,h:44,hp:18,dmg:10,soilMax:36},flea:{w:26,h:22,hp:12,dmg:9,soilMax:22},lampman:{w:18,h:50,hp:30,dmg:11,soilMax:50},
   netman:{w:18,h:46,hp:26,dmg:11,soilMax:46},bearer:{w:24,h:50,hp:38,dmg:12,soilMax:56},lion:{w:36,h:28,hp:18,dmg:11,soilMax:34},
   breathless:{w:18,h:42,hp:22,dmg:10,soilMax:44},snowling:{w:18,h:20,hp:9,dmg:8,soilMax:16},
@@ -29,7 +30,7 @@ function foeStep(){const p=G.hero;
     if(f.boss){f.step();}
     else{if(Math.abs(f.x-G.cam.x-G.view/2)>G.view/2+150||Math.abs(f.y-G.cam.y-VH/2)>VH/2+120)continue;AI[f.k](f,p);
       let slow=f.foul?.45:1;if(f.ground&&G.puddles.some(q=>Math.abs(q.x-f.x)<20&&Math.abs(q.y-f.y)<4)){slow*=.5;if(!f.foul&&f.t%20===0)f.soil=Math.min(f.soilMax,f.soil+3)}
-      const vx=f.vx;f.vx*=slow;if(f.thru){f.x+=f.vx;f.y+=f.vy}else moveBody(f);if(STRIDE[f.k]&&f.ground)f.anim=(f.anim||0)+Math.abs(f.vx)/STRIDE[f.k]*6;if(!f.wall)f.vx=vx}
+      const vx=f.vx;f.vx*=slow;if(f.thru){f.x+=f.vx;f.y+=f.vy}else moveBody(f);if(f.deck)Lagoon.deck(f);if(STRIDE[f.k]&&f.ground)f.anim=(f.anim||0)+Math.abs(f.vx)/STRIDE[f.k]*6;if(!f.wall)f.vx=vx}
     if(!f.ghost&&!p.dead&&!f.harmless&&f.st!=='wait'&&boxHit({x:f.x,y:f.y-2,w:f.w*.8,h:f.h*.85},p))hurtHero(f.dmg,f.x,false,f);
   }
   G.foes=G.foes.filter(f=>!(!f.boss&&f.dead>(POP[f.k]||1)));
@@ -39,7 +40,7 @@ function foeStep(){const p=G.hero;
 const ember=(x,y,vx,vy)=>G.bolts.push({k:'ember',x,y,vx,vy,r:6,dmg:8,life:150,step(b){if(!b.down){b.vy+=.17;b.x+=b.vx;b.y+=b.vy;if(solidAt(b.x,b.y+4)||tile(Math.floor(b.x/T),Math.floor((b.y+4)/T))===2&&b.vy>0){b.down=1;b.y=Math.floor((b.y+4)/T)*T;b.life=70}}if(touches(b,6,12)&&(!G.hero.inv||G.hero.dash&&!G.hero.saved)){hurtHero(b.dmg,b.x);return true}return false},draw(g,b){glow(g,b.x,b.y-6,24,'rgba(255,140,50,.9)',.6);spr(g,'town',b.down?12+(G.t>>3)%3*0:12,b.x,b.y+(b.down?1:8),{s:b.down?1.15:.7,a:Math.min(1,b.life/14),flip:(G.t>>3&1)>0})}});
 const shielded=f=>!f.foul&&f.st!=='wind'&&!G.reck&&!G.sup&&(G.hero.x-f.x)*f.face>0;
 const near=(f,p,dx,dy)=>Math.abs(p.x-f.x)<dx&&Math.abs(p.y-f.y)<dy;
-const edgeAhead=f=>{const x=f.x+f.face*(f.w/2+4);const t=tile(Math.floor(x/T),Math.floor((f.y+4)/T));return !(hard(t)||t===2)};
+const edgeAhead=f=>{if(f.deck)return false;const x=f.x+f.face*(f.w/2+4);const t=tile(Math.floor(x/T),Math.floor((f.y+4)/T));return !(hard(t)||t===2)};
 const AI={
   thrall(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'&&near(f,p,230,90))f.st='walk';if(f.st==='wait')return;
     if(f.st==='coil'){f.vx*=.7;if(f.t>15){f.st='lunge';f.t=0;f.face=sgn(p.x-f.x);f.vx=f.face*2.8;Snd.play('throw')}return} // he gathers himself first, so it can be seen coming
@@ -70,6 +71,20 @@ const AI={
     if(f.st==='coil'){f.vx=0;if(f.t===13){const far=!near(f,p,74,60);f.face=sgn(p.x-f.x);f.vy=far?-3.7:-3;f.vx=f.face*(far?1.5:2.7);f.st=far?'hop':'lunge';f.t=0;Snd.play(far?'jump':'throw')}return}
     if(f.st==='hop'||f.st==='lunge'){if(f.ground&&f.t>4){f.st='walk';f.t=0;f.vx=0;for(let i=0;i<3;i++)part({c:'#e9f3ff',r:rnd(.8,1.8),x:f.x+rnd(-7,7),y:f.y,vx:rnd(-1,1),vy:-rnd(.3,1.2),g:.08,life:16})}return}
     f.vx*=.7;if(f.t>(f.foul?52:26)&&f.ground){f.st='coil';f.t=0}},
+  // the drowned. He came for the crossing three hundred years ago and brought his flute
+  pilgrim(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){f.vx=0;if(near(f,p,220,110)){f.st='walk';f.t=30}return}
+    if(f.st==='wind'){f.vx=0;if(f.t===2)Snd.tone(620,590,.4,{type:'sine',v:.09});if(f.t<20)f.face=sgn(p.x-f.x);if(f.t===26){Snd.play('throw');f.vx=f.face*2.4;const d=(p.x-f.x)*f.face;if(d>-8&&d<50&&p.y>f.y-46&&p.y<f.y+20)hurtHero(12,f.x);splash(f.x+f.face*26,f.y-4,5,.7)}if(f.t>54){f.st='walk';f.t=0}return}
+    f.face=sgn(p.x-f.x);const d=Math.abs(p.x-f.x);let v=d>38?f.face*.7:0;if(v&&f.ground&&edgeAhead(f))v=0;f.vx+=clamp(v-f.vx,-.1,.1);if(f.t>56&&near(f,p,58,44)&&!f.foul){f.st='wind';f.t=0}},
+  // it lives in the pipe. It has never needed to go anywhere
+  eel(f,p){f.vx=0;f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'||f.st==='hide'){if(f.t<(f.foul?70:34))return;if(near(f,p,150,70)){f.st='coil';f.t=0;f.face=sgn(p.x-f.x);splash(f.x,f.y-6,6,.8)}return}
+    if(f.st==='coil'){if(f.t>26){f.st='lunge';f.t=0;Snd.play('dash')}return}
+    if(f.st==='lunge'){const d=(p.x-f.x)*f.face;if(f.t<13&&d>0&&d<92&&p.y>f.y-34&&p.y-p.h<f.y-4)hurtHero(f.dmg,f.x);if(f.t>22){f.st='limp';f.t=0}return}
+    if(f.t>52){f.st='hide';f.t=0}},
+  // everything the city poured down the sink, and it has got up
+  berg(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){f.vx=0;if(near(f,p,230,110)){f.st='walk';f.t=20}return}
+    if(f.st==='wind'){f.vx=0;if(f.t===40){Snd.fart('huge',.6);Snd.play('splat');for(const v of[-3.2,-1.7,1.7,3.2])grease(f.x+sgn(v)*16,f.y-44,v,-3.6);G.shake=Math.max(G.shake,4)}if(f.t>66){f.st='walk';f.t=0}return}
+    if(f.t%60===0||f.wall)f.face=sgn(p.x-f.x);if(f.ground&&edgeAhead(f)){f.vx=0;f.face=sgn(p.x-f.x)}else f.vx+=clamp(f.face*.38-f.vx,-.05,.05);if(f.t>130&&near(f,p,150,90)&&!f.foul){f.st='wind';f.t=0}},
+  worm(f,p){f.vy=Math.min(f.vy+.26,6);if(f.st==='wait')f.st='walk';if(f.st==='lunge'){if(f.ground&&f.t>4){f.st='walk';f.t=0;f.vx=0}return}f.vx*=.75;f.face=sgn(p.x-f.x);if(f.ground&&f.t%4===0)f.vx=f.face*.7;if(f.t>(f.foul?80:46)&&f.ground){f.st='lunge';f.t=0;f.vy=-rnd(3.4,4.4);f.vx=clamp((p.x-f.x)/32,-2.6,2.6)}},
   // the city's own. One was a tailor. He lies in the street like a rug until somebody walks past
   flat(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){f.vx=0;f.h=10;if(near(f,p,G.arena?900:74,60)){f.st='rise';f.t=0;Snd.play('skid')}return}
     if(f.st==='rise'){f.vx=0;if(f.t>22){f.h=44;f.st='walk';f.t=0}return}f.h=44;
@@ -104,6 +119,7 @@ const AI={
 };
 function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(g,f);return}
   if(!onScreen(f,60))return;const a=f.t,o={flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.75)':null,soil:f.soil/f.soilMax,s:f.s||1};let i;const tell=!f.dead&&(f.st==='coil'||f.st==='wind'&&f.t<24||f.st==='sing'&&f.t<26);if(tell&&!o.flash&&G.t%8<4)o.flash='rgba(255,60,60,.38)';if(f.elite&&!f.dead)glow(g,f.x,f.y-f.h/2,f.h*.8,'rgba(255,190,60,.7)',.3+Math.sin(G.t*.1)*.08);
+  if(f.k==='worm'){drawWorm(g,f);drawFlies(g,f);return}
   if(f.k==='thrall')i=f.st==='lunge'?4:f.st==='wait'?0:(a>>3)%4;
   if(f.k==='bat'){i=f.st==='dive'?10:6+[0,1,2,1][(a>>2)%4];o.mid=1}
   if(f.k==='skeleton')i=f.st==='wind'?(f.t<24?15:16):Math.abs(f.vx)>.2?13+((a>>3)&1):12;
@@ -112,8 +128,10 @@ function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(
   if(f.k==='breathless')i=f.st==='wind'?(f.t<26?4:5):Math.abs(f.vx)>.12?Math.floor(f.anim||0)%4:0;if(f.k==='snowling')i=f.dead?10:{coil:7,hop:8,lunge:9}[f.st]??6;
   const ring={netman:0,bearer:6,lion:12}[f.k];if(ring!=null){const m=Math.abs(f.vx)>.14&&!f.dead;i=ring+(f.st==='wind'?(f.t<(f.k==='bearer'?28:26)?4:5):f.st==='coil'?4:f.st==='lunge'?5:m?1+Math.floor((f.anim||0)/2)%3:0)}
   if(f.k==='flat')i=f.st==='wait'?0:f.st==='rise'?(f.t<11?1:2):f.st==='coil'?4:f.st==='lunge'?5:2+(Math.abs(f.vx)>.12?Math.floor((f.anim||0)/3)%2:0);if(f.k==='flea')i=6+(f.st==='coil'?1:f.st==='lunge'||f.st==='hop'?(f.vy<-1?2:3):f.t<6?4:f.t>24?5:0);if(f.k==='lampman')i=12+(f.st==='wind'?(f.t<28?4:5):Math.abs(f.vx)>.14&&!f.dead?1+Math.floor((f.anim||0)/2)%3:0);
-  let sheet=f.k==='flat'||f.k==='flea'||f.k==='lampman'?'cityfoe':ring!=null?'gladius':f.k==='breathless'||f.k==='snowling'?'frost':f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
-  let x=f.x,y=f.y+1;if(f.st==='wake'||f.st==='coil')x+=Math.sin(G.t*2)*1.4;
+  let off=0;if(f.k==='pilgrim')i=f.st==='wind'?(f.t<26?4:5):Math.abs(f.vx)>.14&&!f.dead?1+Math.floor((f.anim||0)/2)%3:0;if(f.k==='berg')i=12+(f.dead?5:f.st==='wind'?(f.t<40?3:4):Math.abs(f.vx)>.1?1+Math.floor((f.anim||0)/3)%2:0);
+  if(f.k==='eel'){i=6+(f.dead?4:{coil:1,lunge:f.t<11?2:3,limp:4}[f.st]??0);off=(i===8?36:i===9?38:i===7?-2:4)*f.face}
+  let sheet=i!=null&&(f.k==='pilgrim'||f.k==='berg'||f.k==='eel')?'lagfoe':f.k==='flat'||f.k==='flea'||f.k==='lampman'?'cityfoe':ring!=null?'gladius':f.k==='breathless'||f.k==='snowling'?'frost':f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
+  let x=f.x+off,y=f.y+1;if(f.st==='wake'||f.st==='coil')x+=Math.sin(G.t*2)*1.4;
   if(f.dead){o.flash=null;x+=dying(f,o,Math.min(1,f.dead/(POP[f.k]||1)),g)}
   if(o.mid)y-=9;spr(g,sheet,i,x,y,o);drawFlies(g,f)}
 function drawFlies(g,f){if(!f.foul||f.dead)return;const n=f.boss?7:4;for(let i=0;i<n;i++){const a=G.t*(.09+i*.013)+i*2.1;spr(g,'fx',12+((G.t+i)>>1)%2,f.x+Math.cos(a)*(f.w*.7+6),f.y-f.h*.6+Math.sin(a*1.7)*f.h*.4,{mid:1,s:.95,flip:Math.sin(a)>0})}}

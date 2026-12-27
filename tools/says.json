@@ -818,5 +818,173 @@
 "lines": [
 "Brother. It fits."
 ]
+},
+{
+"take": "nar_7",
+"who": "narrator",
+"cuts": [
+3.27,
+10.35,
+14.85,
+20.89,
+26.52,
+28.31,
+30.38,
+32.05,
+36.49,
+39.72,
+42.55,
+45.68,
+51.66
+],
+"lines": [
+"Every drain in the city empties here.",
+"Pilgrims once made this crossing by boat, with music, wine, and insults shouted at the shore.",
+"He makes it with a thousand cats. Nobody sings.",
+"Mr. Meow Meow has been told that it is a boat. He has told them that it is wet.",
+"The Great Defecatus lies under the shore. He asked for a wide tomb.",
+"He can carry more now.",
+"The water stops moving.",
+"The collar falls off.",
+"The water runs clear for the first time since the city was built.",
+"The Slinger pays him. It is one coin.",
+"Somewhere else, the brothers are kneeling.",
+"The water is clear. He did not look.",
+"Anus Maximus lies under the arena. He left his belt to whoever came next.",
+"He left his last breath to whoever came next."
+]
+},
+{
+"take": "scatman_seven",
+"who": "scatman",
+"cuts": [
+2.56,
+4.46,
+6.0,
+7.37,
+8.75,
+10.48,
+12.28,
+13.76,
+15.51,
+16.95,
+19.53,
+21.3,
+22.18,
+26.39
+],
+"lines": [
+"The water is higher than it should be.",
+"He left you something.",
+"It is rising.",
+"Hold your breath.",
+"Get to the boat.",
+"That one was a bishop.",
+"Do not drink it.",
+"It is under us.",
+"He has torn out a pipe.",
+"Aim for the collar.",
+"It is customary to insult the shore.",
+"Your harbor is shallow.",
+"No.",
+"I knew a woman who sang this whole crossing. We asked her to stop.",
+"I have counted the cats. One of them is counting us."
+]
+},
+{
+"take": "slinger_seven",
+"who": "slinger",
+"cuts": [
+2.33,
+4.0,
+5.55,
+6.73,
+7.85,
+8.97,
+9.97,
+11.03,
+11.89,
+12.71,
+13.55,
+14.4
+],
+"lines": [
+"What happens if he isn’t paid?",
+"They always do.",
+"I’ve brought more.",
+"Don’t look.",
+"Go ahead.",
+"Feel better?",
+"Did she?",
+"-",
+"-",
+"-",
+"-",
+"-",
+"-"
+]
+},
+{
+"take": "dook_seven",
+"who": "dook",
+"cuts": [
+7.33,
+13.33
+],
+"lines": [
+"You are at the water, my son. There is a gatekeeper. He asks for one coin.",
+"He has not been paid since the pharaohs. He has had time to think about it.",
+"The greatest movements begin within."
+]
+},
+{
+"take": "creature_seven",
+"who": "creature",
+"cuts": [
+1.91,
+3.4,
+6.5,
+10.21,
+12.99,
+15.51
+],
+"lines": [
+"Go under.",
+"Drink.",
+"I was promised pilgrims.",
+"That is a pipe. You put it there.",
+"This water was a road once.",
+"Take it back. All of it.",
+"I swore an oath to this water. It was cleaner."
+]
+},
+{
+"take": "creature_ancient",
+"who": "creature",
+"cuts": [
+8.91,
+12.96
+],
+"lines": [
+"I guarded these waters before your fathers learned to write. And you gave me centuries of your filth.",
+"There is no bottom. I have looked.",
+"I can see the bottom."
+]
+},
+{
+"take": "frankula_seven",
+"who": "frankula",
+"cuts": [],
+"lines": [
+"Does he ever get up, brother?"
+]
+},
+{
+"take": "dracenstein_seven",
+"who": "dracenstein",
+"cuts": [],
+"lines": [
+"Once."
+]
 }
 ]

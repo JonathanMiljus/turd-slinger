@@ -1,5 +1,5 @@
 // The Turd Slinger: movement, spells, damage, and the Reckoning.
-function makeHero(s){const q=LEVEL.sanctums[s.cp];return{x:q.x*T+30,y:q.y*T,w:13,h:40,vx:0,vy:0,face:1,hp:CFG.hp+bits(s.vials)*CFG.vialHp,max:CFG.hp+bits(s.vials)*CFG.vialHp,bile:100,rage:0,spell:0,act:'sling',cool:0,castCool:0,inv:0,dash:0,dashCd:0,coy:0,air:0,cast:0,castUp:0,anim:0,ground:true,dead:0,hurt:0,kneel:0}}
+function makeHero(s){const q=LEVEL.sanctums[s.cp];return{x:q.x*T+30,y:q.y*T,w:13,h:40,vx:0,vy:0,face:1,held:0,hp:CFG.hp+bits(s.vials)*CFG.vialHp,max:CFG.hp+bits(s.vials)*CFG.vialHp,bile:Gift.tank(),rage:0,spell:0,act:'sling',cool:0,castCool:0,inv:0,dash:0,dashCd:0,coy:0,air:0,cast:0,castUp:0,anim:0,ground:true,dead:0,hurt:0,kneel:0}}
 const bits=n=>{let c=0;while(n){c+=n&1;n>>=1}return c};
 const spells=()=>SPELLS.filter(s=>s.id==='sling'||G.save[s.id]);
 // Two attack buttons: Sling is free and always there. The other throws the chosen spell, which costs bile. p.spell is that choice, p.act is whatever he threw last (it names the super attack).
@@ -7,9 +7,9 @@ const chosen=()=>{const p=G.hero,L=spells();if(L.length<2)return null;if(!p.spel
 const acting=()=>SPELLS.find(s=>s.id===G.hero.act&&(s.id==='sling'||G.save[s.id]))||SPELLS[0];
 function heroStep(){const p=G.hero,s=G.save;
   if(p.dead){p.dead++;p.vy=Math.min(p.vy+CFG.gravity,6);p.vx*=.93;moveBody(p);if(p.dead===82)respawn();return}
-  const free=!G.cut&&!G.reck&&!p.ice&&!(G.sup&&G.sup.k==='sling'),ix=free?In.x:0,iy=free?In.y:0;
+  const free=!G.cut&&!G.reck&&!p.ice&&!p.held&&!(G.sup&&G.sup.k==='sling'),ix=free?In.x:0,iy=free?In.y:0;
   if(p.inv)p.inv--;if(p.hurt)p.hurt--;if(p.cool)p.cool--;if(p.castCool)p.castCool--;if(p.cast)p.cast--;if(p.dashCd)p.dashCd--;if(p.kneel)p.kneel--;
-  p.bile=Math.min(100,p.bile+CFG.bileRegen);
+  p.bile=Math.min(Gift.tank(),p.bile+CFG.bileRegen);
   if(free&&In.hit('spell')){const L=spells();if(L.length>2){chosen();p.spell=p.spell%(L.length-1)+1;p.act=L[p.spell].id;Snd.play('ui');float(p.x,p.y-56,L[p.spell].names[form(L[p.spell].id)])}}
   if(free&&p.rage>=SUPER_COST&&!G.sup&&In.hit('reckon')){if(p.rage>=100)return reckon();superStart()}
   // run
@@ -20,7 +20,7 @@ function heroStep(){const p=G.hero,s=G.save;
   if(p.dash){p.dash--;p.vx=p.face*CFG.dashSpeed;p.vy=0;if(p.dash%3===0)gas(p.x-p.face*10,p.y-12,.45);
     for(let i=0;i<2;i++)part({c:i?DUNG[p.dash%4]:BILE[p.dash%3],r:rnd(1,2.6),x:p.x-p.face*9,y:p.y-15,vx:-p.face*rnd(.6,3.4),vy:rnd(-1.7,.6),g:.2,life:rnd(14,28),[i?'chunk':'drop']:1});
     if(p.dash%4===0&&p.ground&&G.puddles.length<22){const j=Math.floor((p.y+2)/T),t=tile(Math.floor(p.x/T),j);if(hard(t)||t===2)G.puddles.push({x:p.x,y:j*T,t:150})} // the wet streak: whoever follows him steps in it
-    for(const f of G.foes)if(!f.dead&&!f.ghost&&!f.harmless&&!p.brushed.includes(f)&&Math.abs(f.x-p.x)<f.w/2+10&&f.y>p.y-p.h&&f.y-f.h<p.y){p.brushed.push(f);harm(f,3,18,p.face)} // whoever he dashes through wears it
+    for(const f of G.foes)if(!f.dead&&!f.ghost&&!f.harmless&&!p.brushed.includes(f)&&Math.abs(f.x-p.x)<f.w/2+10&&f.y>p.y-p.h&&f.y-f.h<p.y){p.brushed.push(f);harm(f,Gift.belt()?14:3,18,p.face);if(Gift.belt()){Snd.play('splat');blood(f.x,f.y-f.h/2,8,3,4)}} // whoever he dashes through wears it
     if(!p.dash)p.vx=p.face*CFG.run}
   else p.vy=Math.min(p.vy+CFG.gravity*(!p.ground&&In.held.jump&&Math.abs(p.vy)<.7?CFG.hang:1),CFG.maxFall);
   // jump
@@ -88,12 +88,13 @@ function surface(b,s){const px=b.x-b.vx,floor=b.vy>0&&!solidAt(px,b.y-b.vy-6)&&s
 function breakWall(i,quiet){const w=LEVEL.walls[i];for(let y=w.y;y<w.y+w.h;y++)for(let x=w.x;x<w.x+w.w;x++){map[y*LW+x]=0;if(!quiet)rubble(x*T+8,y*T+8,3)}dirty();if(!quiet){G.save.walls|=1<<i;Snd.play('stone');G.shake=10;Save.write()}}
 // Dashing through a blow in the moment it lands. f is the enemy whose body touched him, and only counts while it is attacking.
 const striking=f=>!f||/^(lunge|dive|swoop|charge|jump|slash|waltz)$/.test(f.st);
-function relieved(from){const p=G.hero;p.saved=1;p.dashCd=0;p.inv=Math.max(p.inv,26);p.bile=Math.min(100,p.bile+25);p.rage=Math.min(100,p.rage+12);freeze(8);Snd.fart('g',1.1);Opt.thump(20);
+function relieved(from){const p=G.hero;p.saved=1;p.dashCd=0;p.inv=Math.max(p.inv,26);p.bile=Math.min(Gift.tank(),p.bile+25);p.rage=Math.min(100,p.rage+12);freeze(8);Snd.fart('g',1.1);Opt.thump(20);
   float(p.x,p.y-84,'RELIEVED','#ffe08a');for(let i=0;i<7;i++)gas(p.x+rnd(-26,26),p.y-rnd(4,40),rnd(.7,1.1));splat(p.x-p.face*8,p.y-14,12,true,6);
   for(const f of G.foes)if(!f.dead&&!f.ghost&&!f.harmless&&Math.hypot(f.x-p.x,f.y-f.h/2-p.y+20)<78+f.w/2)harm(f,8,30,sgn(f.x-p.x));
   if(!G.relHint&&!G.cut){G.relHint=1;UI.say('Straight through it. A relief: bile, gold, and he can dash again at once.')}}
 function hurtHero(d,from,force,f){const p=G.hero;if(p.dash&&!force&&!p.saved&&!p.dead&&!G.cut&&!G.reck&&striking(f))return relieved(from);if(p.dead||G.cut||G.reck||(p.inv&&!force)||(force&&p.inv>CFG.hurtIframes-14&&d<900))return;if(!force)d=Math.max(1,Math.round(d*Diff().dmg));Opt.thump(35);
   p.hp-=d;p.inv=CFG.hurtIframes;p.hurt=24;p.dash=0;p.rage=Math.min(100,p.rage+6);Snd.play('hurt');freeze(5);G.shake=Math.max(G.shake,6);G.flash=5;p.vx=from?-sgn(from-p.x)*2.6:0;p.vy=Math.min(p.vy,-2.8);
+  if(p.hp<=0&&d<900&&Gift.breath()&&!p.spared){p.hp=1;p.spared=1;p.inv=120;Snd.play('bell');freeze(12);blast(p.x,p.y-20,70);float(p.x,p.y-70,'NOT YET','#ffe08a');if(!G.spareHint){G.spareHint=1;UI.say('Brother Stoolius’s last breath. It comes back at the next outhouse.')}return}
   if(p.hp<=0){p.hp=0;p.dead=1;p.vy=-3;G.save.deaths++;Save.write();Snd.play('die');Snd.duck(.15)}}
 // ---- the Reckoning: silence, one fly, then weather
 function reckon(){const p=G.hero;p.rage=0;Ledger.d.reck++;Ledger.sling(9000);Opt.thump([60,60,160]);let t=null,bd=1e9;for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){const d=Math.abs(f.x-p.x)-(f.boss?400:0);if(d<bd){bd=d;t=f}}
@@ -109,7 +110,7 @@ function reckStep(){const r=G.reck,p=G.hero;if(r.t===190&&r.wait-->0)return;r.t+
   if(r.t>345){G.reck=null;G.rain=null;p.inv=50;Bark.answer()}}
 const onScreen=(e,m=20)=>e.x>G.cam.x-m&&e.x<G.cam.x+G.view+m&&e.y>G.cam.y-m&&e.y-(e.h||20)<G.cam.y+VH+m;
 function drawHero(g){const p=G.hero;let i,legs=null,faint=1;const v=Math.abs(p.vx),wk=v<(CFG.walk+CFG.run)/2,moving=p.ground&&v>.5&&!p.dash,st=(wk?8:0)+Math.floor(p.anim)%8;
-  if(!p.dead&&!G.reck&&!G.sup&&p.ground&&!p.dash&&(p.hug||LEVEL.snow&&Pass.calm&&p.kneel)){spr(g,'gaps',p.hug?4:5,p.x,p.y+1,{flip:p.face<0});return}
+  if(!p.dead&&!G.reck&&!G.sup&&p.ground&&!p.dash&&(p.hug||LEVEL.id>3&&Pass.calm&&p.kneel)){spr(g,'gaps',p.hug?4:5,p.x,p.y+1,{flip:p.face<0});return}
   if(p.dead)i=p.ground?17:14;else if(G.reck)i=16;else if(G.sup)i=G.sup.k==='sling'?(G.sup.dy<-.8?11:10):G.sup.t<34?(G.sup.k==='weight'?11:15):p.ground?((G.t>>5)&1):9;else if(p.kneel)i=15;else if(p.hurt>8)i=14;else if(p.dash)i=13;
   else if(p.cast){i=p.castUp?11:moving&&!wk?12:10;if(moving)legs=st}   // the arm does its work, the legs keep going
   else if(!p.ground)i=p.vy<0?8:9;else if(moving){i=-1;legs=st}else i=(G.t>>5)&1;

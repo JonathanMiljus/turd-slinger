@@ -86,7 +86,7 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 - Chapter I sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.
 
 ## Backlog
-0. The whole story, ten levels, with casting and build order, is Jonathan's doc: https://claude.ai/artifact/LbUxMpFgqUYBvLmXamJy2K (private to him). Levels I to VI are out. Next in it: Level VII, The Brown Lagoon.
+0. The whole story, ten levels, with casting and build order, is Jonathan's doc: https://claude.ai/artifact/LbUxMpFgqUYBvLmXamJy2K (private to him). Levels I to VII are out. Next in it: Level VIII, His Day.
 1. Hard was softened December 26 (`dmg` 1.5 to 1.35). Test bots now win 4 to 7 of 8 against Dracenstein, and still lose at depth 24.
 2. New enemies and a new boss for the descent. Below depth 12 the Countess's household joins the four common enemies and the brothers.
 
@@ -99,7 +99,11 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 - **Price every ElevenLabs picture with `estimate_only` first.** A sheet that uses reference pictures costs 400 to 600 credits, not 176.
 - **Chapter VI is js/city.js** (`CITY`, `V6`, `City`, `Ally`, `makeBigfoot`), with art from tools/build_city.py in atlas6. Songs are borrowed in `tune()` until Jonathan makes its own.
 - `Ally` is SCATMAN at his side. Nothing hurts him, he never blocks the way, and from this chapter on he walks with the Slinger, so later chapters should reuse him.
-- Chapters V and VI load their pictures after the title page (`EXTRA` and `more()` in js/main.js). A test must wait for `!more(5).length&&!more(6).length` before it calls `start()`.
-- Save codes: Chapter VI is 16 characters. Taken lengths are 3, 9, 10, 12, 13, 14, 15 and 16. Never change an old one.
+- **Chapter VII is js/lagoon.js** (`LAGOON`, `V7`, `Lagoon`, `Gift`, `makeCreature`), with art from tools/build_lagoon.py in atlas7. `Lagoon` runs the tide, swimming, breath, the boat and the undertow. Its songs are borrowed in `tune()` until Jonathan makes its own.
+- `Gift` holds what the dead popes leave behind: the belt (from Chapter VI on), the last breath (from VII on) and the bigger tank (after the tomb in VII).
+- Kittens marked `shy` hide under a cart in Chapters IV to VII and come out when the player lets go of everything.
+- Chapters V, VI and VII load their pictures after the title page (`EXTRA` and `more()` in js/main.js). A test must wait for `!more(5).length&&!more(6).length&&!more(7).length` before it calls `start()`.
+- One-off recorded sounds go through `Snd.clip(file, volume)`.
+- Save codes: Chapter VI is 16 characters and Chapter VII is 17. Taken lengths are 3, 9, 10, 12, 13, 14, 15, 16 and 17. Never change an old one.
 - The Dookmeister's voice is ElevenLabs "Eldrin", `LvmvHEBEmMJBJw9UuhwO`, `eleven_v4`, "[ancient, slow, immensely dignified, a prophet speaking]".
 - A picture sheet at medium quality with no reference picture costs 102 credits and looks as good as high (352).

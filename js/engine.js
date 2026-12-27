@@ -8,7 +8,7 @@ const loadImage=(n,tries=4)=>new Promise((ok,no)=>{let k=0,done=0;const go=()=>{
 const loadImages=async(list,step,ask)=>{for(;;){const r=await Promise.all(list.filter(n=>!IMG[n]).map(n=>loadImage(n).then(()=>{step();return 1},()=>0)));if(r.every(Boolean))return;await ask()}};
 
 // ---- sprites
-const ATLAS2=new Set(['countess','vesper','stride','shamble','stomp']),ATLAS3=new Set(['snowman','frost','herd','calico']),ATLAS4=new Set(['trio','royal','sansa','freddy','strays','snow2','cats4','walks','mix','cats1','cats3','izzy','maple','gaps','scat','scene']),ATLAS5=new Set(['wolf','gladius','cats5','ring']),ATLAS6=new Set(['foot','cityfoe','people','cats6','town']),atlasOf=s=>IMG[ATLAS6.has(s)?'atlas6':ATLAS5.has(s)?'atlas5':ATLAS4.has(s)?'atlas4':ATLAS3.has(s)?'atlas3':ATLAS2.has(s)?'atlas2':'atlas'];
+const ATLAS2=new Set(['countess','vesper','stride','shamble','stomp']),ATLAS3=new Set(['snowman','frost','herd','calico']),ATLAS4=new Set(['trio','royal','sansa','freddy','strays','snow2','cats4','walks','mix','cats1','cats3','izzy','maple','gaps','scat','scene']),ATLAS5=new Set(['wolf','gladius','cats5','ring']),ATLAS6=new Set(['foot','cityfoe','people','cats6','town']),ATLAS7=new Set(['creature','overflow','lagfoe','cats7','lag']),atlasOf=s=>IMG[ATLAS7.has(s)?'atlas7':ATLAS6.has(s)?'atlas6':ATLAS5.has(s)?'atlas5':ATLAS4.has(s)?'atlas4':ATLAS3.has(s)?'atlas3':ATLAS2.has(s)?'atlas2':'atlas'];
 const tmp=document.createElement('canvas');tmp.width=tmp.height=420;const tx=tmp.getContext('2d');
 function spr(g,sheet,i,x,y,o={}){ // x,y = feet; o: flip, a(lpha), s(cale), rot, flash, soil(0..1), mid (y is the centre), add
   const f=FRAMES[sheet][i],[sx,sy,sw,sh,ax]=f,k=(o.s||1)/ATLAS_SCALE;let im=atlasOf(sheet),ox=sx,oy=sy;if(!im)return; // a later chapter's pictures may still be on their way
@@ -94,7 +94,7 @@ const orbs=(x,y,n)=>{for(n=Math.min(n,160-G.motes.length);n>0;n--){const a=rnd(0
 function moteStep(){const p=G.hero;for(const m of G.motes){m.t++;const dx=p.x-m.x,dy=p.y-26-m.y,d=Math.hypot(dx,dy)||1;
     if(m.t<14){m.vx*=.91;m.vy*=.91}else{const k=Math.min(.9,(m.t-13)*.03),top=7+Math.max(0,m.t-60)*.1;m.vx+=dx/d*k;m.vy+=dy/d*k;const v=Math.hypot(m.vx,m.vy);if(v>top){m.vx*=top/v;m.vy*=top/v}}
     m.x+=m.vx;m.y+=m.vy;if(p.dead){if(m.t>40)m.gone=1}else if(m.t>=14&&d<14||m.t>150){m.gone=1;drink(p)}}G.motes=G.motes.filter(m=>!m.gone)}
-function drink(p){if(p.bile>=100)return;if(p.bile<60&&!G.orbHint&&!G.cut){G.orbHint=1;UI.say('The dead give back what they were holding. Every orb is bile.')}p.bile=Math.min(100,p.bile+1);G.gulp=G.t+7;Snd.play('gulp')}
+function drink(p){if(p.bile>=Gift.tank())return;if(p.bile<60&&!G.orbHint&&!G.cut){G.orbHint=1;UI.say('The dead give back what they were holding. Every orb is bile.')}p.bile=Math.min(Gift.tank(),p.bile+1);G.gulp=G.t+7;Snd.play('gulp')}
 function drawMotes(g){for(const m of G.motes){glow(g,m.x,m.y,7,'rgba(170,255,90,.95)',.85);g.strokeStyle='rgba(190,255,120,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x-m.vx*2.4,m.y-m.vy*2.4);g.stroke();g.fillStyle='#e9ffc0';g.beginPath();g.arc(m.x,m.y,1.5,0,7);g.fill()}}
 // a wet rope through a list of points, thick at the head
 function rope(g,P,w,flat){if(P.length<2)return;g.lineCap=g.lineJoin='round';const n=P.length;
