@@ -8,7 +8,7 @@ const PASS={id:4,music:'pass',bossMusic:'snowman',name:'The Pass of Held Breath'
   plan1:['hall','still','cliff','vault','down','tunnel'],plan2:['ambush','cart','climb','gallery','still']};
 const V4={
   open:[['','He knows one place that would take nine hundred cats. The road to it goes over the mountains.'],[S,'Nobody wander off.'],['','They wander off.',0,'wander'],[S,'Mr. Meow Meow. You’re in charge.',0,'wander'],
-    ['meow','The other cats believe Mr. Meow Meow is a lady. It is the coat.','m_offended',0,'worse'],[S,'Mister.'],['meow','One calico in three thousand is male. He is tired of explaining it.','m_sigh'],
+    ['meow','The other cats believe Mr. Meow Meow is a lady. It is the coat.','m_offended',0,'worse'],['','His mother is one of them.','sansa','mother'],[S,'Mister.',0,'mother'],['meow','One calico in three thousand is male. He is tired of explaining it.','m_sigh'],
     ['','The outhouse by the road clears its throat.','gas','privy'],['dook','My son.',0,'privy'],[S,'Dookmeister Flatulous.'],['','He says it the way other men say grace.'],
     ['dook','You are bringing me cats.'],[S,'A few.'],['dook','I can hear nine hundred.'],[S,'A few more than that.'],['dook','The temple has not held so many since the pharaohs. Come. But mind the pass. Nothing moves up there.'],[S,'I’ll see to it.'],['dook','Patience, my son. Never force what must come naturally.']],
   rider:[['','A rider in a red cape is waiting on the ridge. There is something gold on his breastplate. It has wings.'],['','He looks at the cats for a long time. He touches his hat to Mr. Meow Meow. “Madam.”','m_growl','hat'],[S,'Mister.',0,'hat'],['','The rider turns his horse and is gone.',0,'go'],[S,'Rude.']],
@@ -31,7 +31,7 @@ const Pass={
     if(s.heard)UI.card('Chapter IV',LEVEL.name);else opening(V4.open,()=>{s.heard=1;Save.write();UI.card('Chapter IV',LEVEL.name)})},
   load(){const d=digDepth(PASS.seed,PASS.depth,PASS);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(G.save.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});Descent.paint();G.curtain=0},
   // after every reset: new line of cats, no ice in the air, and the strays still where they froze
-  reset(){this.trail=[];this.moved=0;this.gone=0;this.riding=0;this.line=Array.from({length:HERD.length+1},(_,i)=>({x:G.hero.x-14-i*13,y:G.hero.y,a:i*2.3,face:1,t:i*37,go:0}));G.hero.chill=0;G.hero.ice=0;G.wind=null},
+  reset(){for(const c of[MEOW,SANSA,IZZY,MAPLE,LOUIS,ABY,FREDDY])Ledger.meet(c.n);this.trail=[];this.moved=0;this.wash=0;this.washed=null;this.gone=0;this.riding=0;this.line=Array.from({length:HERD.length+1},(_,i)=>({x:G.hero.x-14-i*13,y:G.hero.y,a:i*2.3,face:1,t:i*37,go:0}));G.hero.chill=0;G.hero.ice=0;G.wind=null},
   check(){const s=G.save,p=G.hero,r=LEVEL.rider;if(r&&!s.rider&&p.ground&&p.x>r.trigger*T&&p.x<(r.x+3)*T){s.rider=this.riding=1;p.face=1;UI.talk(V4.rider,()=>{this.gone=this.gone||1;Save.write()});return true}
     if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V4.mid,()=>Save.write());return true}},
   boss(A){Story.enter(A);const f=makeSnowman((A.x1-7)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V4.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);UI.bossName(f.name+' · '+ABS);Snd.music(tune('boss'))})},
@@ -39,7 +39,7 @@ const Pass={
     after(130,()=>{Snd.music('pass');UI.talk(V4.end,()=>{s.done=1;s.herd+=12;Save.write();Snd.play('bell');Snd.meow('m_count');Ledger.meet('Snowball');G.hero.kneel=9999;after(80,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V4.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
 
   // ---- every tick
-  step(){const p=G.hero;if(p.dead)return;this.herd();this.still();this.thaw();this.kitten();this.cold();if(Show.is('go')&&!this.gone){this.gone=1;Snd.play('stomp')}if(this.gone&&this.gone<130){this.gone++;if(this.gone%16===0&&this.gone<90)Snd.play('step')}this.mutter();
+  step(){const p=G.hero;if(p.dead)return;this.herd();this.still();this.thaw();this.kitten();this.cold();if(Show.is('go')&&!this.gone){this.gone=1;Snd.play('stomp')}if(this.gone&&this.gone<130){this.gone++;if(this.gone%16===0&&this.gone<90)Snd.play('step')}this.mother();this.mutter();
     for(const m of G.movers)if(m.ice){m.life--;if(m.life<=0){m.gone=1;this.shards(m.x,m.y+4,7)}}if(G.movers.some(m=>m.gone))G.movers=G.movers.filter(m=>!m.gone)},
   shards(x,y,n){for(let i=0;i<n;i++)part({c:['#e9f6ff','#9fd0f0','#c9e6fb'][i%3],r:rnd(1,2.8),x:x+rnd(-12,12),y:y+rnd(-4,4),vx:rnd(-2,2),vy:rnd(-2.6,.4),g:.2,life:rnd(18,34),sq:1});Snd.tap('china')},
   // his shots stop in still air, and stay there long enough to stand on
@@ -70,6 +70,8 @@ const Pass={
     const on=G.t-this.moved<8;this.line.forEach((f,i)=>{f.t++;const q=L[L.length-1-(9+i*8)];let vx=0;
       if(on&&q){const dx=q[0]-f.x,dy=q[1]-f.y;vx=dx*.22;f.x+=vx;f.y+=dy*.3}else{const j=Math.floor((f.y+1)/T),t=tile(Math.floor(f.x/T),j);if(!(hard(t)||t===2||t===4||t===5)&&f.y<LH*T)f.y+=3.4;else if(f.y>j*T)f.y=j*T}
       const v=Math.abs(vx);if(v>.25){f.face=sgn(vx);f.a+=Math.min(v,3)/26*6;f.go=10;f.t=i*53}else if(f.go)f.go--})},
+  // stand still long enough and his mother washes him, in front of everybody
+  mother(){if(this.wash>0){if(G.t-this.moved<8||G.cut)this.wash=0;else if(--this.wash===88){Snd.meow('m_offended',.7);this.yowl=60}return}if(G.cut||G.arena||Bark.cur||Snd.vo||G.t-this.moved<270||G.t-(this.washed??-9e3)<1500)return;this.washed=G.t;this.said=G.t;this.wash=170;Snd.meow('sansa',.8)},
   // Mr. Meow Meow says what he thinks when nothing happens for a while, and now and then after a super attack
   mutter(){if(this.gag)this.gag--;if(G.cut||G.arena||Bark.cur||Snd.vo||G.t-this.moved<300||G.t-(this.said||-900)<1200)return;this.said=G.t;Snd.meow('m_idle'+(Math.random()*3|0),.8);this.yowl=40},
   sick(){if(G.arena)return;const k=Math.random()*2|0;after(70,()=>{if(!G.arena&&LEVEL.snow){this.gag=52;this.gagk=k;Snd.meow('m_gag'+k)}})},
@@ -83,7 +85,9 @@ const Pass={
       if(i&&Show.is('wander')){const d=i%2?1:-1;this.off=(this.off||0)+(i===1?1:0);x+=d*Math.min(this.off,170)*(.35+i%4*.22);run=true;flip=d>0}else if(i===1&&this.off)this.off=Math.max(0,this.off-6);
       if(Math.abs(x-G.cam.x-G.view/2)>G.view/2+30)continue;const o={flip,a:this.dim},n=Math.floor(f.a+i+(Show.is('wander')?G.t*.16:0));
       if(!i){if(this.gag&&!run)spr(g,'mix',this.gagk?8:this.gag>26?9:8,x,f.y+1,o);else if(this.yowl>0&&!run){this.yowl--;spr(g,'mix',6,x,f.y+1,o)}else spr(g,'calico',run?Math.floor(f.a)%6:f.t<70?7:f.t<300?8:f.t<520?9:10,x,f.y+1,o)}
-      else if(run)spr(g,q.w[0],q.w[1]+n%(q.n||6),x,f.y+1,{...o,s:q.s||1});else Cat.draw(g,q.c,f.t>1100?'sleep':f.t%600>420?'own':'sit',x,f.y+1,{...o,sy:1+Math.sin(f.t*.07)*.02})}},
+      else if(run)spr(g,q.w[0],q.w[1]+n%(q.n||6),x,f.y+1,{...o,s:q.s||1});else if(i===1&&this.wash>0){const m=this.line[0],d=sgn(m.face)*Math.min(1,(170-this.wash)/16);spr(g,'sansa',this.wash%64>34?7:9,x+(m.x-m.face*17-x)*Math.abs(d),m.y+1,{...o,flip:m.face>0})}
+      else if(q.c===ABY&&this.line[i-1].t>1100)spr(g,'royal',17,this.line[i-1].x,this.line[i-1].y-13+Math.sin(this.line[i-1].t*.07)*.5,o)
+      else if(q.c.idle)spr(g,q.c.s,f.t>1500?q.c.sleep:q.c.idle[Math.floor(f.t/160)%q.c.idle.length],x,f.y+1,{...o,sy:1+Math.sin(f.t*.07)*.02});else Cat.draw(g,q.c,f.t>1100?'sleep':f.t%600>420?'own':'sit',x,f.y+1,{...o,sy:1+Math.sin(f.t*.07)*.02})}},
   // a cat that is not simply sitting there
   cat(g,u){const c=Cat.of(u.i),L=G.hero.x>u.x;if(u.ice>0){const[sh,i]=[['herd',12],['herd',13],['herd',14],['herd',14],['mix',0],['mix',1]][u.i];spr(g,sh,i,u.x,u.y+1,{flip:L,flash:u.ice<3?'rgba(255,255,255,.18)':null});glow(g,u.x,u.y-14,26,'rgba(130,200,255,.6)',.3+Math.sin(u.t*.05)*.08);return true}
     if(u.shy){const k=clamp((u.calm||0)/HOLD,0,1);g.fillStyle='rgba(4,3,8,.85)';g.beginPath();g.ellipse(u.x,u.y-5,17,6,0,0,7);g.fill();if(k>.35)Cat.draw(g,c,'own',u.x-14*sgn(u.x-G.hero.x)*(k-.35),u.y+1,{flip:L,a:Math.min(1,(k-.35)*3)});else if((G.t+31)%170>7){g.fillStyle='rgba(200,255,120,.95)';g.fillRect(u.x-3.2,u.y-7,1.8,1.6);g.fillRect(u.x+1.4,u.y-7,1.8,1.6)}

@@ -20,7 +20,7 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
   async song(id){ const f=MUSIC[id].file;for(let n=0;n<4;n++){if(this.want!==id)return null;let b=null;if(n<2)b=await this.load(f);else try{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,r=await this.raw(f);b=await new Promise((ok,no)=>new C(1,1,24000).decodeAudioData(r.slice(0),ok,no));this.buf[f]=Promise.resolve(b);this.here[f]=1}catch(e){delete this.packed[f]}
       if(b)return b;delete this.packed[f];await new Promise(r=>setTimeout(r,350*(n+1)))}return null },
   // looked at every two seconds: the song that should be playing, is
-  watch(){ if(this.ctx&&this.ctx.state==='running'&&this.want&&!this.mus&&!this.fetching&&!document.hidden)this.music(this.want,true) },
+  watch(){ if(this.ctx&&this.ctx.state!=='running'&&this.ctx.state!=='closed'&&!document.hidden&&this.want&&this.ctx.resume)this.ctx.resume().catch(()=>{});if(this.ctx&&this.ctx.state==='running'&&this.want&&!this.mus&&!this.fetching&&!document.hidden)this.music(this.want,true) },
   ahead(id){ return this.load(MUSIC[id].file) },
   files:lines=>lines.map(l=>UI.voiceOf(l)).filter(Boolean).map(v=>v.startsWith('vo_')?v+'.mp3':'say/'+v+'.mp3'),
   has(lines){ return !this.ctx||this.muted||this.files(lines).every(f=>this.here[f]) },

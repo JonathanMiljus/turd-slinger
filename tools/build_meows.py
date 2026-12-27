@@ -10,7 +10,7 @@ CUTS=[('m_offended','offended_1',.4,2.6,1),('m_sigh','sigh_2',.1,.7,.68),('m_gro
  ('marmalade','marmalade',0,3,1),('princess','princess',0,.65,1.12),('tiger','tiger',0,1.8,1),('whiskers','whiskers',.1,1.2,1),('shadow','late_1',.5,1.7,.62),('mittens','stray0',0,.8,1.12),
  ('pepper','pepper',0,1.2,1),('ginger','ginger',0,2,1),('smokey','smokey',0,1.4,.88),('misty','misty',0,2.2,.95),('pumpkin','pumpkin',0,2.3,.85),('angel','angel',0,3,1),
  ('cleo','cleo',0,2,.95),('jinx',[('jinx',0,.8,1),('stray1',0,.75,1.28)],.02,0,0),('biscuit','biscuit',0,3,1),('bandit','bandit',0,1.5,.9),('fluffy','fluffy',.3,3,.94),('patches','patches',0,4,1),
- ('izzy','izzy',0,1.5,.9),('maple','maple',0,2.5,.92),('snowball','snowball',0,1.2,1),('purr','purr',.2,3.6,1),('stray1','stray1',0,.9,1),('stray2','stray2',0,.9,1),('stray3','stray3',0,1.3,1),('stray0','stray0',0,.8,.92)]
+ ('izzy','izzy',0,1.5,.9),('maple','maple',0,2.5,.92),('sansa',[('sansa_1',0,.7,1),('sansa_1',2.1,3.5,.94)],.1,0,0),('louis','louis',0,2,.82),('aby','aby',0,3,1.1),('freddy','freddy_1',.2,2.2,.84),('snowball','snowball',0,1.2,1),('purr','purr',.2,3.6,1),('stray1','stray1',0,.9,1),('stray2','stray2',0,.9,1),('stray3','stray3',0,1.3,1),('stray0','stray0',0,.8,.92)]
 src={}
 def cut(f,s,t,v):
     if f not in src: src[f]=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{RAW}/{f}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)

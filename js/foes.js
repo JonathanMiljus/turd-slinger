@@ -85,12 +85,13 @@ function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(
 function drawFlies(g,f){if(!f.foul||f.dead)return;const n=f.boss?7:4;for(let i=0;i<n;i++){const a=G.t*(.09+i*.013)+i*2.1;spr(g,'fx',12+((G.t+i)>>1)%2,f.x+Math.cos(a)*(f.w*.7+6),f.y-f.h*.6+Math.sin(a*1.7)*f.h*.4,{mid:1,s:.95,flip:Math.sin(a)>0})}}
 // ---- enemy projectiles
 G.bolts=[];
-function boltStep(){const p=G.hero,B=G.bolts;let n=0;for(const b of B){b.life--;b.t=(b.t||0)+1;if(b.step){if(!b.step(b)&&b.life>0)B[n++]=b;continue} // looks after itself, see js/pass.js
+function boltStep(){const p=G.hero,B=G.bolts;let n=0;for(const b of B){b.life--;b.t=(b.t||0)+1;if(b.step){const gone=b.step(b);if(!B.length)return;if(!gone&&b.life>0)B[n++]=b;continue} // looks after itself, see js/pass.js
     b.vy+=b.g||0;b.x+=b.vx;b.y+=b.vy;if(b.wave!=null)b.y=b.y0+Math.sin(b.t*.07+b.wave)*9;let end=b.life<=0;
     if(b.k==='bolt'){if(b.t===b.tell){Snd.play('zap');G.shake=Math.max(G.shake,5)}if(b.t>=b.tell&&b.t<b.tell+14&&Math.abs(p.x-b.x)<15+p.w/2&&p.y>b.y-210)hurtHero(b.dmg,b.x)}
     else{if(b.k==='wave'){if(solidAt(b.x+sgn(b.vx)*6,b.y-8)||!hard(tile(Math.floor(b.x/T),Math.floor((b.y+3)/T))))end=true}
       else if(solidAt(b.x,b.y)&&b.k!=='orb'){end=true;for(let i=0;i<(b.k==='pail'?7:1);i++)part({c:b.k==='pail'?'#bfeaff':'#d9d2b8',r:2,x:b.x,y:b.y,vx:b.k==='pail'?rnd(-2,2):0,vy:b.k==='pail'?rnd(-2.4,0):0,g:b.k==='pail'?.18:0,life:b.k==='pail'?22:12})}
       const cy=b.k==='wave'?b.y-10:b.y;if(Math.abs(p.x-b.x)<p.w/2+b.r&&cy>p.y-p.h-b.r&&cy<p.y+b.r){if(!p.inv||p.dash&&!p.saved){hurtHero(b.dmg,b.x);end=b.k!=='wave'||end}}}
+    if(!B.length)return; // a hit can end the fight or his life, and that sweeps the air clean while this is still counting
     if(!end)B[n++]=b}B.length=n}
 function drawBolts(g){for(const b of G.bolts){if(b.draw){b.draw(g,b);continue}
   if(b.k==='bone')spr(g,'fx',14,b.x,b.y,{mid:1,rot:b.t*.35});

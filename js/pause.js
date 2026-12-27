@@ -145,5 +145,5 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
 Object.assign(UI,{
   pause(){if(G.mode==='ready')clearTimeout(this.rt);else if(G.mode!=='play'||G.hero.dead)return;el('count').textContent='';Pause.open()},
   // back to the fight. If something is close enough to hit him, he gets a count of three first.
-  resume(now){this.show(null);Snd.play('page');Snd.duck(1);const p=G.hero,hot=!now&&!G.cut&&(G.arena||G.bolts.length||G.foes.some(f=>!f.dead&&!f.ghost&&Math.hypot(f.x-p.x,f.y-p.y)<170));if(!hot){G.mode='play';return}
+  resume(now){In.clear();this.show(null);Snd.play('page');Snd.duck(1);const p=G.hero,hot=!now&&!G.cut&&(G.arena||G.bolts.length||G.foes.some(f=>!f.dead&&!f.ghost&&Math.hypot(f.x-p.x,f.y-p.y)<170));if(!hot){G.mode='play';return}
     G.mode='ready';let n=3;const step=()=>{const c=el('count');if(!n){c.textContent='';G.mode='play';return}c.textContent=n--;c.classList.remove('go');void c.offsetWidth;c.classList.add('go');Snd.play('step');this.rt=setTimeout(step,380)};step()}});

@@ -37,7 +37,7 @@ const UI={
     if(this.shown<this.full.length){this.shown=Math.min(this.full.length,this.shown+1.1);el('line').textContent=this.full.slice(0,Math.floor(this.shown))}else if(c.quiet>=32&&c.age>=c.hold)this.next()},
   tap(){const c=G.cut;if(!c||c.age<20)return;if(this.shown<this.full.length){this.shown=this.full.length;el('line').textContent=this.full}else if(c.quiet&&c.age>=c.min)this.next()},
   skip(){const c=G.cut;if(!c||c.age<12)return;c.heard?this.endTalk():this.next()},
-  endTalk(){const c=G.cut;if(!c)return;G.cut=null;this.full=null;this.esc=0;this.heard.add(c.key);try{localStorage.setItem('turdslinger.heard',JSON.stringify([...this.heard].slice(-200)))}catch(e){}el('talk').hidden=true;document.body.classList.remove('cut');In.clear();Snd.hush();Snd.drop(c.lines.map(l=>this.voiceOf(l)));c.done&&c.done()},
+  endTalk(){const c=G.cut;if(!c)return;G.cut=null;In.clear();this.full=null;this.esc=0;this.heard.add(c.key);try{localStorage.setItem('turdslinger.heard',JSON.stringify([...this.heard].slice(-200)))}catch(e){}el('talk').hidden=true;document.body.classList.remove('cut');In.clear();Snd.hush();Snd.drop(c.lines.map(l=>this.voiceOf(l)));c.done&&c.done()},
   key(k){if(G.cut){if(k==='jump'||k==='fire'||k==='cast')this.tap();if(k==='ok')this.skip();if(k==='pause'){const n=performance.now();if(G.cut.heard||n-(this.esc||-1e4)<2500)this.endTalk();else{this.esc=n;this.skipText('Skip line','Once more: whole scene')}}return}if(G.mode==='pause'&&!el('pause').hidden)return Pause.key(k);if(k==='pause'&&(G.mode==='play'||G.mode==='ready'))this.pause()},
   // the credits stay up until somebody taps or presses a key. That first touch is also what lets a phone play the title music.
   opening(){const o=el('loading');G.mode='opening';o.classList.add('ready');el('loadmsg').textContent=In.touch?'Tap to begin':'Press any key';
@@ -84,6 +84,6 @@ function wire(){
   sk.addEventListener('pointerup',()=>{if(off())UI.skip()});for(const e of['pointercancel','pointerleave'])sk.addEventListener(e,off);sk.addEventListener('contextmenu',e=>e.preventDefault());sk.addEventListener('click',e=>{if(e.detail===0)UI.skip()});
   try{UI.heard=new Set(JSON.parse(localStorage.getItem('turdslinger.heard')||'[]'))}catch(e){}
   el('pausebtn').addEventListener('click',()=>UI.pause());
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if((G.mode==='play'||G.mode==='ready')&&!G.cut){UI.pause()}if(Snd.ctx)Snd.ctx.suspend()}else if(Snd.ctx)Snd.ctx.resume()});
+  addEventListener('pageshow',()=>In.clear());document.addEventListener('visibilitychange',()=>{In.clear();if(document.hidden){if((G.mode==='play'||G.mode==='ready')&&!G.cut){UI.pause()}if(Snd.ctx)Snd.ctx.suspend()}else if(Snd.ctx)Snd.ctx.resume()});
   addEventListener('pointerdown',()=>Snd.ctx&&Snd.ctx.state!=='running'&&Snd.ctx.resume());
 }
