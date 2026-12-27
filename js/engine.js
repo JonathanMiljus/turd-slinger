@@ -2,7 +2,10 @@
 const G={mode:'title',t:0,time:0,ents:[],shots:[],foes:[],parts:[],puddles:[],movers:[],items:[],seen:new Set(),cam:{x:0,y:0},view:480,shake:0,flash:0,zoneMix:{road:1,sewer:0,lab:0,deep:0},save:null,boss:null,reck:null,cut:null};
 const IMG={},cv=document.getElementById('cv'),cx=cv.getContext('2d');
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,sgn=v=>v<0?-1:1;
-const loadImages=(list,step)=>Promise.all(list.map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{IMG[n]=i;step();ok()};i.onerror=()=>no(new Error('missing '+n));i.src='assets/'+n+'.webp'})));
+// One picture. A dropped or stalled download is tried again, and every try but the first asks for a fresh copy
+const loadImage=(n,tries=4)=>new Promise((ok,no)=>{let k=0,done=0;const go=()=>{const i=new Image(),my=++k;let over=0;const bad=()=>{if(over||done)return;over=1;clearTimeout(w);if(my<tries)setTimeout(go,300*my);else no(new Error('missing '+n))},w=setTimeout(bad,7000+my*4000);i.onload=()=>{if(done)return;done=over=1;clearTimeout(w);IMG[n]=i;ok()};i.onerror=bad;i.src='assets/'+n+'.webp'+(my>1?'?r='+Date.now():'')};go()});
+// The game waits for all of these. ask() is called when some could not be had, and resolves when he taps to try again
+const loadImages=async(list,step,ask)=>{for(;;){const r=await Promise.all(list.filter(n=>!IMG[n]).map(n=>loadImage(n).then(()=>{step();return 1},()=>0)));if(r.every(Boolean))return;await ask()}};
 
 // ---- sprites
 const ATLAS2=new Set(['countess','vesper','stride','shamble','stomp']),ATLAS3=new Set(['snowman','frost','herd','calico']),ATLAS4=new Set(['strays','snow2','cats4','walks','mix','cats1','cats3','izzy','maple','gaps','scat','scene']),atlasOf=s=>IMG[ATLAS4.has(s)?'atlas4':ATLAS3.has(s)?'atlas3':ATLAS2.has(s)?'atlas2':'atlas'];

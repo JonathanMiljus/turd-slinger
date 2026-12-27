@@ -6,9 +6,18 @@
 <meta name="claude:search" content="The Turd Slinger, chapter one: a playable gothic side-scrolling action platformer for phone, keyboard or gamepad. A somber wizard slings dung magic at the undead brothers Frankula and Dracenstein beneath a moonlit aqueduct. One handmade chapter and an endless descent of generated levels, with evolving spells, super attacks, stray cats, save codes and boss fights. Metroidvania, 32-bit sprite game, dark fantasy comedy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07050e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Grenze+Gotisch:wght@700&family=Jost:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Grenze+Gotisch:wght@700&family=Jost:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<script>
+/* A script or stylesheet that did not arrive would leave him on the opening screen for good. Load the page again by itself, twice at most, then ask. */
+(()=>{let bad=0;const K='turdslinger.reload',N=()=>{try{return +sessionStorage.getItem(K)||0}catch(e){return 9}},
+again=()=>{const n=N();if(n<2){try{sessionStorage.setItem(K,n+1)}catch(e){}location.replace('./?r='+Date.now())}else ask()},
+ask=()=>{const m=document.getElementById('loadmsg');if(!m||window.booted)return;m.textContent='The signal dropped. Tap to try again.';document.getElementById('loading').onclick=()=>{if(!window.booted){try{sessionStorage.removeItem(K)}catch(e){}location.replace('./?r='+Date.now())}}};
+addEventListener('error',e=>{const t=e.target;if(t&&t!==window&&(t.tagName==='SCRIPT'||t.rel==='stylesheet'&&/style\.css/.test(t.href))&&!bad){bad=window.lost=1;setTimeout(again,600)}},true);
+addEventListener('load',()=>setTimeout(()=>{if(window.booted&&!bad)try{sessionStorage.removeItem(K)}catch(e){}},9000));
+setTimeout(()=>{if(typeof wire!=='function')again()},20000)})();
+</script>
 <link rel="icon" type="image/webp" href="assets/icon.webp"><link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Turd Slinger">
-<link rel="preload" as="image" href="assets/opening.webp"><link rel="stylesheet" href="style.css?v=20">
+<link rel="preload" as="image" href="assets/opening.webp"><link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <div id="stage">
@@ -57,6 +66,6 @@
   <div id="loading"><div class="nave"></div><div class="op"><h1>The Turd Slinger</h1><p class="tag">A game by</p><p class="names"><span>Jacob Lash</span><i></i><span>Jonathan M. Miljuš</span></p></div>
     <div class="foot"><div class="b"><i id="bar"></i></div><p id="loadmsg">The flies arrive first.</p></div></div>
 </div>
-<script src="js/config.js?v=20"></script><script src="js/sprites.js?v=20"></script><script src="js/sprites2.js?v=20"></script><script src="js/sprites3.js?v=20"></script><script src="js/sprites4.js?v=20"></script><script src="js/level1.js?v=20"></script><script src="js/audio.js?v=20"></script><script src="js/input.js?v=20"></script><script src="js/save.js?v=20"></script><script src="js/engine.js?v=20"></script><script src="js/hero.js?v=20"></script><script src="js/supers.js?v=20"></script><script src="js/foes.js?v=20"></script><script src="js/gore_data.js?v=20"></script><script src="js/gore.js?v=20"></script><script src="js/bosses.js?v=20"></script><script src="js/story.js?v=20"></script><script src="js/barks.js?v=20"></script><script src="js/says.js?v=20"></script><script src="js/cats.js?v=20"></script><script src="js/scenes.js?v=20"></script><script src="js/descent.js?v=20"></script><script src="js/vespers.js?v=20"></script><script src="js/pass.js?v=20"></script><script src="js/ui.js?v=20"></script><script src="js/pause.js?v=20"></script><script src="js/main.js?v=20"></script>
+<script src="js/config.js?v=21"></script><script src="js/sprites.js?v=21"></script><script src="js/sprites2.js?v=21"></script><script src="js/sprites3.js?v=21"></script><script src="js/sprites4.js?v=21"></script><script src="js/level1.js?v=21"></script><script src="js/audio.js?v=21"></script><script src="js/input.js?v=21"></script><script src="js/save.js?v=21"></script><script src="js/engine.js?v=21"></script><script src="js/hero.js?v=21"></script><script src="js/supers.js?v=21"></script><script src="js/foes.js?v=21"></script><script src="js/gore_data.js?v=21"></script><script src="js/gore.js?v=21"></script><script src="js/bosses.js?v=21"></script><script src="js/story.js?v=21"></script><script src="js/barks.js?v=21"></script><script src="js/says.js?v=21"></script><script src="js/cats.js?v=21"></script><script src="js/scenes.js?v=21"></script><script src="js/descent.js?v=21"></script><script src="js/vespers.js?v=21"></script><script src="js/pass.js?v=21"></script><script src="js/ui.js?v=21"></script><script src="js/pause.js?v=21"></script><script src="js/main.js?v=21"></script>
 </body>
 </html>
