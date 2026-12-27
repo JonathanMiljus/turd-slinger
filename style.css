@@ -100,3 +100,5 @@ section{position:absolute;inset:0;touch-action:auto}
 @media(max-height:400px){#title{padding-bottom:18px}.mid{gap:6px;padding:0;width:min(50%,430px)}.mid h1{line-height:1}#chnote{margin:0;font-size:16px}.mid .two button{min-height:42px}}
 @media(max-height:360px){.mid{gap:4px}#chnote{font-size:15px}.mid .two button{min-height:40px;font-size:14px;padding:0 3px}}
 #pause .row2 .wide{min-width:150px}.bile.gulp{border-color:#efffd0;box-shadow:0 0 9px #9be04a}.bile.gulp i{filter:brightness(1.35)}
+/* the round buttons answer a little beyond their edge */
+.k::before{content:'';position:absolute;inset:-7px;border-radius:50%}

@@ -14,9 +14,9 @@ function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;d/=Diff().hp; // 
   if(f.k==='gargoyle'&&f.st==='wait'){f.st='wake';f.t=0;Snd.play('stone')}
   const m=f.foul?1.6:1;f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5)*(LEVEL.gold||1))}
   if(!f.boss&&f.k!=='gargoyle')f.vx+=clamp(vx,-1,1)*.9;
-  if(!f.foul){f.soil+=soil;if(f.soil>=f.soilMax){f.soil=f.soilMax;f.foul=f.boss?130:260;Snd.play('full');float(f.x,f.y-f.h-10,'BEFOULED','#c8ff5a');if(f.boss)orbs(f.x,f.y-f.h/2,BOSS_ORBS);f.onFoul&&f.onFoul()}}
-  if(f.hp<=0){f.hp=0;if(f.boss){Ledger.kill(f.k);flourish(f.x,f.y-f.h*.55,2.2,10)}f.onDeath?f.onDeath():killFoe(f)}}
-function killFoe(f){Ledger.kill(f.k);orbs(f.x,f.y-f.h*.55,Math.round((ORBS[f.k]||14)*(f.elite?1.5:1)*(f.foul?2:1)));flourish(f.x,f.y-f.h*.55,f.k==='gargoyle'?1.25:f.k==='bat'?.7:1);if(LEVEL.id>1)Descent.ruin(f);f.dead=1;f.t=0;f.vy=f.fly?-1:-2;f.vx=-f.face*.8;Snd.play('kill');splat(f.x,f.y-f.h/2,14,true,f.k==='gargoyle'||f.k==='skeleton'?0:18);stain(f.x,f.y-f.h*.5,false,1.3);if(!f.fly)stain(f.x,f.y+1,true,1.9);if(f.k==='gargoyle')rubble(f.x,f.y-20,10);if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
+  if(!f.foul){f.soil+=soil;if(f.soil>=f.soilMax){f.soil=f.soilMax;f.foul=f.boss?130:260;Snd.play('full');float(f.x,f.y-f.h-10,'BEFOULED','#c8ff5a');if(f.boss){freeze(9);orbs(f.x,f.y-f.h/2,BOSS_ORBS)}f.onFoul&&f.onFoul()}}
+  if(f.hp<=0){f.hp=0;if(f.boss){freeze(16);Ledger.kill(f.k);flourish(f.x,f.y-f.h*.55,2.2,10)}f.onDeath?f.onDeath():killFoe(f)}}
+function killFoe(f){freeze(f.k==='gargoyle'?5:3);Ledger.kill(f.k);orbs(f.x,f.y-f.h*.55,Math.round((ORBS[f.k]||14)*(f.elite?1.5:1)*(f.foul?2:1)));flourish(f.x,f.y-f.h*.55,f.k==='gargoyle'?1.25:f.k==='bat'?.7:1);if(LEVEL.id>1)Descent.ruin(f);f.dead=1;f.t=0;f.vy=f.fly?-1:-2;f.vx=-f.face*.8;Snd.play('kill');splat(f.x,f.y-f.h/2,14,true,f.k==='gargoyle'||f.k==='skeleton'?0:18);stain(f.x,f.y-f.h*.5,false,1.3);if(!f.fly)stain(f.x,f.y+1,true,1.9);if(f.k==='gargoyle')rubble(f.x,f.y-20,10);if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
 function foeStep(){const p=G.hero;
   for(const f of G.foes){f.t++;if(f.flash)f.flash--;
     if(f.dead){f.vx*=.92;f.vy+=.3;if(f.dead<90||f.boss)moveBody(f);f.dead++;continue}
@@ -33,14 +33,16 @@ const near=(f,p,dx,dy)=>Math.abs(p.x-f.x)<dx&&Math.abs(p.y-f.y)<dy;
 const edgeAhead=f=>{const x=f.x+f.face*(f.w/2+4);const t=tile(Math.floor(x/T),Math.floor((f.y+4)/T));return !(hard(t)||t===2)};
 const AI={
   thrall(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'&&near(f,p,230,90))f.st='walk';if(f.st==='wait')return;
+    if(f.st==='coil'){f.vx*=.7;if(f.t>15){f.st='lunge';f.t=0;f.face=sgn(p.x-f.x);f.vx=f.face*2.8;Snd.play('throw')}return} // he gathers himself first, so it can be seen coming
     if(f.st==='lunge'){f.vx*=.97;if(f.t>38){f.st='walk';f.t=0}return}
     if(f.t%30===0||f.wall)f.face=f.wall?-f.wall:sgn(p.x-f.x);
-    if(near(f,p,46,30)&&f.t>70&&!f.foul){f.st='lunge';f.t=0;f.face=sgn(p.x-f.x);f.vx=f.face*2.6;return}
+    if(near(f,p,46,30)&&f.t>62&&!f.foul){f.st='coil';f.t=0;f.face=sgn(p.x-f.x);return}
     if(f.ground&&edgeAhead(f)){f.vx=0;return}f.vx+=clamp(f.face*.55-f.vx,-.1,.1)},
   bat(f,p){if(f.st==='wait'){if(near(f,p,170,130)){f.st='fly';f.t=0}f.vx=f.vy=0;return}
-    f.face=sgn(p.x-f.x);if(f.st==='dive'){if(f.t>40||f.ground||f.wall){f.st='fly';f.t=0}return}
+    f.face=sgn(p.x-f.x);if(f.st==='coil'){f.vx*=.82;f.vy=f.vy*.82-.05;if(f.t>15){f.st='dive';f.t=0;const d=Math.hypot(p.x-f.x,p.y-24-f.y);f.vx=(p.x-f.x)/d*3.2;f.vy=(p.y-24-f.y)/d*3.2}return}
+    if(f.st==='dive'){if(f.t>40||f.ground||f.wall){f.st='fly';f.t=0}return}
     const ty=p.y-74+Math.sin(f.t*.07)*20;f.vx+=clamp((p.x+Math.sin(f.t*.03)*70-f.x)*.004,-.09,.09);f.vy+=clamp((ty-f.y)*.006,-.1,.1);f.vx=clamp(f.vx,-1.6,1.6);f.vy=clamp(f.vy,-1.5,1.5);
-    if(f.t>100&&near(f,p,90,120)&&!f.foul){f.st='dive';f.t=0;const d=Math.hypot(p.x-f.x,p.y-24-f.y);f.vx=(p.x-f.x)/d*3.1;f.vy=(p.y-24-f.y)/d*3.1}},
+    if(f.t>100&&near(f,p,90,120)&&!f.foul){f.st='coil';f.t=0}},
   skeleton(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){if(near(f,p,240,120)){f.st='walk';f.t=30}return}
     f.face=sgn(p.x-f.x);if(f.st==='wind'){f.vx=0;if(f.t===24){Snd.play('throw');const d=p.x-f.x,fl=42;G.bolts.push({k:f.k==='attendant'?'pail':'bone',x:f.x+f.face*8,y:f.y-44,vx:clamp(d/fl,-4,4),vy:clamp((p.y-30-(f.y-44))/fl-.13*fl/2,-6.5,1),g:.13,r:6,dmg:10,life:150})}if(f.t>46){f.st='walk';f.t=0}return}
     const d=Math.abs(p.x-f.x);let v=d>170?f.face*.5:d<90?-f.face*.6:0;if(v){const s=f.face;f.face=sgn(v);if(edgeAhead(f))v=0;f.face=s}f.vx+=clamp(v-f.vx,-.1,.1);
@@ -58,14 +60,14 @@ const AI={
     if(f.t>96&&near(f,p,170,130)){f.st='swoop';f.t=0;f.vx=f.face*3.3;f.vy=2.4;Snd.play('throw')}},
 };
 function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(g,f);return}
-  if(!onScreen(f,60))return;const a=f.t,o={flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.75)':null,soil:f.soil/f.soilMax,s:f.s||1};let i;if(f.elite&&!f.dead)glow(g,f.x,f.y-f.h/2,f.h*.8,'rgba(255,190,60,.7)',.3+Math.sin(G.t*.1)*.08);
+  if(!onScreen(f,60))return;const a=f.t,o={flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.75)':null,soil:f.soil/f.soilMax,s:f.s||1};let i;const tell=!f.dead&&(f.st==='coil'||f.st==='wind'&&f.t<24||f.st==='sing'&&f.t<26);if(tell&&!o.flash&&G.t%8<4)o.flash='rgba(255,60,60,.38)';if(f.elite&&!f.dead)glow(g,f.x,f.y-f.h/2,f.h*.8,'rgba(255,190,60,.7)',.3+Math.sin(G.t*.1)*.08);
   if(f.k==='thrall')i=f.st==='lunge'?4:f.st==='wait'?0:(a>>3)%4;
   if(f.k==='bat'){i=f.st==='dive'?10:6+[0,1,2,1][(a>>2)%4];o.mid=1}
   if(f.k==='skeleton')i=f.st==='wind'?(f.t<24?15:16):Math.abs(f.vx)>.2?13+((a>>3)&1):12;
   if(f.k==='gargoyle'){i=f.st==='wait'||f.st==='wake'?18:f.down?22:f.st==='swoop'?21:19+((a>>3)&1)}
   if(f.k==='choir')i=f.st==='sing'?(f.t<18?3:4):(a>>4)%3;if(f.k==='attendant')i=6+(f.st==='wind'?(f.t<24?3:4):Math.abs(f.vx)>.2?1+((a>>3)&1):0);
   let sheet=f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
-  let x=f.x,y=f.y+1;if(f.st==='wake')x+=Math.sin(G.t*2)*1.4;
+  let x=f.x,y=f.y+1;if(f.st==='wake'||f.st==='coil')x+=Math.sin(G.t*2)*1.4;
   if(f.dead){i={thrall:5,bat:11,skeleton:17,gargoyle:23,choir:5,attendant:11}[f.k];o.a=clamp((80-f.dead)/30,0,1);o.flash=null}
   if(o.mid)y-=9;spr(g,f.dead&&sheet==='shamble'?'enemy':sheet,i,x,y,o);drawFlies(g,f)}
 function drawFlies(g,f){if(!f.foul||f.dead)return;const n=f.boss?7:4;for(let i=0;i<n;i++){const a=G.t*(.09+i*.013)+i*2.1;spr(g,'fx',12+((G.t+i)>>1)%2,f.x+Math.cos(a)*(f.w*.7+6),f.y-f.h*.6+Math.sin(a*1.7)*f.h*.4,{mid:1,s:.95,flip:Math.sin(a)>0})}}

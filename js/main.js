@@ -1,7 +1,11 @@
 // Boot, world reset, main loop.
 const BASE_MAP=map.slice();
-function layout(){if(document.activeElement&&document.activeElement.tagName==='INPUT')return;const W=innerWidth,H=innerHeight,s=el('stage');In.rot=In.touch&&H>W*1.05;document.body.classList.toggle('rot',In.rot);
-  const w=In.rot?H:W,h=In.rot?W:H;s.style.width=w+'px';s.style.height=h+'px';G.view=clamp(Math.round(VH*w/h),400,620);cv.width=G.view*2;cv.height=VH*2;
+// An iPhone Home Screen app reports a page one status bar too short, which left a black strip at one end. The phone's own screen size is the truth there.
+function screenSize(){let W=innerWidth,H=innerHeight;document.documentElement.style.height=document.body.style.height='';if(navigator.standalone!==true)return[W,H];
+  const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),[sw,sh]=H>W?[a,b]:[b,a],dw=sw-W,dh=sh-H;
+  if(dw>=0&&dh>=0&&dw+dh>0&&dw+dh<=110&&(!dw||!dh)){W=sw;H=sh;document.documentElement.style.height=document.body.style.height=H+'px'}return[W,H]}
+function layout(){if(document.activeElement&&document.activeElement.tagName==='INPUT')return;const[W,H]=screenSize(),s=el('stage');In.rot=In.touch&&H>W*1.05;document.body.classList.toggle('rot',In.rot);
+  const w=In.rot?H:W,h=In.rot?W:H;s.style.width=w+'px';s.style.height=h+'px';G.view=clamp(Math.round(VH*w/h),400,680);cv.width=G.view*2;cv.height=VH*2;
   const k=Math.min(w/G.view,h/VH);cv.style.width=G.view*k+'px';cv.style.height=VH*k+'px';s.style.setProperty('--u',Math.min(1.25,Math.max(.8,h/390))*[.86,1,1.16][Opt.size]);if(G.hero)camera(true);if(G.mode==='pause')Pause.fit()}
 function start(s,fresh){G.save=s;UI.ch=s.ch||1;if(s.ch===3)return Vespers.start(s,fresh);if(s.ch===2)return startDescent(s,fresh);useLevel(CH1.def,CH1.tiles);Object.assign(G.zoneMix,{road:1,sewer:0,lab:0,deep:0});G.hinted=G.hinted1=G.hinted1||{};G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();reset();G.mode='play';UI.show(null);Snd.music(tune('stage'));Snd.duck(1);Save.write();
   if(fresh)opening(SCRIPT.open)}
@@ -9,7 +13,7 @@ function start(s,fresh){G.save=s;UI.ch=s.ch||1;if(s.ch===3)return Vespers.start(
 function opening(lines,done){let n=0;const go=()=>Snd.has(lines)||++n>30?UI.talk(lines,done):after(6,go);after(30,go)}
 function startDescent(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.duck(1);Descent.enter();Save.write()}
 function reset(){const s=G.save;map.set(BASE_MAP);dirty();LEVEL.walls.forEach((w,i)=>{if(s.walls>>i&1)breakWall(i,true)});timers.length=0;
-  Object.assign(G,{shots:[],parts:[],puddles:[],arena:null,boss:null,reck:null,rain:null,shake:0,flash:0,hinted:G.hinted||{}});G.bolts.length=0;G.decals.length=0;G.motes.length=0;G.lens.length=0;G.curls.length=0;G.tides.length=0;G.mono=null;G.sup=null;G.cut=null;UI.full=null;Bark.clear();for(const a of LEVEL.ambush||[])a.done=0;el('talk').hidden=true;document.body.classList.remove('cut');UI.boss(null);UI.caption('');UI.say('');In.clear();
+  Object.assign(G,{stop:0,froze:-99,shots:[],parts:[],puddles:[],arena:null,boss:null,reck:null,rain:null,shake:0,flash:0,hinted:G.hinted||{}});G.bolts.length=0;G.decals.length=0;G.motes.length=0;G.lens.length=0;G.curls.length=0;G.tides.length=0;G.mono=null;G.sup=null;G.cut=null;UI.full=null;Bark.clear();for(const a of LEVEL.ambush||[])a.done=0;el('talk').hidden=true;document.body.classList.remove('cut');UI.boss(null);UI.caption('');UI.say('');In.clear();
   G.hero=makeHero(s);G.lastCp=s.cp;G.foes=crowd(LEVEL.enemies).map(e=>makeFoe(e));
   G.movers=LEVEL.movers.map(m=>({...m,x0:m.x*T+m.w*8,x:m.x*T+m.w*8,y:m.y*T,w:m.w*T,rx:m.dx*T,dx:0}));
   G.snuffed=0;G.items=[];LEVEL.cats.forEach((c,i)=>{if(!(s.cats>>i&1))G.items.push({k:'cat',i,f:c.f,x:c.x*T+8,y:c.y*T,t:i*40})});LEVEL.vials.forEach((v,j)=>{const i=v.id??j;if(!(s.vials>>i&1))G.items.push({k:'vial',i,x:v.x*T+8,y:v.y*T,t:0})});
@@ -20,6 +24,7 @@ function breakUrn(u){u.gone=1;rubble(u.x,u.y-10,7);Snd.play('stone');if(Math.ran
 const RELIC={spatter:['Spatter','A wide, short curse. What it leaves on the floor slows the dead.'],gas:['The Scarab of Becoming','Every spell he knows takes its next form.'],weight:['The Great Weight','Slow. Heavy. Cracked stone will not hold against it.']};
 function itemStep(){const p=G.hero;let ch=false;for(const u of G.items){u.t++;if(u.gone){ch=true;continue}
     if(u.k==='heart'||u.k==='bile'){u.vy=Math.min((u.vy||0)+.2,4);u.y+=u.vy;if(solidAt(u.x,u.y+7)||tile(Math.floor(u.x/T),Math.floor((u.y+7)/T))===2&&u.vy>0){u.y=Math.floor((u.y+7)/T)*T-7;u.vy=0}if(u.t>620)u.gone=1}
+    if((u.k==='heart'&&p.hp<p.max||u.k==='bile'&&p.bile<100)&&!p.dead&&u.t>14){const dx=p.x-u.x,dy=p.y-22-u.y,d=Math.hypot(dx,dy);if(d<72&&d>1){u.vy=0;u.x+=dx/d*2.6;u.y+=dy/d*2.6}} // what he needs comes to him
     if(p.dead||u.k==='urn'||u.k==='cat7')continue;const c=u.k==='cat'?12:u.k==='relic'?14:10;if(Math.abs(p.x-u.x)>p.w/2+c||u.y<p.y-p.h-14||u.y-24>p.y)continue;
     u.gone=1;const s=G.save;
     if(u.k==='heart'){p.hp=Math.min(p.max,p.hp+15);Snd.play('pick');float(u.x,u.y-10,'+15','#ff8a9a')}
@@ -29,7 +34,7 @@ function itemStep(){const p=G.hero;let ch=false;for(const u of G.items){u.t++;if
     if(u.k==='relic'){s[u.id]=1;if(u.id==='gas')for(const q of spells()){const lv=form(q.id);if(lv<2)s.xp[q.id]=EVOLVE[lv+1]}const L=spells(),i=L.findIndex(q=>q.id===u.id);if(i>0)p.spell=i;p.bile=100;Snd.play('relic');blast(u.x,u.y-10,60);const r=RELIC[u.id];float(p.x,p.y-60,r[0],'#c8ff7a');const how=u.id==='gas'?'':(In.touch?' Tap SPELL to change magic.':' Q or E changes magic.');UI.say(r[0]+'. '+r[1]+how);Save.write()}
   }if(ch)G.items=G.items.filter(u=>!u.gone)}
 function sanctumStep(){const p=G.hero;G.near=-1;if(p.dead||G.arena)return;LEVEL.sanctums.forEach((q,i)=>{if(Math.abs(p.x-q.x*T-8)<20&&Math.abs(p.y-q.y*T)<6){G.near=i;G.save.huts=Pause.huts()|1<<i;if(G.lastCp!==i||p.hp<p.max&&!q.used){q.used=1;G.lastCp=i;G.save.cp=i;p.hp=p.max;p.bile=100;Snd.play('save');const ok=Save.write();UI.say(ok?'Sanctum. He is relieved. Progress saved.':'Sanctum. This browser blocks saving, so use a save code from the pause menu.');for(let k=0;k<10;k++)part({c:'#9dff7a',r:1.6,x:q.x*T+8+rnd(-14,14),y:q.y*T-rnd(0,60),vy:-.7,life:50})}}else q.used=0})}
-function tick(){G.t++;const p=G.hero;if(!G.cut&&!p.dead)G.time+=1/60;In.tick();timerStep();UI.talkStep();Bark.step();if(G.fade)G.fade--;
+function tick(){if(G.stop>0){G.stop--;stepParts();return}G.t++;const p=G.hero;if(!G.cut&&!p.dead)G.time+=1/60;In.tick();timerStep();UI.talkStep();Bark.step();if(G.fade)G.fade--;
   if(G.reck){reckStep();if(G.reck&&G.reck.t<196){stepParts();if(G.shake)G.shake*=.9;return}}
   for(const m of G.movers){const o=m.x;m.x=m.x0+m.rx*(.5-.5*Math.cos(G.t/m.p*6.283));m.dx=m.x-o}
   heroStep();superStep();if(G.mode!=='play'||G.hero!==p)return;shotStep();foeStep();boltStep();itemStep();stepParts();curlStep();moteStep();sanctumStep();if(LEVEL.id>1)Descent.step();if(LEVEL.dark)Vespers.weather();
@@ -64,7 +69,7 @@ function draw(){const g=cx,c=G.cam;g.setTransform(2,0,0,2,0,0);g.imageSmoothingE
   for(const[f,x,y]of LEVEL.decor)if(f===2&&Math.abs(x*T-c.x-G.view/2)<G.view/2+70)glow(g,x*T+8,y*T-72,46,'rgba(255,170,70,.75)',.42+Math.sin(G.t*.13+x)*.05);
   g.restore();if(LEVEL.dark)drawDark(g);drawLight(g);drawLens(g);if(G.flash){g.fillStyle=`rgba(190,10,30,${G.flash*.055})`;g.fillRect(0,0,G.view,VH)}
   if(G.fade){g.fillStyle=`rgba(4,2,10,${Math.min(1,G.fade/30)})`;g.fillRect(0,0,G.view,VH)}
-  if(G.hero&&G.hero.dead>60){g.fillStyle=`rgba(4,2,10,${Math.min(1,(G.hero.dead-60)/40)})`;g.fillRect(0,0,G.view,VH)}}
+  if(G.hero&&G.hero.dead>42){g.fillStyle=`rgba(4,2,10,${Math.min(1,(G.hero.dead-42)/34)})`;g.fillRect(0,0,G.view,VH)}}
 let last=0,acc=0;
 function loop(n){requestAnimationFrame(loop);const d=Math.min(100,n-last);last=n;if(G.mode==='pause'){Pause.frame();return}if(G.mode!=='play'||G.manual)return;acc+=d;let k=0;while(acc>=1000/60&&k<5){tick();acc-=1000/60;k++;if(G.mode!=='play')break}if(k===5)acc=0;if(G.hero){draw();UI.hud()}}
 (async()=>{In.bindTouch();wire();document.body.classList.toggle('touch',In.touch);layout();addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));

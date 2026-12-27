@@ -50,14 +50,20 @@ function boxHit(a,b){return Math.abs(a.x-b.x)*2<a.w+b.w&&a.y>b.y-b.h&&a.y-a.h<b.
 function moveBody(e,o={}){
   e.x+=e.vx;e.wall=0;
   let l=Math.floor((e.x-e.w/2)/T),r=Math.floor((e.x+e.w/2-.01)/T),t=Math.floor((e.y-e.h)/T),b=Math.floor((e.y-.01)/T);
+  // o.kind: toes that miss a ledge by a few pixels get lifted onto it, and a head that clips a corner slides past it
+  if(o.kind&&e.vx&&e.vy>-1.2&&!e.ground){const c=e.vx>0?r:l,up=e.y-b*T;if(up<=6&&hard(tile(c,b))&&!hard(tile(c,b-1))){let ok=true;for(let j=Math.floor((b*T-e.h)/T);j<b;j++)if(hard(tile(l,j))||hard(tile(r,j)))ok=false;if(ok){e.y=b*T;e.vy=0;b--;t=Math.floor((e.y-e.h)/T)}}}
   for(let j=t;j<=b;j++){if(e.vx>0&&hard(tile(r,j))){e.x=r*T-e.w/2;e.wall=1;break}if(e.vx<0&&hard(tile(l,j))){e.x=(l+1)*T+e.w/2;e.wall=-1;break}}
   const py=e.y;e.y+=e.vy;e.ground=false;e.roof=false;
   l=Math.floor((e.x-e.w/2)/T);r=Math.floor((e.x+e.w/2-.01)/T);
-  if(e.vy>=0){b=Math.floor(e.y/T);for(let i=l;i<=r;i++){const q=tile(i,b);if(hard(q)||(q===2&&!o.drop&&py<=b*T+.01)){e.y=b*T;e.vy=0;e.ground=true;break}}}
-  else{t=Math.floor((e.y-e.h)/T);for(let i=l;i<=r;i++)if(hard(tile(i,t))){e.y=(t+1)*T+e.h;e.vy=0;e.roof=true;break}}
+  if(e.vy>=0){b=Math.floor(e.y/T);for(let i=l;i<=r;i++){const q=tile(i,b);if(hard(q)||(q===2&&!o.drop&&py<=b*T+(o.kind?3.5:.01))){e.y=b*T;e.vy=0;e.ground=true;break}}}
+  else{t=Math.floor((e.y-e.h)/T);
+    if(o.kind&&r===l+1){const L=hard(tile(l,t)),R=hard(tile(r,t));if(L!==R){const d=L?r*T-(e.x-e.w/2):r*T-.02-(e.x+e.w/2),c=L?r:l;let ok=Math.abs(d)<=5.5;for(let j=t;j<=Math.floor((e.y-.01)/T);j++)if(hard(tile(c,j)))ok=false;if(ok){e.x+=d;l=r=c}}}
+    for(let i=l;i<=r;i++)if(hard(tile(i,t))){e.y=(t+1)*T+e.h;e.vy=0;e.roof=true;break}}
 }
 const solidAt=(x,y)=>hard(tile(Math.floor(x/T),Math.floor(y/T)));
 
+// a blow that matters stops the world for a few frames. Never twice in a row, and not at all with screen shake off.
+function freeze(n){if(G.reck||!Opt.shake||n<7&&G.t-(G.froze||-99)<16)return;G.stop=Math.max(G.stop||0,n);G.froze=G.t}
 // ---- particles
 function part(o){if(G.parts.length<460)G.parts.push(Object.assign({vx:0,vy:0,g:0,t:0,life:30,s:1,rot:0,vr:0},o))}
 // ---- filth: chunks, bile, maggots, blood, and stains that stay
@@ -134,7 +140,10 @@ function drawParts(g){for(const p of G.parts){const k=1-p.t/p.life;
   else{g.globalAlpha=Math.min(1,k*2);g.fillStyle=p.c;if(p.sq)g.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);else{g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1}}}
 
 // ---- camera + background
-function camera(snap){const p=G.hero,c=G.cam,V=G.view;let x=p.x-V/2+p.face*34,y=p.y-VH*.66+(In.y<-.6&&p.ground&&!In.fire?-26:0)+(In.y>.7&&p.ground?34:0);
+function camera(snap){const p=G.hero,c=G.cam,V=G.view;
+  // it leans the way he is going instead of jerking when he turns, and it lets small jumps happen without bobbing
+  if(snap||c.lead==null){c.lead=p.face*34;c.gy=p.y}else{c.lead+=(p.face*30+p.vx*9-c.lead)*.045;c.gy=p.ground?p.y:p.y>c.gy?p.y:Math.max(p.y,Math.min(c.gy,p.y+54))}
+  let x=p.x-V/2+c.lead,y=c.gy-VH*.66+(In.y<-.6&&p.ground&&!In.fire?-26:0)+(In.y>.7&&p.ground?34:0);
   if(G.arena){const a=G.arena,w=(a.x1-a.x0+1)*T;x=w<=V?a.x0*T-(V-w)/2:clamp(p.x-V/2,a.x0*T,(a.x1+1)*T-V);y=a.y*T-VH*.745}
   x=clamp(x,0,LW*T-V);y=clamp(y,0,LH*T-VH);if(snap){c.x=x;c.y=y}else{c.x+=(x-c.x)*.10;c.y+=(y-c.y)*(Math.abs(y-c.y)>70?.2:.09)}}
 function tiled(g,im,h,off,y){const w=im.width*h/im.height;let i=Math.floor(off/w);for(let x=i*w-off;x<G.view;x+=w,i++){g.save();if(i&1){g.translate(x+w,y);g.scale(-1,1)}else g.translate(x,y);g.drawImage(im,0,0,w+.6,h);g.restore()}}

@@ -3,19 +3,21 @@ function makeHero(s){const q=LEVEL.sanctums[s.cp];return{x:q.x*T+30,y:q.y*T,w:13
 const bits=n=>{let c=0;while(n){c+=n&1;n>>=1}return c};
 const spells=()=>SPELLS.filter(s=>s.id==='sling'||G.save[s.id]);
 function heroStep(){const p=G.hero,s=G.save;
-  if(p.dead){p.dead++;p.vy=Math.min(p.vy+CFG.gravity,6);p.vx*=.93;moveBody(p);if(p.dead===110)respawn();return}
+  if(p.dead){p.dead++;p.vy=Math.min(p.vy+CFG.gravity,6);p.vx*=.93;moveBody(p);if(p.dead===82)respawn();return}
   const free=!G.cut&&!G.reck&&!(G.sup&&G.sup.k==='sling'),ix=free?In.x:0,iy=free?In.y:0;
   if(p.inv)p.inv--;if(p.hurt)p.hurt--;if(p.cool)p.cool--;if(p.cast)p.cast--;if(p.dashCd)p.dashCd--;if(p.kneel)p.kneel--;
   p.bile=Math.min(100,p.bile+CFG.bileRegen);
   if(free&&In.hit('spell')){const L=spells();if(L.length>1){p.spell=(p.spell+1)%L.length;Snd.play('ui');float(p.x,p.y-56,L[p.spell].names[form(L[p.spell].id)])}}
   if(free&&p.rage>=SUPER_COST&&!G.sup&&In.hit('reckon')){if(p.rage>=100)return reckon();superStart()}
   // run
-  const slow=Math.abs(ix)<.74&&Math.abs(ix)>.3,tgt=p.hurt>12?p.vx:Math.abs(ix)>.3?sgn(ix)*(slow?CFG.walk:CFG.run):0; // a light push of the stick is a slow, deliberate walk
-  if(!p.dash){if(Math.abs(ix)>.3&&!p.hurt){if(p.face!==sgn(ix)&&p.ground&&Math.abs(p.vx)>1.5){p.skid=9;Snd.play('skid');footfall(p.x+p.face*9,p.y,-p.face,6,1.2)}p.face=sgn(ix)}const a=tgt?CFG.accel:CFG.friction;p.vx+=clamp(tgt-p.vx,-a,a)}
+  const slow=Math.abs(ix)<.6&&Math.abs(ix)>.3,tgt=p.hurt>12?p.vx:Math.abs(ix)>.3?sgn(ix)*(slow?CFG.walk:CFG.run):0; // a light push of the stick is a slow, deliberate walk
+  if(!p.dash){if(Math.abs(ix)>.3&&!p.hurt){if(p.face!==sgn(ix)&&p.ground&&Math.abs(p.vx)>1.5){p.skid=9;Snd.play('skid');footfall(p.x+p.face*9,p.y,-p.face,6,1.2)}p.face=sgn(ix)}const a=!tgt?CFG.friction:tgt*p.vx<0?CFG.turn:CFG.accel;p.vx+=clamp(tgt-p.vx,-a,a)}
   // dash
-  if(free&&In.hit('dash')&&!p.dashCd&&!p.dash){p.dash=CFG.dashTime;p.dashCd=CFG.dashCooldown;p.inv=Math.max(p.inv,CFG.dashTime+3);p.vy=0;Snd.play('dash');if(Math.abs(ix)>.3)p.face=sgn(ix)}
-  if(p.dash){p.dash--;p.vx=p.face*CFG.dashSpeed;p.vy=0;if(p.dash%3===0)gas(p.x-p.face*10,p.y-12,.45);if(!p.dash)p.vx=p.face*CFG.run}
-  else p.vy=Math.min(p.vy+CFG.gravity,CFG.maxFall);
+  if(free&&!p.dashCd&&!p.dash&&In.hit('dash')){p.brushed=[];p.dash=CFG.dashTime;p.dashCd=CFG.dashCooldown;p.inv=Math.max(p.inv,CFG.dashTime+3);p.vy=0;Snd.play('dash');if(Math.abs(ix)>.3)p.face=sgn(ix)}
+  if(p.dash){p.dash--;p.vx=p.face*CFG.dashSpeed;p.vy=0;if(p.dash%3===0)gas(p.x-p.face*10,p.y-12,.45);
+    for(const f of G.foes)if(!f.dead&&!f.ghost&&!f.harmless&&!p.brushed.includes(f)&&Math.abs(f.x-p.x)<f.w/2+10&&f.y>p.y-p.h&&f.y-f.h<p.y){p.brushed.push(f);harm(f,3,18,p.face)} // whoever he dashes through wears it
+    if(!p.dash)p.vx=p.face*CFG.run}
+  else p.vy=Math.min(p.vy+CFG.gravity*(!p.ground&&In.held.jump&&Math.abs(p.vy)<.7?CFG.hang:1),CFG.maxFall);
   // jump
   if(p.ground){p.coy=CFG.coyote;p.air=0}else if(p.coy)p.coy--;
   let drop=false;
@@ -26,13 +28,13 @@ function heroStep(){const p=G.hero,s=G.save;
   }
   if(p.vy<-2.2&&!In.held.jump&&!p.air&&!p.dash&&!G.cut)p.vy+=.34;
   if(p.dropT){p.dropT--;drop=true}
-  const wasAir=!p.ground,vy=p.vy;moveBody(p,{drop});
+  const wasAir=!p.ground,vy=p.vy;moveBody(p,{drop,kind:1});
   for(const m of G.movers){const top=m.y;if(p.vy>=0&&!drop&&Math.abs(p.x-m.x)<m.w/2+5&&p.y>=top-2&&p.y-Math.max(vy,0)<=top+5){p.y=top;p.vy=0;p.ground=true;p.x+=m.dx;p.coy=CFG.coyote}}
   if(p.ground&&wasAir&&vy>2.4){p.land=Math.min(11,Math.round(vy*1.7));p.anim=1;Snd.play('step')}
   if(p.ground&&wasAir&&vy>4)for(let i=0;i<4;i++)part({c:'rgba(150,160,200,.5)',r:rnd(1.5,3),x:p.x+rnd(-7,7),y:p.y,vx:rnd(-.8,.8),vy:rnd(-.6,0),life:16});
   if(G.arena){p.x=clamp(p.x,G.arena.x0*T+8,(G.arena.x1+1)*T-8)}
   // sling
-  if(free&&In.fire&&!p.cool&&!p.dash&&p.hurt<20)sling(ix,iy);
+  if(free&&(In.fire||In.edge.fire>0)&&!p.cool&&!p.dash&&p.hurt<20){In.edge.fire=0;sling(ix,iy)}
   // hazards
   const ft=tile(Math.floor(p.x/T),Math.floor((p.y-3)/T));
   if(ft===4||ft===5){hurtHero(ft===5?16:20,0,true);if(!p.dead){p.vy=-7.4;p.air=0;if(ft===5)for(let i=0;i<8;i++)part({c:'#dff7ff',r:1.6,x:p.x,y:p.y,vx:rnd(-2,2),vy:rnd(-3,-1),g:.15,life:26})}}
@@ -42,12 +44,15 @@ function heroStep(){const p=G.hero,s=G.save;
     if(Math.floor(a/4)!==Math.floor(p.anim/4)){footfall(p.x+p.face*(wk?9:13),p.y,p.face,wk?1:3);Snd.play('step')}}else if(v<=.25)p.going=0;
 }
 const onLedge=p=>{const j=Math.floor((p.y+1)/T);let l=0;for(const i of[Math.floor((p.x-p.w/2)/T),Math.floor((p.x+p.w/2-.01)/T)]){const t=tile(i,j);if(hard(t))return false;if(t===2)l=1}return l||G.movers.some(m=>Math.abs(p.x-m.x)<m.w/2&&Math.abs(p.y-m.y)<2)};
-function sling(ix,iy){const p=G.hero,L=spells(),s=L[p.spell]||L[0];if(p.bile<s.cost){if(!p.warn||G.t-p.warn>50){p.warn=G.t;float(p.x,p.y-56,'Not enough bile','#c8ff7a')}p.spell=0;return}
+// nothing solid between here and there
+const sees=(x,y,tx,ty)=>{const d=Math.hypot(tx-x,ty-y),n=Math.ceil(d/9);for(let i=1;i<n;i++)if(solidAt(x+(tx-x)*i/n,y+(ty-y)*i/n))return false;return true};
+function sling(ix,iy){const p=G.hero,L=spells();let s=L[p.spell]||L[0];
+  if(p.bile<s.cost){if(!p.warn||G.t-p.warn>90){p.warn=G.t;float(p.x,p.y-56,'Not enough bile','#c8ff7a')}s=L[0]} // too dry for the big one: he slings instead, and the big one stays chosen
   Ledger.sling({sling:1+form(s.id),spatter:5+2*form(s.id),weight:60}[s.id]);p.bile-=s.cost;p.cool=s.every;p.cast=16;
   let ax=Math.abs(ix)>.3?sgn(ix):0,ay=iy<-.45?-1:(iy>.45&&!p.ground?1:0);if(!ax&&!ay)ax=p.face;if(ay&&Math.abs(ix)<.42)ax=0;
   p.castUp=ay<0&&!ax?1:0;const m=Math.hypot(ax,ay);let dx=ax/m,dy=ay/m;const ox=p.x+(ax?p.face*19:p.face*3),oy=p.y-(p.castUp?52:ay>0?10:ay<0?42:31);
   // gentle aim help
-  let best=.42,ba=null;for(const f of G.foes){if(f.dead||f.ghost)continue;const ex=f.x-ox,ey=f.y-f.h*.55-oy,d=Math.hypot(ex,ey);if(d>250)continue;const a=Math.atan2(dx*ey-dy*ex,dx*ex+dy*ey);if(Math.abs(a)<best){best=Math.abs(a);ba=[ex/d,ey/d]}}
+  let best=9,ba=null;for(const f of G.foes){if(f.dead||f.ghost)continue;const ex=f.x-ox,ey=f.y-f.h*.55-oy,d=Math.hypot(ex,ey);if(d>265)continue;const a=Math.abs(Math.atan2(dx*ey-dy*ex,dx*ex+dy*ey)),c=a+d/900;if(a<.42&&c<best&&sees(ox,oy,ox+ex,oy+ey)){best=c;ba=[ex/d,ey/d]}}
   if(ba&&s.id!=='weight'){dx=ba[0];dy=ba[1]}
   const lv=form(s.id);
   if(s.id==='sling'){const a0=Math.atan2(dy,dx);for(const o of[[0],[-.075,.075],[0,-.13,.13]][lv]){const a=a0+o;G.shots.push({k:'sling',lv,x:ox,y:oy,vx:Math.cos(a)*7.2+p.vx*.25,vy:Math.sin(a)*7.2,g:lv>1?.01:.035,r:6+lv*2,dmg:lv?3:4,soil:lv?7:9,life:70,s:1+lv*.12,pierce:lv>1?1:0,home:lv>1})}Snd.play('sling');G.puff=(G.puff||0)+1;Snd.fart('s',G.puff%3?.34:.6)}
@@ -65,7 +70,7 @@ function shotStep(){const S=G.shots;G.shots=[];let n=0;for(const b of S){if(!b.h
     if(!end)for(const u of G.items)if(u.k==='urn'&&!u.gone&&Math.abs(b.x-u.x)<14&&b.y>u.y-26&&b.y<u.y+4){breakUrn(u);end=b.k!=='weight';break}
     if(!end)S[n++]=b;else shed(b)}S.length=n;G.shots=S.concat(G.shots)}
 function landed(b){if(b.k==='weight'){splat(b.x,b.y,18,true,6);splat(b.x,b.y-8,8,true);surface(b,2.3);for(let i=0;i<4;i++)stain(b.x+rnd(-34,34),b.y+rnd(-22,2),false,rnd(.7,1.2));blast(b.x,b.y,46);Snd.play('boom');G.shake=Math.max(G.shake,8);for(let i=0;i<5;i++)gas(b.x+rnd(-20,20),b.y+rnd(-14,8),.7);
-    for(const f of G.foes)if(!f.dead&&!f.ghost&&Math.hypot(f.x-b.x,f.y-f.h/2-b.y)<44+b.lv*12+f.w/2){harm(f,b.dmg+b.lv*8,b.soil,b.vx);gain('weight',b.dmg)}
+    for(const f of G.foes)if(!f.dead&&!f.ghost&&Math.hypot(f.x-b.x,f.y-f.h/2-b.y)<44+b.lv*12+f.w/2){harm(f,b.dmg+b.lv*8,b.soil,b.vx);gain('weight',b.dmg);freeze(4)}
     for(let i=0;i<b.lv*3;i++)G.shots.push({k:'chunk',lv:0,x:b.x-b.vx*2,y:b.y-b.vy*2-6,vx:rnd(-3.6,3.6),vy:rnd(-6,-3.4),g:.2,r:6,dmg:6,soil:10,life:90});
     LEVEL.walls.forEach((w,i)=>{if(!(G.save.walls>>i&1)&&b.x>w.x*T-14&&b.x<(w.x+w.w)*T+14&&b.y>w.y*T-14&&b.y<(w.y+w.h)*T+14)breakWall(i)});
     for(const u of G.items)if(u.k==='urn'&&!u.gone&&Math.hypot(u.x-b.x,u.y-b.y)<50)breakUrn(u);return}
@@ -76,7 +81,7 @@ function landed(b){if(b.k==='weight'){splat(b.x,b.y,18,true,6);splat(b.x,b.y-8,8
 function surface(b,s){const px=b.x-b.vx,floor=b.vy>0&&!solidAt(px,b.y-b.vy-6)&&solidAt(px,b.y+4)&&!solidAt(b.x,Math.floor(b.y/T)*T-3);stain(floor?b.x:b.x-b.vx*.4,floor?Math.floor(b.y/T)*T+1:b.y-b.vy*.4,floor,s)}
 function breakWall(i,quiet){const w=LEVEL.walls[i];for(let y=w.y;y<w.y+w.h;y++)for(let x=w.x;x<w.x+w.w;x++){map[y*LW+x]=0;if(!quiet)rubble(x*T+8,y*T+8,3)}dirty();if(!quiet){G.save.walls|=1<<i;Snd.play('stone');G.shake=10;Save.write()}}
 function hurtHero(d,from,force){const p=G.hero;if(p.dead||G.cut||G.reck||(p.inv&&!force)||(force&&p.inv>CFG.hurtIframes-14&&d<900))return;if(!force)d=Math.max(1,Math.round(d*Diff().dmg));Opt.thump(35);
-  p.hp-=d;p.inv=CFG.hurtIframes;p.hurt=24;p.dash=0;p.rage=Math.min(100,p.rage+6);Snd.play('hurt');G.shake=Math.max(G.shake,6);G.flash=5;p.vx=from?-sgn(from-p.x)*2.6:0;p.vy=Math.min(p.vy,-2.8);
+  p.hp-=d;p.inv=CFG.hurtIframes;p.hurt=24;p.dash=0;p.rage=Math.min(100,p.rage+6);Snd.play('hurt');freeze(5);G.shake=Math.max(G.shake,6);G.flash=5;p.vx=from?-sgn(from-p.x)*2.6:0;p.vy=Math.min(p.vy,-2.8);
   if(p.hp<=0){p.hp=0;p.dead=1;p.vy=-3;G.save.deaths++;Save.write();Snd.play('die');Snd.duck(.15)}}
 // ---- the Reckoning: silence, one fly, then weather
 function reckon(){const p=G.hero;p.rage=0;Ledger.d.reck++;Ledger.sling(9000);Opt.thump([60,60,160]);let t=null,bd=1e9;for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f)){const d=Math.abs(f.x-p.x)-(f.boss?400:0);if(d<bd){bd=d;t=f}}

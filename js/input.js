@@ -1,7 +1,7 @@
 // One control state fed by touch, keyboard and gamepad. Game code only reads In.x, In.y, In.fire and In.hit('jump').
 const In={x:0,y:0,fire:false,held:{},edge:{},touch:matchMedia('(pointer:coarse)').matches,rot:false,
   hit(k){const v=this.edge[k];this.edge[k]=0;return !!v},
-  press(k){this.held[k]=true;this.edge[k]=7},release(k){this.held[k]=false},
+  press(k){this.held[k]=true;this.edge[k]=8},release(k){this.held[k]=false},
   tick(){for(const k in this.edge)if(this.edge[k]>0)this.edge[k]--;this.pad();
     const h=this.held;let x=(h.right?1:0)-(h.left?1:0),y=(h.down?1:0)-(h.up?1:0);
     if(this.stick){x=this.stick.x;y=this.stick.y}if(this.gp&&(this.gp.x||this.gp.y)){x=this.gp.x;y=this.gp.y}
@@ -24,8 +24,13 @@ In.bindTouch=function(){
   zone.addEventListener('pointermove',mv);
   const up=e=>{if(e.pointerId!==id)return;id=null;In.stick=null;nub.style.transform='';base.classList.remove('on');base.style.transform=''};
   zone.addEventListener('pointerup',up);zone.addEventListener('pointercancel',up);
-  document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,off=()=>{b.classList.remove('on');In.release(k)};
-    b.addEventListener('pointerdown',e=>{e.preventDefault();In.usedTouch(e);try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');In.press(k);UI.key(k)});
+  // A thumb may slide from button to button without lifting. One that began on Sling keeps slinging while it also presses Jump or Dash.
+  const keys=[...document.querySelectorAll('[data-k]')],slide=['fire','jump','dash'];
+  const under=e=>{let b=null,m=1.12;for(const q of keys){if(!slide.includes(q.dataset.k))continue;const r=q.getBoundingClientRect();if(!r.width)continue;const d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/(r.width/2);if(d<m){m=d;b=q}}return b};
+  keys.forEach(b=>{const k=b.dataset.k;let pid=null,also=null;const down=q=>{q.classList.add('on');In.press(q.dataset.k);UI.key(q.dataset.k)},lift=q=>{q.classList.remove('on');In.release(q.dataset.k)};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null)return;pid=e.pointerId;In.usedTouch(e);try{b.setPointerCapture(pid)}catch(_){}also=null;down(b)});
+    b.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!slide.includes(k))return;const q=under(e);if(!q||q===(also||b))return;if(also)lift(also);else if(k!=='fire')lift(b);also=q===b?null:q;if(also)down(also);else if(k!=='fire')down(b)});
+    const off=e=>{if(e.pointerId!==pid)return;pid=null;if(also)lift(also);also=null;lift(b)};
     b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
   document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
   for(const t of ['touchmove','gesturestart','dblclick'])document.addEventListener(t,e=>{if(!e.target.closest('.scroll,input'))e.preventDefault()},{passive:false});

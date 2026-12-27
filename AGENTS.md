@@ -54,6 +54,8 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 `python3 tools/check.py [N]` proves every Chapter I item is reachable, that the pause button answers a real tap, that Vespers and N seeds of depths 1 to 16 can be finished with every stray and relic in reach, that codes carry the difficulty and kills give exactly their orbs, and that a bot can fight all bosses and ambushes on all three difficulties. Use N=20 after touching `digDepth`.
 
 ## Assets
+- Screen size comes from `screenSize()` in `js/main.js`. iPhone Home Screen apps report a page one status bar too short. Never use `innerHeight` directly.
+- Feel: presses are remembered for 8 ticks (`In.edge`), so check cooldowns before `In.hit()` or the press is lost. `moveBody(p,{kind:1})` is the hero's forgiving collision. `freeze(n)` is the hit pause. Enemies warn for about 16 ticks (`coil`) before they strike.
 - Which song plays where: `tune()` in `js/config.js`. `stage` and `boss` are Suno, `stage2` and `boss2` the first ElevenLabs pair. Jonathan likes both, so keep both.
 - Loading: `Snd.prep()` and `Snd.rest()` in `js/audio.js` fetch and unpack a chapter's first song and voices before they are needed. Portraits load with the art. Anything new that a first scene needs goes there, or it shows up late on phones.
 - Scenes (`UI.talk`) play by themselves. A tap never cuts a voice off. Skip: tap for a line, hold for the scene, one tap for a scene already heard.
@@ -67,5 +69,5 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 - Chapter I sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.
 
 ## Backlog
-1. Hard may be too hard: test bots win half the Dracenstein fights and almost none against Descent bosses at depths 9, 12 and 24. Try `dmg` 1.35 in `DIFFS` if players say so.
+1. Hard was softened December 26 (`dmg` 1.5 to 1.35). Test bots now win about 7 of 8 against both Chapter I bosses, and still lose at depth 24.
 2. New enemies and a new boss for the descent. Below depth 12 the Countess's household joins the four common enemies and the brothers.

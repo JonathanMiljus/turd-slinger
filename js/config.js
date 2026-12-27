@@ -1,8 +1,8 @@
 // Tuning numbers. Change game feel here first. Units: game pixels, 60 ticks per second.
 const T=16, VH=270, ATLAS_SCALE=2;
 const CFG={
-  run:2.15, walk:1.05, accel:.32, friction:.36, gravity:.29, maxFall:6.4,
-  jump:6.15, gasJump:5.7, coyote:7, jumpBuffer:8, dashSpeed:5.2, dashTime:13, dashCooldown:34,
+  run:2.15, walk:1.05, accel:.34, turn:.62, friction:.4, gravity:.29, hang:.62, maxFall:6.4,
+  jump:6.15, gasJump:5.7, coyote:7, jumpBuffer:8, dashSpeed:5.2, dashTime:13, dashCooldown:32,
   hp:100, vialHp:20, hurtIframes:70, bileRegen:.2,
 };
 // ground covered by one full stride cycle, in game pixels. The feet are locked to this: raise it if he skates forward, lower it if he skates back.
@@ -21,7 +21,7 @@ const SUPER_COST=50;        // half the gold bar. A full bar becomes the Reckoni
 const DIFFS=[
   {name:'Liquid Diarrhea',tag:'Easy',hp:.7,dmg:.6,crowd:-1,choir:2,note:'It passes quickly. Fewer of them come, and they go down soft.'},
   {name:'Bowel Movement',tag:'Medium',hp:1,dmg:1,crowd:0,choir:3,note:'Regular. The day as it was meant to be.'},
-  {name:'Constipation',tag:'Hard',hp:1.4,dmg:1.5,crowd:1,choir:4,note:'Nothing moves without a fight. More of them, and they hurt.'},
+  {name:'Constipation',tag:'Hard',hp:1.4,dmg:1.35,crowd:1,choir:4,note:'Nothing moves without a fight. More of them, and they hurt.'},
 ];
 const Diff=()=>DIFFS[G.save&&G.save.diff!=null?G.save.diff:1];
 // corn, whole, in the three ordinary spells: one Sling lump in this many carries a kernel, one Spatter lump in this many, and this many ride in each Great Weight
