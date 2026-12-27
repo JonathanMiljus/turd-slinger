@@ -10,6 +10,7 @@ Run: `python3 -m http.server` in this folder, open http://localhost:8000. Hostin
 | Chapter I rooms, ledges, enemies, cats, secrets, dialogue, hints | `js/level1.js` (all data, coordinates in tiles) |
 | Chapter II: generated halls, ambushes, boss order and strength, the way down | `js/descent.js` |
 | Chapter III: the Countess's house, its darkness, her fight, its story and its room plan | `js/vespers.js` |
+| Chapter IV: the mountain, the herd behind him, the cold, cats in ice, still air, the kitten, the Abdominable Snowman | `js/pass.js` |
 | Every spoken one-liner, the brothers' bickering, Chapter II story, wall carvings, house rules, area colours | `js/barks.js` |
 | Hero moves, spell damage, the Reckoning | `js/hero.js` |
 | Super attacks, spell evolution | `js/supers.js` (thresholds in `js/config.js`) |
@@ -24,15 +25,18 @@ Run: `python3 -m http.server` in this folder, open http://localhost:8000. Hostin
 | Sound effects and music player | `js/audio.js` |
 | Boot, items, main loop, draw order | `js/main.js` |
 
-Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything in `assets/`.
+Never open `js/sprites.js` , `js/sprites2.js` or `js/sprites3.js` (generated numbers) or anything in `assets/`.
 
 ## Rules
 - Scripts share one global scope and load in the order listed in `index.html`. State lives in `G`.
 - World units are game pixels: 16 per tile, 270 high on screen. A body is `{x: centre, y: feet, w, h}`. Logic runs at a fixed 60 ticks a second.
 - Hero limits: he always has the double jump. Single jump 4 tiles up and 5 across, double 7 up. The only gate is cracked stone, which needs The Great Weight. Keep required gaps inside that.
 - Keep save compatibility: add fields to `Save.fresh()`. `Save.F` and `Save.LV` bits are the code format, so changing them breaks old codes.
-- One level is loaded at a time into `LEVEL` and `map` by `useLevel()`. `LEVEL.id` is 1 for Chapter I, 2 for the descent, 3 for Vespers. Anything with `LEVEL.dark` is drawn under `drawDark()`: add a `hole()` for every new thing that should give light.
+- One level is loaded at a time into `LEVEL` and `map` by `useLevel()`. `LEVEL.id` is 1 for Chapter I, 2 for the descent, 3 for Vespers, 4 for the Pass. `LEVEL.snow` turns on `Pass.step/draw/over`. Anything with `LEVEL.dark` is drawn under `drawDark()`: add a `hole()` for every new thing that should give light.
 - `digDepth(seed, depth)` must stay pure: same input, same halls. Friends share three letters to play the same descent, so changing it changes everyone's halls. New room types go in `P` and start and end at the cursor.
+- `V.open` in `digDepth` takes the roof off everything before the castle. The pieces `still`, `cliff`, `cart` and `tunnel` are only used by name in `PASS.plan1/2`, so the descent's halls did not change. Changing `PASS.seed` or a plan means running `check.py` again: it proves all six cats can be reached.
+- The cats behind him can never be harmed or lost. Mr. Meow Meow is always the first one: a male calico, which is one in about three thousand, and the other cats take him for a lady. The hero's whole answer is "Mister." Use the `calico` sheet (it faces LEFT) and `['meow', text]` in a scene for narration with his portrait. He never speaks.
+- An enemy projectile with its own `step(b)` and `draw(g,b)` looks after itself (`boltStep`). Return true from `step` to end it.
 - A super attack always triggers a hero line (`Bark.hero`), and the brothers answer.
 - Tone: everyone is completely serious, and the magic is violent, obscene and fecal. Never wink. Puns sit inside an ordinary grave sentence ("I've carried this since winter"). Dracenstein grieves for what he lost, Frankula is hungry and literal. The hero speaks in short sentences. Silence and one fly come before the Reckoning.
 - Walking: frames are locked to distance through `STRIDE` in `js/config.js`, never to time. Feet land on frames 0 and 4 (hero) or 0 and 3 (foes). A light stick push walks, a full push runs. While he casts, only the outstretched arm is laid over the full stride.
@@ -51,7 +55,7 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 - Edit in place with small patches. Do not reformat, minify or bundle.
 
 ## Check your work
-`python3 tools/check.py [N]` proves every Chapter I item is reachable, that the pause button answers a real tap, that Vespers and N seeds of depths 1 to 16 can be finished with every stray and relic in reach, that codes carry the difficulty and kills give exactly their orbs, and that a bot can fight all bosses and ambushes on all three difficulties. Use N=20 after touching `digDepth`.
+`python3 tools/check.py [N]` proves every Chapter I item is reachable, that the pause button answers a real tap, that Vespers, the Pass and N seeds of depths 1 to 16 can be finished with every stray and relic in reach, that codes carry the difficulty and kills give exactly their orbs, and that a bot can fight all bosses and ambushes on all three difficulties. Use N=20 after touching `digDepth`.
 
 ## Assets
 - Layout plan (phones): nothing may sit behind a control. The menu has its own middle column with artwork beside it (`.art`, `.mid`). In play on touch the floor is drawn at about 62% of the height (`camera()` in `js/engine.js`) and every thumb button fits below it (`.k` sizes in `style.css`). Size rules use `@container stage`, not `@media`, because an upright phone turns the stage sideways.
@@ -61,18 +65,20 @@ Never open `js/sprites.js` or `js/sprites2.js` (generated numbers) or anything i
 - Two attack buttons (Jonathan, December 26): Sling is free. The button above it (`cast`) throws the chosen spell, which costs bile. Swap appears once he owns both spells. `chosen()` is the ready spell, `p.act` the last one thrown, which also names the super attack. Green is bile, gold is the super, red is the Reckoning.
 - Dash (Jonathan, December 26: its own wet fart, every time): sounds `d0` to `d3`, a wet streak of puddles behind him, and `relieved()` in `js/hero.js` when he dashes through a blow as it lands (`g0` to `g2`, bile, gold, instant next dash). Walking into a body does not count, only an attack (`striking`).
 - Voices: `Snd.pack()` brings in every line of a chapter ahead of time, and the words on screen wait for the voice.
-- Which song plays where: `tune()` in `js/config.js`. `stage` and `boss` are Suno, `stage2` and `boss2` the first ElevenLabs pair. Jonathan likes both, so keep both.
+- Which song plays where: `tune()` in `js/config.js`. `stage` and `boss` are Suno, `stage2` and `boss2` the first ElevenLabs pair. Jonathan likes both, so keep both. `omen` and `brothers` are one song, his own Suno track "Parce Mundo", cut at the drop: the hush plays under the scene where the brothers are first met, the drop is the fight. It is their theme ("their Sephiroth song"), so save it for them. The Pass uses his Autumn Doom (`pass`) and an ElevenLabs track (`snowman`).
 - Loading: `Snd.prep()` and `Snd.rest()` in `js/audio.js` fetch and unpack a chapter's first song and voices before they are needed. Portraits load with the art. Anything new that a first scene needs goes there, or it shows up late on phones.
 - Scenes (`UI.talk`) play by themselves. A tap never cuts a voice off. Skip: tap for a line, hold for the scene, one tap for a scene already heard.
-- New music: `python3 tools/loop_music.py song.mp3 stage`, then paste the printed start and end into `MUSIC` in `js/config.js`. Names in use: title, stage, boss, victory, dusk, dread, countess.
+- New music: `python3 tools/loop_music.py song.mp3 stage`, then paste the printed start and end into `MUSIC` in `js/config.js`. Names in use: title, stage, boss, victory, dusk, dread, countess, omen, brothers, pass, snowman.
 - Voices are one small file per line in `assets/say/`. Record several lines per take with long pauses.
+  - Both voice tools take the names of takes after RAW_DIR and then cut only those, keeping every other line.
   - Spoken during play: add the take to `TAKES` in `tools/build_voices.py`, run `python3 tools/build_voices.py RAW_DIR`, use the ids in `js/barks.js`.
   - Story scenes: add the take and its exact words to `tools/says.json`, run `python3 tools/build_says.py RAW_DIR`. Scenes find their recording by speaker and exact words (`SAYS` in `js/says.js`), so changing a line's text silences it until it is recorded again. `check.py` lists silent lines.
 - Ledger art: `python3 tools/build_ledger.py RAW_DIR` writes `assets/ui/`.
 - Opening screen: `#loading` in `index.html` and `style.css`, `UI.opening` in `js/ui.js`. Credits: Jacob Lash and Jonathan M. Miljuš.
-- Farts: `python3 tools/build_farts.py RAW_DIR`. Sprites from Chapter III onward and all stride cycles: `python3 tools/build_extra.py RAW_DIR` (writes atlas2).
+- Farts: `python3 tools/build_farts.py RAW_DIR`. Sprites from Chapter III onward and all stride cycles: `python3 tools/build_extra.py RAW_DIR` (writes atlas2). Chapter IV and the calico: `python3 tools/build_pass.py RAW_DIR` (writes atlas3).
 - Chapter I sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.
 
 ## Backlog
+0. The whole story, ten levels, with casting and build order, is Jonathan's doc: https://claude.ai/artifact/LbUxMpFgqUYBvLmXamJy2K (private to him). Next in it: Level V.
 1. Hard was softened December 26 (`dmg` 1.5 to 1.35). Test bots now win 4 to 7 of 8 against Dracenstein, and still lose at depth 24.
 2. New enemies and a new boss for the descent. Below depth 12 the Countess's household joins the four common enemies and the brothers.

@@ -18,7 +18,7 @@ function digDepth(seed,depth,V){ // V: a fixed chapter's own plan, see js/vesper
   // ---- who lives here
   const pool=V?V.pool:['thrall','thrall','bat'].concat(depth>1?['skeleton','skeleton']:[],depth>2?['gargoyle']:[],depth>5?['gargoyle','skeleton']:[],depth>12?['choir','attendant','attendant']:[],L.pool||[]);
   const foe=(X,Y,k=pick(pool))=>{const el=depth>3&&k!=='bat'&&k!=='choir'&&odds(Math.min(.3,.05+depth*.014))?1:0;L.enemies.push([k,X,k==='bat'?Y-ri(5,7):k==='choir'?Y-ri(2,4):Y,el])};
-  const urn=(X,Y)=>{if(odds(.6))L.urns.push([X,Y])},cat=(X,Y)=>{if(cats<maxCats){L.cats.push({x:X,y:Y,f:[6,8,9,10][(depth+cats)%4]});cats++;return true}urn(X,Y)};
+  const urn=(X,Y)=>{if(odds(.6))L.urns.push([X,Y])},cat=(X,Y)=>{if(cats<maxCats){L.cats.push({x:X,y:Y,f:V&&V.spots?V.spots[cats]:[6,8,9,10][(depth+cats)%4],ice:V&&V.ice||0});cats++;return true}urn(X,Y)};
   const dress=(a,b,Y,p=.7)=>{if(odds(p))L.decor.push([pick(look.props),ri(a,b),Y,odds(.5)?1:0])};
   // ---- pieces. Each one starts at (x, floor y), digs, and moves the cursor to its far side. Limits: jump 4 up and 5 across, double jump 7 up.
   const P={
@@ -34,6 +34,11 @@ function digDepth(seed,depth,V){ // V: a fixed chapter's own plan, see js/vesper
     vault(){const w=20;room(x,y,w,11);carve(x+3,y+2,15,6);carve(x+5,y,3,2);ledge(x+5,y,3);ledge(x+5,y+4,3);foe(x+11,y+8);const deep=depth>3;if(deep)crack(x+13,y+2,1,6);cat(x+15,y+8);L.urns.push([x+16,y+8]);foe(x+w-3,y);dress(x+10,x+14,y);x+=w},
     ambush(){const w=24;room(x,y,w,12);ledge(x+4,y-4,4);ledge(x+w-8,y-4,4);const wave=k=>[...Array(k)].map((_,i)=>{const b=odds(.35);return[b?'bat':pick(pool),x+(i%2?w-ri(4,7):ri(4,7)),b?y-6:y,depth>5&&odds(.25)?1:0]});
       L.ambush.push({x0:x,x1:x+w-1,y,trigger:x+8,gates:[[x,y-12,12],[x+w-1,y-12,12]],waves:[...Array(depth>6?3:2)].map((_,i)=>wave(2+i+Math.min(2,depth>>2)))});x+=w},
+    // ---- the mountain's own, only ever asked for by name in js/pass.js
+    still(){const w=26;room(x,y,w,16);ledge(x+15,y-10,6);cat(x+18,y-10);(L.still=L.still||[]).push({x:x+8,y:y-10,w:6,h:7,step:[x+11,y-5]});foe(x+w-4,y);foe(x+w-9,y,'snowling');if(L.still.length===1)L.hints.push({r:[x+3,y-8,x+12,y+1],touch:'The air is so still here that the snow has stopped falling. Aim up and SLING into it.',key:'The air is so still here that the snow has stopped falling. Hold up and sling into it.'});dress(x+1,x+2,y,1);x+=w},
+    cliff(){const w=27;room(x,y,w,14);fill(x+9,y-1,3,1);fill(x+12,y-2,w-12,2);y-=2;L.rider={x:x+w-6,y,trigger:x+15};L.decor.push([4,x+4,y+2,0]);x+=w},
+    cart(){const w=23;room(x,y,w,12);L.cart={x:x+12,y};L.cats.push({x:x+12,y,f:9,shy:1});L.decor.push([2,x+7,y]);x+=w},
+    tunnel(){const w=23,h=8;carve(x,y-h+2,w,h-3);carve(x+1,y-h+1,w-2,h-1);carve(x+2,y-h,w-4,h);room(x,y,w,5);L.roof=[x-1,x+w];L.smear={x0:x+2,x1:x+w-2,y};foe(x+15,y,'breathless');L.hints.push({r:[x+3,y-8,x+12,y+1],touch:'Something enormous came through here. It was round, and in no hurry.',key:'Something enormous came through here. It was round, and in no hurry.'});x+=w},
   };
   const sanctum=()=>{room(x,y,10,10);L.sanctums.push({x:x+4,y});L.decor.push([2,x+8,y]);x+=10};
   const dig=k=>{let last='';for(let i=0;i<k&&x<(boss?212:250);i++){const o=['hall','pit','pillars','gallery','mover','vault'].filter(q=>(q!=='vault'||y<48)&&(q!=='mover'||depth>1)),v=(y>27?['up']:[]).concat(y<44?['down']:[],y>30&&depth>1?['climb']:[],y<38?['fall']:[]);
@@ -50,6 +55,7 @@ function digDepth(seed,depth,V){ // V: a fixed chapter's own plan, see js/vesper
     L.arenas.deep={x0:x,x1:x+w-1,y,gates:[[x-1,y-6,6],[x+w,y-6,6]],trigger:x+8};x+=w+2}
   // the way down
   room(x,y,14,11);carve(x+6,y,5,LH-y);L.exit=V?null:{x0:x+6,x1:x+11,y};L.decor.push([2,x+3,y]);L.w=x+16;if(depth===1&&!V)L.hints.push({r:[x-6,y-12,x+5,y+1],touch:'The way down. Step in.',key:'The way down. Step in.'});
+  if(V&&V.open){const end=L.arenas.deep?L.arenas.deep.x0-12:x;for(let i=3;i<end;i++){if(L.roof&&i>=L.roof[0]&&i<=L.roof[1])continue;let j=0;while(j<LH&&M[j*LW+i]===1)j++;if(j<LH)for(let q=0;q<j;q++)M[q*LW+i]=0}} // no roof on a mountain, until the castle
   L.scale=(f,X)=>{const e=f.elite;f.hp=Math.round(f.hp*Math.min(4.5,1+(depth-1)*.13)*(L.hp||1)*(e?2.4:1));f.dmg=Math.round(f.dmg*Math.min(1.9,1+(depth-1)*.045));if(e){f.s=1.22;f.w*=1.15;f.h*=1.18;f.soilMax*=2;f.dmg=Math.round(f.dmg*1.2)}};
   L.name=V?V.name:depthName(depth,R);return{def:L,tiles:M}}
 
@@ -63,11 +69,11 @@ const Descent={
   paint(){const im=IMG[LEVEL.look.back],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);if(LEVEL.look.wash){g.globalCompositeOperation='color';g.fillStyle=LEVEL.look.wash;g.fillRect(0,0,c.width,c.height)}if(LEVEL.look.dim){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(5,3,10,${LEVEL.look.dim})`;g.fillRect(0,0,c.width,c.height)}IMG.deep=c},
   arrive(){const s=G.save,d=s.depth;UI.card(`Depth ${d}`,LEVEL.name,LEVEL.rule);if(s.told>=d)return;after(150,()=>{s.told=d;Save.write();const t=TALES[d]||(d%3===0?null:d%2?Bark.deal('road'):null);if(t)UI.talk(t)})},
   check(){const p=G.hero,s=G.save,A=LEVEL.arenas.deep,e=LEVEL.exit;
-    if(LEVEL.id===3&&Vespers.check())return;
+    const own={3:Vespers,4:Pass}[LEVEL.id];if(own&&own.check())return;
     if(e&&p.x>e.x0*T&&p.x<e.x1*T&&p.y>(e.y+3)*T)return this.next();
-    if(A&&!this.beaten&&p.x>A.trigger*T&&p.x<A.x1*T&&p.ground)return LEVEL.id===3?Vespers.boss(A):this.boss(A);
+    if(A&&!this.beaten&&p.x>A.trigger*T&&p.x<A.x1*T&&p.ground)return(own||this).boss(A);
     for(const a of LEVEL.ambush)if(!a.done&&p.ground&&p.x>a.trigger*T&&p.x<a.x1*T-60&&Math.abs(p.y-a.y*T)<14*T){a.wave=0;G.arena=a;setGates(a,1);G.shots.length=0;Snd.play('stone');Snd.buzz(.8,.12);UI.shout('Occupied');this.wave(a);return}
-    const i=LEVEL.inscription;if(!i.read&&Math.abs(p.x-i.x*T)<40&&Math.abs(p.y-i.y*T)<80){i.read=1;UI.say('Carved in the wall: “'+(LEVEL.carved?LEVEL.carved[1]:Bark.inscription(s.depth))+'”')}},
+    const i=LEVEL.inscription;if(!i.read&&Math.abs(p.x-i.x*T)<40&&Math.abs(p.y-i.y*T)<80){i.read=1;UI.say('Carved in the wall: “'+(LEVEL.carved?LEVEL.carved[LEVEL.id===4?0:1]:Bark.inscription(s.depth))+'”')}},
   wave(a){for(const e of crowd(a.waves[a.wave])){const f=makeFoe(e);f.st=e[0]==='bat'||e[0]==='choir'?'fly':e[0]==='gargoyle'?'wake':'walk';f.t=0;f.amb=1;G.foes.push(f);for(let i=0;i<5;i++)gas(f.x+rnd(-10,10),f.y-rnd(0,30),.8)}Snd.play('tele')},
   step(){const a=G.arena;if(!a||!a.waves||G.hero.dead)return;if(G.foes.some(f=>f.amb&&!f.dead))return;a.wave++;if(a.wave<a.waves.length)return this.wave(a);
     a.done=1;setGates(a,0);G.arena=null;Snd.play('stone');UI.shout('Vacant');const p=G.hero;for(const d of[-1,0,1])G.items.push({k:d?'heart':'bile',x:clamp(p.x+d*30,a.x0*T+30,a.x1*T-20),y:p.y-60,vy:-2,t:0})},

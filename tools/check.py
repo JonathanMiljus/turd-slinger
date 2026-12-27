@@ -1,5 +1,5 @@
 """Automated playtest. Needs: pip install playwright, and Chrome (set CHROME=/path if not found).
-python3 tools/check.py [N]   proves everything in Chapter I is reachable, then the same for N seeds (default 3) of each depth 1 to 16, then a bot fights the bosses.
+python3 tools/check.py [N]   proves everything in Chapter I is reachable, then the same for N seeds (default 3) of each depth 1 to 16, then the fixed halls of Chapters III and IV, then a bot fights the bosses.
 Run it after changing js/level1.js, js/hero.js, js/config.js or js/bosses.js."""
 import subprocess,time,os,sys
 from playwright.sync_api import sync_playwright
@@ -30,8 +30,8 @@ REACH=r"""()=>{
  const o={};o.start=chk(flood(0,7,40,false));o.gas_from_relic=chk(flood(1,159,55,false));o.all_from_cp2=chk(flood(1,174,40,true));o.back_from_lower=chk(flood(1,281,34,true));o.nogas_shaft_up=chk(flood(0,97,55,false));return o}"""
 # the descent: walk every generated hall with the real jump physics and prove the way down, both strays, the vial and the relics can be reached
 DEPTHS=r"""([seed,depth])=>{
- if(depth===33){VESPERS.seed=seed;G.save=Vespers.fresh();Vespers.load()}else{G.save=Descent.fresh(seed);G.save.depth=depth;G.save.gas=1;G.save.weight=1;Descent.load()}reset();G.mode='x';G.manual=1;timers.length=0;G.cut=null;map.set(BASE_MAP);
- if(depth>3)LEVEL.walls.forEach((w,i)=>breakWall(i,true));if(LEVEL.arenas.deep)setGates(LEVEL.arenas.deep,0);dirty=()=>{};
+ if(depth===44){PASS.seed=seed;G.save=Pass.fresh();Pass.load()}else if(depth===33){VESPERS.seed=seed;G.save=Vespers.fresh();Vespers.load()}else{G.save=Descent.fresh(seed);G.save.depth=depth;G.save.gas=1;G.save.weight=1;Descent.load()}reset();G.mode='x';G.manual=1;timers.length=0;G.cut=null;map.set(BASE_MAP);
+ if(depth>3)LEVEL.walls.forEach((w,i)=>breakWall(i,true));if(LEVEL.arenas.deep)setGates(LEVEL.arenas.deep,0);dirty=()=>{};if(LEVEL.still)G.movers=G.movers.concat(LEVEL.still.map(q=>({ice:1,x:q.step[0]*T,x0:q.step[0]*T,y:q.step[1]*T,w:38,rx:0,p:1,dx:0}))); // a frozen shot in each patch of still air
  const H=G.hero,base=JSON.parse(JSON.stringify(H)),e=LEVEL.exit,q0=LEVEL.sanctums[0];let out=null;G.foes=[];G.items=[];
  const near=p=>G.movers.some(m=>Math.abs(p.x-m.x0-m.rx/2)<m.rx/2+90&&Math.abs(p.y-m.y)<130);
  function run(s,d,j2,j3,hold,drop,ph){Object.assign(H,base,s,{vx:0,vy:0,ground:true,inv:0,hp:9999,max:9999,air:0,coy:6,dead:0,dash:0,dashCd:0,hurt:0,dropT:0});G.t=ph;In.held={};In.edge={};
@@ -52,8 +52,8 @@ BOSS=r"""()=>{
  G.manual=1;const out=[];
  function bot(f,p){In.held.fire=true;const d=f?f.x-p.x:0;let x=0;
    if(!f){return}
-   const th=G.bolts.find(b=>b.k==='wave'&&Math.abs(b.x-p.x)<46&&(p.x-b.x)*b.vx>0)||G.bolts.find(b=>b.k==='orb'&&Math.hypot(b.x-p.x,b.y-p.y+20)<44)||(f.st==='charge'&&Math.abs(d)<80&&(-d)*f.vx>0);
-   const bl=G.bolts.find(b=>b.k==='bolt'&&Math.abs(b.x-p.x)<30&&b.t>10&&b.t<b.tell+12);
+   const th=G.bolts.find(b=>b.k==='wave'&&Math.abs(b.x-p.x)<46&&(p.x-b.x)*b.vx>0)||G.bolts.find(b=>(b.k==='frost'||b.k==='snowball')&&Math.hypot(b.x-p.x,b.y-p.y+20)<46)||G.bolts.find(b=>b.k==='orb'&&Math.hypot(b.x-p.x,b.y-p.y+20)<44)||(f.st==='charge'&&Math.abs(d)<80&&(-d)*f.vx>0);
+   const bl=G.bolts.find(b=>b.k==='bolt'&&Math.abs(b.x-p.x)<30&&b.t>10&&b.t<b.tell+12)||G.bolts.find(b=>b.k==='icicle'&&Math.abs(b.x-p.x)<22);
    if(Math.abs(d)<130)x=-sgn(d);else if(Math.abs(d)>210)x=sgn(d);if(bl)x=p.x>=bl.x?1:-1;
    if(p.x<(G.arena.x0+3)*16&&x<0||p.x>(G.arena.x1-2)*16&&x>0){x=0;if(Math.abs(d)<70)x=sgn(d)}
    In.stick={x:(x===0&&Math.abs(d)>1&&p.face!==sgn(d))?sgn(d)*.4:x,y:0};
@@ -71,12 +71,12 @@ BOSS=r"""()=>{
 DEEP=r"""()=>{
  G.manual=1;const out=[];
  BOT
- for(const[d,mode]of[[3,'boss'],[6,'boss'],[9,'boss'],[12,'boss'],[15,'boss'],[24,'boss'],[2,'ambush'],[5,'ambush'],[8,'ambush'],[14,'ambush'],[33,'boss'],[33,'ambush']])for(let n=0;n<3;n++){
-   const s=d===33?Vespers.fresh():Descent.fresh(100+n*7);if(d===33)Object.assign(s,{heard:1,mid:1,vials:7,xp:{sling:430,spatter:200,weight:200}});else Object.assign(s,{depth:d,told:d,spatter:1,gas:1,weight:d>3?1:0,vials:(1<<Math.min(5,d>>1))-1,xp:d<5?{sling:200,spatter:130,weight:0}:{sling:430,spatter:430,weight:430}});s.diff=window.DF??1;start(s);G.manual=1;
+ for(const[d,mode]of[[3,'boss'],[6,'boss'],[9,'boss'],[12,'boss'],[15,'boss'],[24,'boss'],[2,'ambush'],[5,'ambush'],[8,'ambush'],[14,'ambush'],[33,'boss'],[33,'ambush'],[44,'boss'],[44,'ambush']])for(let n=0;n<3;n++){
+   const fx=d>30,s=d===44?Pass.fresh():d===33?Vespers.fresh():Descent.fresh(100+n*7);if(fx)Object.assign(s,{heard:1,mid:1,rider:1,vials:7,xp:{sling:430,spatter:200,weight:200}});else Object.assign(s,{depth:d,told:d,spatter:1,gas:1,weight:d>3?1:0,vials:(1<<Math.min(5,d>>1))-1,xp:d<5?{sling:200,spatter:130,weight:0}:{sling:430,spatter:430,weight:430}});s.diff=window.DF??1;start(s);G.manual=1;
    const a=mode==='boss'?LEVEL.arenas.deep:LEVEL.ambush[0];G.hero.x=(a.trigger-1)*16;G.hero.y=a.y*16;let t=0,fight=0,won=false;
-   while(t++<60*300){if(G.cut){G.cut.age=20;UI.endTalk();continue}if(!G.arena){if(fight){won=mode==='boss'?(d===33?s.done:s.met===d):a.done;if(won)break}In.stick={x:1,y:0}}else{fight++;const L=G.foes.filter(f=>f.hp>0&&!f.dead&&!f.ghost&&f.st!=='sat');L.sort((p,q)=>Math.abs(p.x-G.hero.x)-Math.abs(q.x-G.hero.x));const f=G.boss&&G.boss.hp>0?G.boss:L[0];if(f&&f.fly&&G.t%40<20)In.stick={x:.4*sgn(f.x-G.hero.x),y:-1},In.held.fire=true;else bot(f||null,G.hero)}
-     tick();if(G.hero.dead)break;if(d===33&&mode==='boss'&&s.done){won=true;break}}
-   out.push([mode+(d===33?' in Vespers':' at depth '+d),G.hero.dead?'DEAD':won?'WIN':'STUCK',Math.round(fight/60)+'s',Math.round(G.hero.hp)+'/'+G.hero.max,'boss left '+(G.boss?Math.round(G.boss.hp):0)])}
+   while(t++<60*300){if(G.cut){G.cut.age=20;UI.endTalk();continue}if(!G.arena){if(fight){won=mode==='boss'?(fx?s.done:s.met===d):a.done;if(won)break}In.stick={x:1,y:0}}else{fight++;const L=G.foes.filter(f=>f.hp>0&&!f.dead&&!f.ghost&&f.st!=='sat');L.sort((p,q)=>Math.abs(p.x-G.hero.x)-Math.abs(q.x-G.hero.x));const f=G.boss&&G.boss.hp>0?G.boss:L[0];if(f&&f.fly&&G.t%40<20)In.stick={x:.4*sgn(f.x-G.hero.x),y:-1},In.held.fire=true;else bot(f||null,G.hero)}
+     tick();if(G.hero.dead)break;if(fx&&mode==='boss'&&s.done){won=true;break}}
+   out.push([mode+(d===44?' in the Pass':d===33?' in Vespers':' at depth '+d),G.hero.dead?'DEAD':won?'WIN':'STUCK',Math.round(fight/60)+'s',Math.round(G.hero.hp)+'/'+G.hero.max,'boss left '+(G.boss?Math.round(G.boss.hp):0)])}
  return out}"""
 DEEP=DEEP.replace(' BOT',BOSS[BOSS.index(' function bot'):BOSS.index(' for(const which')])
 srv=subprocess.Popen([sys.executable,'-m','http.server','8124','-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8);ok=True
@@ -85,8 +85,10 @@ try:
     # a real finger on the real button
     exe=os.environ.get('CHROME') or next((x for x in('/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome') if os.path.exists(x)),None)
     b=p.chromium.launch(executable_path=exe,args=['--no-sandbox'])
-    def page():
-      g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e,getattr(e,'stack','')[:300]));g.goto('http://localhost:8124/');g.click('#loading.ready');g.wait_for_selector('#loading',state='hidden');return g
+    last=[]
+    def page(): # one at a time: a page keeps its unpacked music, and a dozen of them fill the memory
+      while last: last.pop().close()
+      g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e,getattr(e,'stack','')[:300]));g.goto('http://localhost:8124/');g.click('#loading.ready');g.wait_for_selector('#loading',state='hidden');last.append(g);return g
     c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True);t=c.new_page();t.goto('http://localhost:8124/');t.tap('#loading.ready');t.wait_for_selector('#loading',state='hidden');t.evaluate("start(Save.fresh())");t.wait_for_timeout(500);t.tap('#pausebtn');t.wait_for_timeout(200);m1=t.evaluate('G.mode');t.tap('#resume');t.wait_for_timeout(1700);m2=t.evaluate('G.mode');ok&=m1=='pause' and m2=='play';print('PAUSE','ok' if m1=='pause' and m2=='play' else (m1,m2));c.close()
     # the ledger: every page opens, and the plumbing works from every outhouse to every other
     v=page().evaluate("""()=>{const bad=[];start(Object.assign(Save.fresh(),{cp:3,gas:1,spatter:1,weight:1,boss1:1}));G.manual=1;timers.length=0;if(G.cut)UI.endTalk();for(let k=0;k<400;k++)G.seen.add(k);
@@ -98,9 +100,9 @@ try:
     v=page().evaluate("""()=>{const bad=[];start(Save.fresh());G.manual=1;timers.length=0;UI.heard.clear();UI.talk(SCRIPT.drac);let cut=0,line=0;for(let i=0;i<600&&G.cut;i++){const c=G.cut;if(c.i!==line){line=c.i}const need=c.min,a=c.age,at=c.i;UI.key('fire');if(G.cut&&G.cut.i!==at&&a<need)cut++;tick()}if(cut)bad.push('a tap cut a line off');
       if(G.cut)UI.endTalk();UI.heard.clear();UI.talk(SCRIPT.drac);let n=0;while(G.cut&&n++<40){for(let i=0;i<13;i++)tick();UI.skip()}if(n!==SCRIPT.drac.length)bad.push('skip took '+n+' presses for '+SCRIPT.drac.length+' lines');return bad}""")
     ok&=not v;print('SCENES','ok' if not v else v)
-    v=page().evaluate("""()=>{const C=['slinger','frankula','dracenstein','countess'],bad=[],ids=new Set(Object.keys(VOICES));let n=0;
+    v=page().evaluate("""()=>{const C=['slinger','frankula','dracenstein','countess','snowman','dook','voice'],bad=[],ids=new Set(Object.keys(VOICES));let n=0;
       const walk=(o,seen)=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o)&&C.includes(o[0])&&typeof o[1]==='string'){n++;const v=UI.voiceOf(o);if(!v)bad.push(o[0]+': '+o[1]);else if(!v.startsWith('vo_'))ids.add(v);return}for(const k of Object.values(o))walk(k,seen)};
-      const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3])walk(o,S);return [n,bad,[...ids]]}""")
+      const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3,V4])walk(o,S);return [n,bad,[...ids]]}""")
     lost=[i for i in v[2] if not os.path.exists(f'{ROOT}/assets/say/{i}.mp3')];ok&=not v[1] and not lost and v[0]>100;print('VOICES',f'ok, all {v[0]} scene lines speak' if not v[1] and not lost else ('silent:',v[1],'missing files:',lost))
     r=page().evaluate(REACH);need=set('cat1 cat2 cat3 cat4 cat5 cat6 vial1 vial2 gas spatter cp1 cp2 cp3 frank lab2 drac'.split())
     miss=need-set(r['all_from_cp2'].split());early=set(r['start'].split())&{'cp3','lab2','drac','cat3','cat5','cat6','vial2'}
@@ -111,9 +113,10 @@ try:
         r=g.evaluate(DEPTHS,[s*2741+d,d])
         if r[0]: bad+=1;print('DEPTH',d,'seed',s*2741+d,r)
     r=g.evaluate(DEPTHS,[int(g.evaluate('VESPERS.seed')),33]);ok&=not r[0];print('VESPERS','ok, every stray and the Countess reachable' if not r[0] else r)
+    r=g.evaluate(DEPTHS,[int(g.evaluate('PASS.seed')),44]);ok&=not r[0];print('THE PASS','ok, every stray, the kitten and the King reachable' if not r[0] else r)
     ok&=not bad;print('DESCENT',f'{16*N-bad} of {16*N} generated depths can be finished, every stray and relic reachable' if not bad else f'{bad} bad',f'({time.time()-t0:.0f}s)')
     # difficulty: codes carry it, a kill gives exactly its orbs, a miss gives none, and the crowd never stands in stone or spikes
-    v=page().evaluate("""()=>{const bad=[];for(const mk of[()=>Object.assign(Save.fresh(),{cp:1,cats:3}),()=>Object.assign(Descent.fresh(77),{depth:9}),()=>Vespers.fresh()])for(let d=0;d<3;d++)for(let k=0;k<60;k++){const s=mk();s.diff=d;s.deaths=k;G.save=s;G.time=k*40;const q=Save.parse(Save.code());if(!q||q.diff!==d||q.deaths!==k)bad.push('code '+d+' '+k)}
+    v=page().evaluate("""()=>{const bad=[];for(const mk of[()=>Object.assign(Save.fresh(),{cp:1,cats:3}),()=>Object.assign(Descent.fresh(77),{depth:9}),()=>Vespers.fresh(),()=>Object.assign(Pass.fresh(),{cats:21,rider:1})])for(let d=0;d<3;d++)for(let k=0;k<60;k++){const s=mk();s.diff=d;s.deaths=k;G.save=s;G.time=k*40;const q=Save.parse(Save.code());if(!q||q.diff!==d||q.deaths!==k)bad.push('code '+d+' '+k)}
       if((Save.parse('YALAES-GKE25C')||{}).cats!==5)bad.push('a code from before difficulty no longer loads');
       for(const k in ORBS)for(const foul of[0,1]){start(Save.fresh());G.manual=1;timers.length=0;G.cut=null;G.foes=[];CFG.bileRegen=0;G.hero.bile=0;const f=makeFoe([k,14,40]);G.foes.push(f);f.foul=foul*200;f.st='walk';harm(f,999);for(let i=0;i<220;i++)tick();if(G.hero.bile!==ORBS[k]*(1+foul))bad.push(k+' gave '+G.hero.bile)}
       G.hero.bile=0;surface({x:200,y:639,vx:3,vy:4},1);for(let i=0;i<200;i++)tick();if(G.hero.bile)bad.push('a miss gave bile');

@@ -33,6 +33,7 @@ const LEVEL={ id:1, w:LW,
     {r:[106,44,112,56],touch:'Holy water. He does not care for it.',key:'Holy water. He does not care for it.'},
     {r:[229,28,238,41],touch:'Cracked stone. Bring The Great Weight. Tap SWAP until it is ready.',key:'Cracked stone. Bring The Great Weight. Q or E changes the spell, U throws it.'},
     {r:[20,20,34,41],touch:'Tap JUMP again in the air. The gas will carry him.',key:'Press jump again in the air. The gas will carry him.'},
+    {r:[152,46,157,56],touch:'Carved over the scarab: “Nothing shall be withheld forever.”',key:'Carved over the scarab: “Nothing shall be withheld forever.”'},
   ],
 };
 (function build(){
@@ -61,8 +62,8 @@ const LEVEL={ id:1, w:LW,
 const zoneAt=(x,y)=>LEVEL.zone(x,y);
 
 const SCRIPT={
-  open:[['slinger','They took a cat.'],['slinger','That was a mistake.']],
-  frank:[['slinger','Where’s the cat?','vo_cat'],['frankula','What cat?'],['','A small silver bell rolls across the cobblestones.','bell'],
+  open:[['slinger','They took a cat.'],['slinger','They took Mr. Meow Meow.'],['slinger','That was a mistake.']],
+  frank:[['slinger','Where’s the cat?','vo_cat'],['frankula','What cat?'],['','A small silver bell rolls across the cobblestones.','bell'],['','It is engraved. Small letters. Deep.'],['slinger','Mr. Meow Meow.'],
     ['dracenstein','You sentimental creatures. You slaughter cattle by the thousands, yet mourn a single insignificant feline.'],
     ['dracenstein','Tell me, magician. Do you understand what it means to hunger for three hundred years? To consume without relief?'],
     ['slinger','No.'],['dracenstein','Frankula. Bring him to my laboratory. I require only the lower half.'],['frankula','Brother… he’s doing the thing.','vo_brother']],

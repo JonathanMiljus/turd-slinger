@@ -165,5 +165,104 @@
    "Again. He has done it again.",
    "One day, magician, you will run out."
   ]
+ },
+ {
+  "take": "pass_slinger_a",
+  "who": "slinger",
+  "lines": [
+   "Mr. Meow Meow.",
+   "Nobody wander off.",
+   "Mr. Meow Meow. You’re in charge.",
+   "Dookmeister Flatulous.",
+   "A few.",
+   "A few more than that.",
+   "Rude.",
+   "That’s not healthy.",
+   "What does he want?",
+   "I meant from me.",
+   "I’m just passing through.",
+   "I can tell."
+  ]
+ },
+ {
+  "take": "pass_slinger_b",
+  "who": "slinger",
+  "lines": [
+   "You froze the cats.",
+   "Put the cat down.",
+   "Let it go.",
+   "It looks fine.",
+   "It means you can go.",
+   "Mr. Meow Meow. Count them.",
+   "I’ll count them.",
+   "-",
+   "Mr. Meow Meow. Talk to them.",
+   "Fine.",
+   "They took Mr. Meow Meow."
+  ]
+ },
+ {
+  "take": "pass_snowman_a",
+  "who": "snowman",
+  "lines": [
+   "Stop there. Look at me. Take your time.",
+   "Nothing passes here. Nothing has passed in a thousand winters.",
+   "Twenty-four abdominals, magician. I have counted them every night. There was nothing else to do.",
+   "I only wished to hold one. They stop moving when I hold them. Every time.",
+   "I have held this for a thousand winters. I do not know how to stop.",
+   "Oh.",
+   "So that is what it looks like.",
+   "It is making a sound. What does it mean?",
+   "It is warm."
+  ]
+ },
+ {
+  "take": "pass_dook_a",
+  "who": "dook",
+  "lines": [
+   "My son.",
+   "You are bringing me cats.",
+   "I can hear nine hundred.",
+   "The temple has not held so many since the pharaohs. Come. But mind the pass. Nothing moves up there.",
+   "Patience, my son. Never force what must come naturally.",
+   "You are near the white castle. Its king has held his stomach in for a thousand winters.",
+   "It is magnificent. It is not healthy.",
+   "What does anyone want, my son? To be held."
+  ]
+ },
+ {
+  "take": "pass_dracenstein_a",
+  "who": "dracenstein",
+  "lines": [
+   "I went this morning, Frankula. And the morning before. I have become ordinary.",
+   "I was magnificent once. I was a sealed room.",
+   "Gerald was a good name."
+  ]
+ },
+ {
+  "take": "pass_frankula_a",
+  "who": "frankula",
+  "lines": [
+   "I am proud of you, brother.",
+   "You were very uncomfortable, brother.",
+   "What is the cat called, magician?",
+   "That is a good name, brother."
+  ]
+ },
+ {
+  "take": "pass_voice_a",
+  "who": "voice",
+  "lines": [
+   "I can teach you to stop.",
+   "-"
+  ]
+ },
+ {
+  "take": "slinger_mister",
+  "who": "slinger",
+  "lines": [
+   "Mister.",
+   "He’s a mister."
+  ]
  }
 ]

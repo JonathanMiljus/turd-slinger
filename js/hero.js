@@ -7,7 +7,7 @@ const chosen=()=>{const p=G.hero,L=spells();if(L.length<2)return null;if(!p.spel
 const acting=()=>SPELLS.find(s=>s.id===G.hero.act&&(s.id==='sling'||G.save[s.id]))||SPELLS[0];
 function heroStep(){const p=G.hero,s=G.save;
   if(p.dead){p.dead++;p.vy=Math.min(p.vy+CFG.gravity,6);p.vx*=.93;moveBody(p);if(p.dead===82)respawn();return}
-  const free=!G.cut&&!G.reck&&!(G.sup&&G.sup.k==='sling'),ix=free?In.x:0,iy=free?In.y:0;
+  const free=!G.cut&&!G.reck&&!p.ice&&!(G.sup&&G.sup.k==='sling'),ix=free?In.x:0,iy=free?In.y:0;
   if(p.inv)p.inv--;if(p.hurt)p.hurt--;if(p.cool)p.cool--;if(p.castCool)p.castCool--;if(p.cast)p.cast--;if(p.dashCd)p.dashCd--;if(p.kneel)p.kneel--;
   p.bile=Math.min(100,p.bile+CFG.bileRegen);
   if(free&&In.hit('spell')){const L=spells();if(L.length>2){chosen();p.spell=p.spell%(L.length-1)+1;p.act=L[p.spell].id;Snd.play('ui');float(p.x,p.y-56,L[p.spell].names[form(L[p.spell].id)])}}

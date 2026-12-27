@@ -3,6 +3,7 @@ const KIND={
   thrall:{w:18,h:42,hp:16,dmg:10,soilMax:34},bat:{w:22,h:18,hp:6,dmg:8,soilMax:12,fly:1},
   skeleton:{w:16,h:42,hp:20,dmg:10,soilMax:40},
   choir:{w:18,h:46,hp:16,dmg:9,soilMax:30,fly:1,thru:1},attendant:{w:20,h:42,hp:22,dmg:10,soilMax:44},gargoyle:{w:28,h:40,hp:40,dmg:14,soilMax:55},
+  breathless:{w:18,h:42,hp:22,dmg:10,soilMax:44},snowling:{w:18,h:20,hp:9,dmg:8,soilMax:16},
 };
 const makeFoe=([k,x,y,elite])=>{const f={k,x:x*T+8,y:y*T,vx:0,vy:0,face:-1,soil:0,foul:0,flash:0,t:Math.floor(rnd(0,90)),st:'wait',ground:false,...KIND[k],hx:x*T+8,hy:y*T,elite};LEVEL.scale(f,x);f.max=f.hp;return f};
 // the crowd for today's difficulty. Works on the level's own list and never changes it, so friends still share the same halls.
@@ -53,6 +54,15 @@ const AI={
     if(f.st==='sing'){f.vx*=.9;f.vy*=.9;if(f.t===26){Snd.choir();const a=Math.atan2(p.y-24-(f.y-34),p.x-f.x);for(const o of[-.3,0,.3])G.bolts.push({k:'orb',x:f.x+f.face*10,y:f.y-34,vx:Math.cos(a+o)*1.9,vy:Math.sin(a+o)*1.9,r:6,dmg:8,life:170})}if(f.t>54){f.st='fly';f.t=0}return}
     const tx=p.x-f.face*78,ty=p.y-14+Math.sin(f.t*.05+f.hx)*16;f.vx=clamp(f.vx+clamp((tx-f.x)*.003,-.05,.05),-1.15,1.15);f.vy=clamp(f.vy+clamp((ty-f.y)*.005,-.06,.06),-.9,.9);if(f.t>130&&near(f,p,190,110)&&!f.foul){f.st='sing';f.t=0}},
   attendant(f,p){AI.skeleton(f,p)},
+  // a pilgrim who has held his breath for a thousand winters. He fills up, and then he lets it go at somebody
+  breathless(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){f.vx=0;if(near(f,p,220,100)){f.st='walk';f.t=30}return}
+    if(f.st==='wind'){f.vx=0;if(f.t<24)f.face=sgn(p.x-f.x);if(f.t===26)Snd.hiss(1900,400,.6,{v:.3,type:'bandpass',Q:.7});if(f.t>=26&&f.t<52&&f.t%5===1)breath(f.x+f.face*13,f.y-33,f.face*rnd(2.5,3.3),rnd(-.25,.5),{life:34,s:.8});if(f.t>78){f.st='walk';f.t=0}return}
+    f.face=sgn(p.x-f.x);const d=Math.abs(p.x-f.x);let v=d>64?f.face*.6:0;if(v&&f.ground&&edgeAhead(f))v=0;f.vx+=clamp(v-f.vx,-.1,.1);if(f.t>70&&near(f,p,104,46)&&!f.foul){f.st='wind';f.t=0}},
+  // somebody built him for fun
+  snowling(f,p){f.vy=Math.min(f.vy+.28,6);if(f.st==='wait'){f.vx=0;if(near(f,p,180,90)){f.st='walk';f.t=0}return}
+    if(f.st==='coil'){f.vx=0;if(f.t===13){const far=!near(f,p,74,60);f.face=sgn(p.x-f.x);f.vy=far?-3.7:-3;f.vx=f.face*(far?1.5:2.7);f.st=far?'hop':'lunge';f.t=0;Snd.play(far?'jump':'throw')}return}
+    if(f.st==='hop'||f.st==='lunge'){if(f.ground&&f.t>4){f.st='walk';f.t=0;f.vx=0;for(let i=0;i<3;i++)part({c:'#e9f3ff',r:rnd(.8,1.8),x:f.x+rnd(-7,7),y:f.y,vx:rnd(-1,1),vy:-rnd(.3,1.2),g:.08,life:16})}return}
+    f.vx*=.7;if(f.t>(f.foul?52:26)&&f.ground){f.st='coil';f.t=0}},
   gargoyle(f,p){if(f.st==='wait'){f.vx=0;f.vy=Math.min(f.vy+.3,6);if(near(f,p,96,90)){f.st='wake';f.t=0;Snd.play('stone')}return}
     f.face=sgn(p.x-f.x);if(f.st==='wake'){f.vx=0;f.vy=0;if(f.t%4===0)rubble(f.x,f.y-20,1);if(f.t>34){f.st='fly';f.t=0}return}
     if(f.foul){f.vy=Math.min(f.vy+.3,6);f.vx*=.9;f.st='fly';f.t=0;f.down=1;return}f.down=0;
@@ -67,20 +77,22 @@ function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(
   if(f.k==='skeleton')i=f.st==='wind'?(f.t<24?15:16):Math.abs(f.vx)>.2?13+((a>>3)&1):12;
   if(f.k==='gargoyle'){i=f.st==='wait'||f.st==='wake'?18:f.down?22:f.st==='swoop'?21:19+((a>>3)&1)}
   if(f.k==='choir')i=f.st==='sing'?(f.t<18?3:4):(a>>4)%3;if(f.k==='attendant')i=6+(f.st==='wind'?(f.t<24?3:4):Math.abs(f.vx)>.2?1+((a>>3)&1):0);
-  let sheet=f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
+  if(f.k==='breathless')i=f.st==='wind'?(f.t<26?4:5):Math.abs(f.vx)>.12?Math.floor(f.anim||0)%4:0;if(f.k==='snowling')i=f.dead?10:{coil:7,hop:8,lunge:9}[f.st]??6;
+  let sheet=f.k==='breathless'||f.k==='snowling'?'frost':f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
   let x=f.x,y=f.y+1;if(f.st==='wake'||f.st==='coil')x+=Math.sin(G.t*2)*1.4;
   if(f.dead){o.flash=null;x+=dying(f,o,Math.min(1,f.dead/(POP[f.k]||1)),g)}
   if(o.mid)y-=9;spr(g,sheet,i,x,y,o);drawFlies(g,f)}
 function drawFlies(g,f){if(!f.foul||f.dead)return;const n=f.boss?7:4;for(let i=0;i<n;i++){const a=G.t*(.09+i*.013)+i*2.1;spr(g,'fx',12+((G.t+i)>>1)%2,f.x+Math.cos(a)*(f.w*.7+6),f.y-f.h*.6+Math.sin(a*1.7)*f.h*.4,{mid:1,s:.95,flip:Math.sin(a)>0})}}
 // ---- enemy projectiles
 G.bolts=[];
-function boltStep(){const p=G.hero,B=G.bolts;let n=0;for(const b of B){b.life--;b.t=(b.t||0)+1;b.vy+=b.g||0;b.x+=b.vx;b.y+=b.vy;if(b.wave!=null)b.y=b.y0+Math.sin(b.t*.07+b.wave)*9;let end=b.life<=0;
+function boltStep(){const p=G.hero,B=G.bolts;let n=0;for(const b of B){b.life--;b.t=(b.t||0)+1;if(b.step){if(!b.step(b)&&b.life>0)B[n++]=b;continue} // looks after itself, see js/pass.js
+    b.vy+=b.g||0;b.x+=b.vx;b.y+=b.vy;if(b.wave!=null)b.y=b.y0+Math.sin(b.t*.07+b.wave)*9;let end=b.life<=0;
     if(b.k==='bolt'){if(b.t===b.tell){Snd.play('zap');G.shake=Math.max(G.shake,5)}if(b.t>=b.tell&&b.t<b.tell+14&&Math.abs(p.x-b.x)<15+p.w/2&&p.y>b.y-210)hurtHero(b.dmg,b.x)}
     else{if(b.k==='wave'){if(solidAt(b.x+sgn(b.vx)*6,b.y-8)||!hard(tile(Math.floor(b.x/T),Math.floor((b.y+3)/T))))end=true}
       else if(solidAt(b.x,b.y)&&b.k!=='orb'){end=true;for(let i=0;i<(b.k==='pail'?7:1);i++)part({c:b.k==='pail'?'#bfeaff':'#d9d2b8',r:2,x:b.x,y:b.y,vx:b.k==='pail'?rnd(-2,2):0,vy:b.k==='pail'?rnd(-2.4,0):0,g:b.k==='pail'?.18:0,life:b.k==='pail'?22:12})}
       const cy=b.k==='wave'?b.y-10:b.y;if(Math.abs(p.x-b.x)<p.w/2+b.r&&cy>p.y-p.h-b.r&&cy<p.y+b.r){if(!p.inv||p.dash&&!p.saved){hurtHero(b.dmg,b.x);end=b.k!=='wave'||end}}}
     if(!end)B[n++]=b}B.length=n}
-function drawBolts(g){for(const b of G.bolts){
+function drawBolts(g){for(const b of G.bolts){if(b.draw){b.draw(g,b);continue}
   if(b.k==='bone')spr(g,'fx',14,b.x,b.y,{mid:1,rot:b.t*.35});
   if(b.k==='pail'){for(let i=0;i<4;i++){g.fillStyle=i?'rgba(130,210,255,.85)':'#e8fbff';g.beginPath();g.arc(b.x-b.vx*i*1.3+Math.sin(b.t*.5+i)*2,b.y-b.vy*i*1.3,5.4-i*1.1,0,7);g.fill()}}
   if(b.k==='orb'){glow(g,b.x,b.y,22,'rgba(255,30,50,.8)',.6);spr(g,'fx',15,b.x,b.y,{mid:1,rot:b.t*.12,s:.85+Math.sin(b.t*.4)*.1})}

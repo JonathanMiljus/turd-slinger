@@ -18,7 +18,8 @@ const Ledger={KEY:'turdslinger.ledger.v1',d:{kills:{},slung:0,supers:0,reck:0,fl
 const DAYS=[
   ['thrall','Thralls','enemy',0,'Woke expecting a Tuesday.'],['bat','Bats','enemy',7,'Slept upside down. It did not help.'],['skeleton','Skeletons','enemy',12,'He had nothing left inside him. Now he does.'],
   ['gargoyle','Gargoyles','enemy',18,'Held the same expression for nine hundred years.'],['choir','The Choir','vesper',0,'They held it as long as they could.'],['attendant','Attendants','vesper',6,'Brought a bucket. Right idea, wrong size.'],
-  ['frankula','Frankula','frank',0,'Asked if it was food. It was too late to tell him.'],['dracenstein','Dracenstein','drac',0,'Had a cape made for the occasion.'],['countess','The Countess','countess',0,'Spotless for four hundred years. Then he visited.']];
+  ['frankula','Frankula','frank',0,'Asked if it was food. It was too late to tell him.'],['dracenstein','Dracenstein','drac',0,'Had a cape made for the occasion.'],['countess','The Countess','countess',0,'Spotless for four hundred years. Then he visited.'],
+  ['breathless','The Breathless','frost',0,'Held it for a thousand winters. It was only air.'],['snowling','Snowlings','frost',6,'Somebody built him for fun.'],['snowman','The Snowman','snowman',0,'Sucked it in for a thousand years. Then he let it out.']];
 const LORE={
   sling:{f:['One lump, thrown straight. It costs nothing.','Two lumps, side by side.','Three. They follow people home, and pass through the first one.'],s:'One long stream. Steer it.'},
   spatter:{f:['Five lumps, short and wide. What lands on the floor slows the dead.','Seven lumps, just as rude.','Nine, and each one bursts.'],s:'The floor answers. A wave carries off whoever is standing there.',lost:'Lost in the sewer. Nobody has asked for it back.'},
@@ -31,14 +32,14 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   go(tab,first){const o=['map','spells','ledger','options','controls'];if(!first&&tab!==this.tab){const n=el('leafturn');n.className='';void n.offsetWidth;n.className=o.indexOf(tab)>o.indexOf(this.tab)?'fwd':'back';Snd.play('page');this.spat()}
     this.tab=tab;for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}for(const n of document.querySelectorAll('[data-leaf]'))n.hidden=n.dataset.leaf!==tab;
     if(tab==='map')this.map();if(tab==='spells')this.spells();if(tab==='ledger')this.ledger();if(tab==='options')this.options();if(tab==='controls')this.controls();this.foot()},
-  foot(){const s=G.save;el('pfoot').textContent=[s.ch===2?`Depth ${s.depth} · halls of ${Descent.letters(s.seed)}`:s.ch===3?'Chapter III':'Chapter I',...(s.ch===2?[]:[UI.clock(G.time)]),`${s.deaths} ${s.deaths===1?'death':'deaths'}`].join(' · ')},
+  foot(){const s=G.save;el('pfoot').textContent=[s.ch===2?`Depth ${s.depth} · halls of ${Descent.letters(s.seed)}`:s.ch===4?'Chapter IV':s.ch===3?'Chapter III':'Chapter I',...(s.ch===2?[]:[UI.clock(G.time)]),`${s.deaths} ${s.deaths===1?'death':'deaths'}`].join(' · ')},
 
   // ---- MAP. Drawn once in ink onto IMG.ink, then panned and zoomed.
-  goal(){const s=G.save;if(G.arena)return 'Finish this first.';if(LEVEL.id===3)return s.done?'The cat is safe.':'Somebody in this house has the cat.';
+  goal(){const s=G.save;if(G.arena)return 'Finish this first.';if(LEVEL.id===4)return s.done?'The pass is open.':s.cp===2?'Somebody very large is holding something in.':'Get nine hundred cats over the mountain.';if(LEVEL.id===3)return s.done?'The cat is safe.':'Somebody in this house has the cat.';
     if(LEVEL.id===2)return Descent.beaten?'The way down is open.':bossAt(s.depth)?'The brothers are at the end of this hall.':'Find the way down.';
     return s.done?'The cat is safe.':!s.boss1?(s.gas?'Frankula is in the courtyard, to the east.':'Something is glowing down in the sewer.'):!s.weight?'Take what Frankula was standing on.':'The cat is in the laboratory, behind cracked stone.'},
   ink(){const K=8,W=LEVEL.w,c=IMG.ink||(IMG.ink=document.createElement('canvas'));c.width=W*K;c.height=LH*K;const g=c.getContext('2d'),seen=(x,y)=>G.seen.has((y>>3)*50+(x>>3)),at=(x,y)=>x<0||y<0||x>=W||y>=LH?1:map[y*LW+x],rock=t=>t===1||t===3||t===6,h=(x,y,n=0)=>((x*73856093^y*19349663^n*83492791)>>>0)%997/997;
-    const wash={road:'#4d5f96',sewer:'#5e7d2c',lab:'#93304a',deep:LEVEL.id===3?'#5b3a7a':['#5e7d2c','#93304a','#4d6f96','#5b3a7a'][stratum(G.save.depth||1)]};this.box=[1e9,1e9,0,0];
+    const wash={road:'#4d5f96',sewer:'#5e7d2c',lab:'#93304a',deep:LEVEL.id===4?'#6f93b8':LEVEL.id===3?'#5b3a7a':['#5e7d2c','#93304a','#4d6f96','#5b3a7a'][stratum(G.save.depth||1)]};this.box=[1e9,1e9,0,0];
     for(let y=0;y<LH;y++)for(let x=0;x<W;x++){if(!seen(x,y))continue;const t=at(x,y);if(rock(t)&&t!==3)continue;const b=this.box;b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x+1);b[3]=Math.max(b[3],y+1);
       g.globalAlpha=.3;g.fillStyle=t===5?'#2b86b8':wash[zoneAt(x*T+8,y*T+8)];g.fillRect(x*K,y*K,K,K);g.globalAlpha=1;
       if(t===3){g.strokeStyle='#a3182c';g.lineWidth=1.6;g.beginPath();g.moveTo(x*K,y*K+K*h(x,y));g.lineTo(x*K+K*.5,y*K+K*h(x,y,1));g.lineTo(x*K+K,y*K+K*h(x,y,2));g.stroke()}
@@ -84,7 +85,7 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   // ---- LEDGER
   ledger(){const n=Ledger.days(),d=Ledger.d,N=v=>Math.round(v).toLocaleString('en-US');el('ldays').textContent=N(n);el('ldayw').textContent=n===1?'day ruined':'days ruined';
     el('lstats').innerHTML=[['Slung',N(d.slung)+' lb'],['Supers',N(d.supers)],['Reckonings',N(d.reck)],['Flushes',N(d.flushes)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-    const box=el('lcats'),C=[...LEVEL.cats.map(c=>c.f),...(LEVEL.id===1?[7]:[])];box.innerHTML='';C.forEach((f,i)=>{const c=document.createElement('canvas');c.width=60;c.height=64;c.className=G.save.cats>>i&1?'':'gone';UI.icon(c,'prop',f);box.append(c)});el('lcatn').textContent=G.save.ch===2?`Strays here, ${bits(G.save.cats)} of ${C.length}. ${G.save.strays} in all.`:`Strays, ${bits(G.save.cats)} of ${C.length}`;
+    const box=el('lcats'),C=[...LEVEL.cats.map(c=>c.f),...(LEVEL.id===1?[7]:[])];box.innerHTML='';C.forEach((f,i)=>{const c=document.createElement('canvas');c.width=60;c.height=64;c.className=G.save.cats>>i&1?'':'gone';f===7?UI.icon(c,'calico',7):UI.icon(c,'prop',f);box.append(c)});el('lcatn').textContent=G.save.ch===2?`Strays here, ${bits(G.save.cats)} of ${C.length}. ${G.save.strays} in all.`:`Strays, ${bits(G.save.cats)} of ${C.length}`;
     const L=el('lnames');L.innerHTML='';for(const[k,name,sh,f]of DAYS){const q=d.kills[k]||0,b=document.createElement('button');b.className='name'+(q?'':' unmet')+(this.day===k?' sel':'');b.dataset.day=k;b.innerHTML=`<canvas width="150" height="120"></canvas><small>${q?N(q):'?'}</small>`;b.setAttribute('aria-label',q?`${name}, ${q}`:'Not met yet');L.append(b);const c=b.firstChild,g=c.getContext('2d'),[,,w,h,ax]=FRAMES[sh][f],s=Math.min(144/w,116/h)*2;spr(g,sh,f,75+(ax-w/2)*s/2,119,{s,flash:q?0:'#3a2418'})}
     const r=DAYS.find(q=>q[0]===this.day),c=d.kills[this.day]||0;el('lwho').textContent=c?r[1]:'Not met yet';el('lline').textContent=c?r[4]:'Their day is written down. It has not come.'},
 

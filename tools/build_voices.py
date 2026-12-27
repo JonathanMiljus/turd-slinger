@@ -1,5 +1,5 @@
 """Lines spoken over play: cuts the raw takes into one small file per line, assets/say/<id>.mp3, and writes VOICES in js/barks.js.
-Run: python3 tools/build_voices.py RAW_DIR   (only when lines change; needs ffmpeg and numpy)
+Run: python3 tools/build_voices.py RAW_DIR [take ...]   (naming takes cuts only those; only when lines change; needs ffmpeg and numpy)
 Each take holds several lines separated by long pauses. TAKES lists their ids in spoken order. New take: add a row, then use the ids in js/barks.js."""
 import sys,os,re,json,subprocess
 import numpy as np
@@ -7,7 +7,7 @@ RAW=sys.argv[1] if len(sys.argv)>1 else '.';HERE=os.path.dirname(os.path.dirname
 TAKES={'hero_torrent':'t1 t2 t3 t4 t5 t6 t7','hero_tide':'b1 b2 b3 b4 b5 b6','hero_monolith':'m1 m2 m3 m4 m5 m6 m7','hero_reckoning':'r2 r3 r4 r5 r6 r7',
  'frankula_a':'f1 f2 f3 f4 f5 f6 f7 f8','frankula_b':'f9 f10 f11 f12 f13 f14 f15 f16 f17 f18','dracenstein_a':'d1 d2 d3 d4 d5 d6 d7 d8 d9','dracenstein_b':'d10 d11 d12 d13 d14 d15 d16 d17 d18 d19',
  'countess_a':'c1 c2 c3 c4 c5 c6 c7 c8 c9','countess_b':'c10 c11 c12 c13 c14 c15 c16','hero_vespers':'h1 h2 h3 h4 h5 h6 h7 h8 h9',
- 'frankula_empty':'f8 - -'}   # a later take replaces an earlier line; - is a spare reading
+ 'frankula_empty':'f8 - -','hero_pass':'w1 w2 w3 w4 w5 n1 n2 n3 n4 n5 n6','snowman_fight':'s1 s2 s3 s4 s5 s6 s7 s8 s9'}   # a later take replaces an earlier line; - is a spare reading
 def load(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
 def pieces(a,n):
     """the n-1 longest silences are the seams"""
@@ -19,12 +19,13 @@ def save(k,c):
     r=np.sqrt((c[np.abs(c)>.01]**2).mean());c=c*min(.115/r,.93/np.abs(c).max());c[:200]*=np.linspace(0,1,200);c[-900:]*=np.linspace(1,0,900)
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','72k',f'{HERE}/assets/say/{k}.mp3'],input=np.pad(c,(900,2200)).astype(np.float32).tobytes(),check=True)
 if __name__=='__main__':
-    clips={'r1':load(f'{HERE}/assets/vo_day.mp3')}
+    ONLY=sys.argv[2:];clips={} if ONLY else {'r1':load(f'{HERE}/assets/vo_day.mp3')}
     for t,ids in TAKES.items():
+        if ONLY and t not in ONLY: continue
         print(t);ids=ids.split();P=pieces(load(f'{RAW}/{t}.mp3'),len(ids))
         for k,p in zip(ids,P):
             if k!='-': clips[k]=p
-    V={};os.makedirs(f'{HERE}/assets/say',exist_ok=True)
+    p=f'{HERE}/js/barks.js';V=json.loads(re.search(r'const VOICES=(\{.*?\});',open(p,encoding='utf8').read(),re.S)[1]) if ONLY else {};os.makedirs(f'{HERE}/assets/say',exist_ok=True)
     for k,c in clips.items():
         save(k,c);V[k]=round(len(c)/SR+.07,2)
     p=f'{HERE}/js/barks.js';s=open(p,encoding='utf8').read();s=re.sub(r'const VOICES=\{.*?\};','const VOICES='+json.dumps(V,separators=(',',':'))+';',s,count=1,flags=re.S);open(p,'w',encoding='utf8').write(s);print(len(V),'lines')
