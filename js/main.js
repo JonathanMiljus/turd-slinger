@@ -13,7 +13,7 @@ function start(s,fresh){G.save=s;UI.ch=s.ch||1;if(s.ch===3)return Vespers.start(
 function opening(lines,done){let n=0;const go=()=>Snd.has(lines)||++n>30?UI.talk(lines,done):after(6,go);after(30,go)}
 function startDescent(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.duck(1);Descent.enter();Save.write()}
 function reset(){const s=G.save;map.set(BASE_MAP);dirty();LEVEL.walls.forEach((w,i)=>{if(s.walls>>i&1)breakWall(i,true)});timers.length=0;
-  Object.assign(G,{stop:0,froze:-99,shots:[],parts:[],puddles:[],arena:null,boss:null,reck:null,rain:null,shake:0,flash:0,hinted:G.hinted||{}});G.bolts.length=0;G.decals.length=0;G.motes.length=0;G.lens.length=0;G.curls.length=0;G.tides.length=0;G.mono=null;G.sup=null;G.cut=null;UI.full=null;Bark.clear();for(const a of LEVEL.ambush||[])a.done=0;el('talk').hidden=true;document.body.classList.remove('cut');UI.boss(null);UI.caption('');UI.say('');In.clear();
+  Object.assign(G,{stop:0,froze:-99,shots:[],parts:[],puddles:[],arena:null,boss:null,reck:null,rain:null,shake:0,flash:0,hinted:G.hinted||{}});G.bolts.length=0;G.decals.length=0;G.motes.length=0;G.lens.length=0;G.gibs.length=0;G.gush.length=0;G.tides.length=0;G.mono=null;G.sup=null;G.cut=null;UI.full=null;Bark.clear();for(const a of LEVEL.ambush||[])a.done=0;el('talk').hidden=true;document.body.classList.remove('cut');UI.boss(null);UI.caption('');UI.say('');In.clear();
   G.hero=makeHero(s);G.lastCp=s.cp;G.foes=crowd(LEVEL.enemies).map(e=>makeFoe(e));
   G.movers=LEVEL.movers.map(m=>({...m,x0:m.x*T+m.w*8,x:m.x*T+m.w*8,y:m.y*T,w:m.w*T,rx:m.dx*T,dx:0}));
   G.snuffed=0;G.items=[];LEVEL.cats.forEach((c,i)=>{if(!(s.cats>>i&1))G.items.push({k:'cat',i,f:c.f,x:c.x*T+8,y:c.y*T,t:i*40})});LEVEL.vials.forEach((v,j)=>{const i=v.id??j;if(!(s.vials>>i&1))G.items.push({k:'vial',i,x:v.x*T+8,y:v.y*T,t:0})});
@@ -37,7 +37,7 @@ function sanctumStep(){const p=G.hero;G.near=-1;if(p.dead||G.arena)return;LEVEL.
 function tick(){if(G.stop>0){G.stop--;stepParts();return}G.t++;const p=G.hero;if(!G.cut&&!p.dead)G.time+=1/60;In.tick();timerStep();UI.talkStep();Bark.step();if(G.fade)G.fade--;
   if(G.reck){reckStep();if(G.reck&&G.reck.t<196){stepParts();if(G.shake)G.shake*=.9;return}}
   for(const m of G.movers){const o=m.x;m.x=m.x0+m.rx*(.5-.5*Math.cos(G.t/m.p*6.283));m.dx=m.x-o}
-  heroStep();superStep();if(G.mode!=='play'||G.hero!==p)return;shotStep();foeStep();boltStep();itemStep();stepParts();curlStep();moteStep();sanctumStep();if(LEVEL.id>1)Descent.step();if(LEVEL.dark)Vespers.weather();
+  heroStep();superStep();if(G.mode!=='play'||G.hero!==p)return;shotStep();foeStep();boltStep();itemStep();stepParts();gibStep();moteStep();sanctumStep();if(LEVEL.id>1)Descent.step();if(LEVEL.dark)Vespers.weather();
   for(const q of G.puddles)q.t--;G.puddles=G.puddles.filter(q=>q.t>0);
   Story.check();if(G.hero!==p)return;camera();if(G.shake>.3)G.shake*=.88;else G.shake=0;if(G.flash)G.flash--;
   const z=zoneAt(p.x,p.y-20);for(const k of['sewer','lab','deep'])G.zoneMix[k]=clamp(G.zoneMix[k]+(z===k?.05:-.05),0,1);G.zoneMix.road=G.zoneMix.sewer>=1||G.zoneMix.lab>=1||G.zoneMix.deep>=1?0:1;
@@ -65,7 +65,7 @@ function draw(){const g=cx,c=G.cam;g.setTransform(2,0,0,2,0,0);g.imageSmoothingE
   if(G.reck&&G.reck.t<196){const r=G.reck,w=r.who||G.hero,k=Math.min(1,r.t/50),e=1-(1-k)**3,ty=w.y-(w.h||40)*.86,tx2=w.x+(w.face||1)*(w.boss?8:4);const fx=tx2+Math.sin(r.t*.35)*60*(1-e)+(1-e)*120,fy=ty-(1-e)*70+Math.cos(r.t*.5)*20*(1-e);spr(g,'fx',k<1?12+(r.t>>1)%2:13,fx,fy,{mid:1,s:1.5})}
   drawShots(g);drawSupers(g);
   if(G.rain)for(const d of G.rain){rope(g,[0,1,2,3,4,5].map(i=>[d.x-d.vx*i*.8+Math.sin(G.t*.5+i+d.r)*i*.5,d.y-d.vy*i*.8]),d.big?15:8);spr(g,'fx',d.i===0?1:d.i,d.x,d.y,{mid:1,rot:d.r,s:d.big?1.7:1.6})}
-  drawParts(g);drawCurls(g);drawMotes(g);
+  drawGibs(g);drawParts(g);drawMotes(g);
   for(const[f,x,y]of LEVEL.decor)if(f===2&&Math.abs(x*T-c.x-G.view/2)<G.view/2+70)glow(g,x*T+8,y*T-72,46,'rgba(255,170,70,.75)',.42+Math.sin(G.t*.13+x)*.05);
   g.restore();if(LEVEL.dark)drawDark(g);drawLight(g);drawLens(g);if(G.flash){g.fillStyle=`rgba(190,10,30,${G.flash*.055})`;g.fillRect(0,0,G.view,VH)}
   if(G.fade){g.fillStyle=`rgba(4,2,10,${Math.min(1,G.fade/30)})`;g.fillRect(0,0,G.view,VH)}
@@ -73,5 +73,5 @@ function draw(){const g=cx,c=G.cam;g.setTransform(2,0,0,2,0,0);g.imageSmoothingE
 let last=0,acc=0;
 function loop(n){requestAnimationFrame(loop);const d=Math.min(100,n-last);last=n;if(G.mode==='pause'){Pause.frame();return}if(G.mode!=='play'||G.manual)return;acc+=d;let k=0;while(acc>=1000/60&&k<5){tick();acc-=1000/60;k++;if(G.mode!=='play')break}if(k===5)acc=0;if(G.hero){draw();UI.hud()}}
 (async()=>{In.bindTouch();wire();document.body.classList.toggle('touch',In.touch);layout();addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
-  const L=['atlas','stone','sky','aqueduct','sewer','lab','log','guts','porcelain','atlas2','dusk','ui/drips','ui/splat','ui/print','face_slinger','face_frankula','face_dracenstein','face_countess'];let n=0;try{await loadImages(L,()=>{n++;el('bar').style.width=n/L.length*100+'%'})}catch(e){el('loadmsg').textContent='Some art did not load. Reload the page.';return}
+  const L=['atlas','stone','sky','aqueduct','sewer','lab','log','guts','porcelain','atlas2','dusk','ui/drips','ui/splat','ui/print','face_slinger','face_frankula','face_dracenstein','face_countess','gore'];let n=0;try{await loadImages(L,()=>{n++;el('bar').style.width=n/L.length*100+'%'})}catch(e){el('loadmsg').textContent='Some art did not load. Reload the page.';return}
   for(const[id,s,i]of[['caticon','prop',8]])UI.icon(el(id),s,i);let ch=1;try{ch=+localStorage.getItem('turdslinger.last')||1}catch(e){}await Promise.race([Snd.load('title.mp3'),new Promise(r=>setTimeout(r,4000))]);UI.opening();requestAnimationFrame(loop);Snd.rest(ch).catch(()=>{})})();

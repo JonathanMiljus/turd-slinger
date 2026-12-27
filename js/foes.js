@@ -15,11 +15,12 @@ function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;d/=Diff().hp; // 
   const m=f.foul?1.6:1;f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5)*(LEVEL.gold||1))}
   if(!f.boss&&f.k!=='gargoyle')f.vx+=clamp(vx,-1,1)*.9;
   if(!f.foul){f.soil+=soil;if(f.soil>=f.soilMax){f.soil=f.soilMax;f.foul=f.boss?130:260;Snd.play('full');float(f.x,f.y-f.h-10,'BEFOULED','#c8ff5a');if(f.boss){freeze(9);orbs(f.x,f.y-f.h/2,BOSS_ORBS)}f.onFoul&&f.onFoul()}}
-  if(f.hp<=0){f.hp=0;if(f.boss){freeze(16);Ledger.kill(f.k);flourish(f.x,f.y-f.h*.55,2.2,10)}f.onDeath?f.onDeath():killFoe(f)}}
-function killFoe(f){freeze(f.k==='gargoyle'?5:3);Ledger.kill(f.k);orbs(f.x,f.y-f.h*.55,Math.round((ORBS[f.k]||14)*(f.elite?1.5:1)*(f.foul?2:1)));flourish(f.x,f.y-f.h*.55,f.k==='gargoyle'?1.25:f.k==='bat'?.7:1);if(LEVEL.id>1)Descent.ruin(f);f.dead=1;f.t=0;f.vy=f.fly?-1:-2;f.vx=-f.face*.8;Snd.play('kill');splat(f.x,f.y-f.h/2,14,true,f.k==='gargoyle'||f.k==='skeleton'?0:18);stain(f.x,f.y-f.h*.5,false,1.3);if(!f.fly)stain(f.x,f.y+1,true,1.9);if(f.k==='gargoyle')rubble(f.x,f.y-20,10);if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
+  if(f.hp<=0){f.hp=0;if(f.boss){freeze(16);Ledger.kill(f.k);undone(f)}else f.over=d*m>=20;f.onDeath?f.onDeath():killFoe(f)}}
+// The body gets a moment to know it, then burst() in js/gore.js takes it apart its own way.
+function killFoe(f){freeze(f.k==='gargoyle'?5:3);Ledger.kill(f.k);if(LEVEL.id>1)Descent.ruin(f);f.dead=1;f.t=0;f.vy=0;f.vx=sgn(f.x-G.hero.x)*(f.over?1.4:.6);Snd.play('kill');if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
 function foeStep(){const p=G.hero;
   for(const f of G.foes){f.t++;if(f.flash)f.flash--;
-    if(f.dead){f.vx*=.92;f.vy+=.3;if(f.dead<90||f.boss)moveBody(f);f.dead++;continue}
+    if(f.dead){f.vx*=.92;f.vy+=.3;if(!f.thru||f.boss)moveBody(f);if(!f.boss&&f.dead===(POP[f.k]||1))burst(f);f.dead++;continue}
     if(f.foul){f.foul--;if(!f.foul)f.soil=0;if(f.t%26===0)part({c:'#5a3714',r:1.6,x:f.x+rnd(-f.w/2,f.w/2),y:f.y-rnd(4,f.h),vy:.4,g:.1,life:24})}else if(f.soil&&f.t%8===0&&G.t-(f.hitT||0)>150)f.soil=Math.max(0,f.soil-1);
     if(f.boss){f.step();}
     else{if(Math.abs(f.x-G.cam.x-G.view/2)>G.view/2+150||Math.abs(f.y-G.cam.y-VH/2)>VH/2+120)continue;AI[f.k](f,p);
@@ -27,7 +28,7 @@ function foeStep(){const p=G.hero;
       const vx=f.vx;f.vx*=slow;if(f.thru){f.x+=f.vx;f.y+=f.vy}else moveBody(f);if(STRIDE[f.k]&&f.ground)f.anim=(f.anim||0)+Math.abs(f.vx)/STRIDE[f.k]*6;if(!f.wall)f.vx=vx}
     if(!f.ghost&&!p.dead&&!f.harmless&&f.st!=='wait'&&boxHit({x:f.x,y:f.y-2,w:f.w*.8,h:f.h*.85},p))hurtHero(f.dmg,f.x,false,f);
   }
-  G.foes=G.foes.filter(f=>!(f.dead>80&&!f.boss));
+  G.foes=G.foes.filter(f=>!(!f.boss&&f.dead>(POP[f.k]||1)));
 }
 const near=(f,p,dx,dy)=>Math.abs(p.x-f.x)<dx&&Math.abs(p.y-f.y)<dy;
 const edgeAhead=f=>{const x=f.x+f.face*(f.w/2+4);const t=tile(Math.floor(x/T),Math.floor((f.y+4)/T));return !(hard(t)||t===2)};
@@ -68,8 +69,8 @@ function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(
   if(f.k==='choir')i=f.st==='sing'?(f.t<18?3:4):(a>>4)%3;if(f.k==='attendant')i=6+(f.st==='wind'?(f.t<24?3:4):Math.abs(f.vx)>.2?1+((a>>3)&1):0);
   let sheet=f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
   let x=f.x,y=f.y+1;if(f.st==='wake'||f.st==='coil')x+=Math.sin(G.t*2)*1.4;
-  if(f.dead){i={thrall:5,bat:11,skeleton:17,gargoyle:23,choir:5,attendant:11}[f.k];o.a=clamp((80-f.dead)/30,0,1);o.flash=null}
-  if(o.mid)y-=9;spr(g,f.dead&&sheet==='shamble'?'enemy':sheet,i,x,y,o);drawFlies(g,f)}
+  if(f.dead){o.flash=null;x+=dying(f,o,Math.min(1,f.dead/(POP[f.k]||1)),g)}
+  if(o.mid)y-=9;spr(g,sheet,i,x,y,o);drawFlies(g,f)}
 function drawFlies(g,f){if(!f.foul||f.dead)return;const n=f.boss?7:4;for(let i=0;i<n;i++){const a=G.t*(.09+i*.013)+i*2.1;spr(g,'fx',12+((G.t+i)>>1)%2,f.x+Math.cos(a)*(f.w*.7+6),f.y-f.h*.6+Math.sin(a*1.7)*f.h*.4,{mid:1,s:.95,flip:Math.sin(a)>0})}}
 // ---- enemy projectiles
 G.bolts=[];

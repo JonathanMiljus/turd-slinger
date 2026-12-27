@@ -68,7 +68,8 @@ function freeze(n){if(G.reck||!Opt.shake||n<7&&G.t-(G.froze||-99)<16)return;G.st
 function part(o){if(G.parts.length<460)G.parts.push(Object.assign({vx:0,vy:0,g:0,t:0,life:30,s:1,rot:0,vr:0},o))}
 // ---- filth: chunks, bile, maggots, blood, and stains that stay
 const DUNG=['#6b4218','#4a2b0e','#2e1a08','#7d5220'],BILE=['#b98a2c','#d0a63e','#8f6a1e'];
-const splat=(x,y,n=5,big,blood)=>{part({sheet:'fx',i:big?5:4,x,y,life:big?20:14,s:big?1.7:1.25,rot:rnd(0,6),mid:1});
+const splat=(x,y,n=5,big,blood)=>{part(big?{burst:1,x,y,life:13,s:.17,rot:rnd(0,6)}:{sheet:'fx',i:4,x,y,life:12,s:.85,rot:rnd(0,6),mid:1}); // never the star with long arms: blown up, it looked like tentacles
+
   for(let i=0;i<n*2;i++)part({c:DUNG[i%4],r:rnd(1.2,big?4.6:3),x,y,vx:rnd(-3.6,3.6),vy:rnd(-4.6,.6),g:.24,life:rnd(22,48),chunk:1});
   for(let i=0;i<n;i++)part({c:BILE[i%3],r:rnd(1,2.2),x,y,vx:rnd(-4.4,4.4),vy:rnd(-5,0),g:.22,life:rnd(16,36),drop:1});
   if(big||Math.random()<.4)for(let i=0;i<(big?4:1);i++)part({maggot:1,x,y,vx:rnd(-2,2),vy:rnd(-4,-1),g:.2,life:rnd(40,70),rot:rnd(0,6),vr:rnd(-.3,.3)});
@@ -84,14 +85,6 @@ function drawDecals(g){for(const d of G.decals){if(G.mode==='play')d.t--;const m
   if(m<1)glow(g,d.x,d.y,20*d.s,'rgba(130,255,80,.7)',Math.sin(m*3.14)*.5);
   g.save();g.translate(d.x,d.y+(d.floor?0:(1-e)*12));g.scale(d.floor?1+(1-e)*.25:.55+e*.45,d.floor?.38*e+.01:e*.8+.2);spr(g,'fx',d.i,0,0,{mid:1,rot:d.rot,s:d.s,a:Math.min(.95,e*1.4)});g.restore()}
   G.decals=G.decals.filter(d=>d.t>0)}
-// A death signs itself: curling scrollwork of filth and blood whips out of the body, holds for a breath, then falls apart. Never longer than half a second.
-G.curls=[];const CURL=30;
-const flourish=(x,y,s=1,n=6)=>{if(!Opt.gore||G.curls.length>40)return;part({burst:1,x,y,life:16,s:.42*s,rot:rnd(0,6)});const tilt=rnd(-.16,.16); // mirrored pairs, fanned upward like the ornament on a page
-  for(let i=0;i<n;i++){const d=i%2?1:-1,j=i>>1;G.curls.push({x,y,t:-j*2,a:-Math.PI/2+tilt+d*[.3,1.02,1.72,.66,1.4][j%5],d,l:[58,50,36,42,30][j%5]*s*rnd(.92,1.1),w:[6.4,5.4,4.6,4.4,4][j%5]*Math.sqrt(s),red:j%3===1})}};
-function curlPts(c){const k=1-(1-clamp(c.t/11,0,1))**3,n=15,P=[];let x=c.x,y=c.y,a=c.a;const st=c.l*k/9;for(let i=0;i<n;i++){P.push([x,y]);const q=i/n;a+=c.d*(q<.42?-.07:.1+q*q*1.05);x+=Math.cos(a)*st*(1.15-q*.75);y+=Math.sin(a)*st*(1.15-q*.75)+(c.t>18?(c.t-18)*.02*i:0)}return P}
-function curlStep(){for(const c of G.curls){c.t++;if(c.t===22)for(const[i,q]of curlPts(c).entries())if(i%3===2)part({c:c.red?'#7d0a16':DUNG[i%4],r:rnd(1.3,2.8),x:q[0],y:q[1],vx:rnd(-.8,.8),vy:rnd(-1.2,.4),g:.24,life:rnd(16,28),[c.red?'drop':'chunk']:1})}G.curls=G.curls.filter(c=>c.t<CURL)}
-function drawCurls(g){for(const c of G.curls){if(c.t<1)continue;const P=curlPts(c),e=c.t<20?1:clamp((CURL-c.t)/10,0,1),n=P.length;g.lineCap=g.lineJoin='round';for(const[col,k,o]of c.red?[['#24040a',1.4,0],['#8d0f1f',1,0],['#e2455a',.24,-1]]:[['#1d0f04',1.4,0],['#5a3512',1,0],['#a87a2a',.3,-1]]){g.strokeStyle=col;for(let i=1;i<n;i++){g.lineWidth=Math.max(.5,c.w*k*e*(1-i/n*.72));g.beginPath();g.moveTo(P[i-1][0],P[i-1][1]+o);g.lineTo(P[i][0],P[i][1]+o);g.stroke()}}
-  const q=P[n-1];g.fillStyle=c.red?'#8d0f1f':'#5a3512';g.beginPath();g.arc(q[0],q[1],c.w*.62*e,0,7);g.fill()}}
 // Bile let out of the dead. The orbs burst from the body, hang for a moment, then fly home. One orb is one bile.
 G.motes=[];
 const orbs=(x,y,n)=>{for(n=Math.min(n,160-G.motes.length);n>0;n--){const a=rnd(0,6.283),v=rnd(1.2,4.2);G.motes.push({x:x+rnd(-5,5),y:y+rnd(-8,8),vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,t:-rnd(0,9)|0})}};
