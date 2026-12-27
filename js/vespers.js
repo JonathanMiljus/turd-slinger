@@ -4,11 +4,11 @@ const VESPERS={id:3,dark:.93,music:'vespers',music2:'dread',bossMusic:'countess'
   pool:['choir','attendant','choir','bat','attendant'],boss:'countess',strays:6,carved:['Shoes.','Nine to a cage. See that they are counted.','She was twenty. Then she was four hundred.'],
   plan1:['hall','gallery','up','vault','gallery'],plan2:['ambush','down','gallery','climb','vault','gallery']};
 const V3={
-  open:[['','He woke because it was quiet. No small bell, anywhere in the road.'],[S,'They took the cat.','h1'],['','One glove print on the milk dish. White thread. No dust at all.'],[S,'Somebody clean.','h2']],
+  open:[['','He woke because it was quiet. No small bell, anywhere in the road.'],[S,'They took the cat.','h1'],['','One glove print on the milk dish. White thread. No dust at all.',0,'dish'],[S,'Somebody clean.','h2']],
   mid:[['countess','You are tracking it in.','c10'],[S,'That’s the idea.','h3'],['countess','There are nine hundred lives in this house, magician, and not one of them is mine.','c11']],
   meet:[['countess','I am the Countess Cloaca. You will have noticed that nothing here smells.','c12'],[S,'I’m here about the cat.','h4'],['countess','A cat has nine lives. I have had none since I was twenty. I have learned to share.','c13'],[S,'Give it back.','h5'],['countess','It washes, you know. Forty times a day. It is the only decent creature I have met in four hundred years.','c14'],[S,'It also buries things.','h6']],
-  end:[['countess','Four hundred years, and not a mark on me.','c15'],[S,'Everyone gets one.','h7'],['countess','Is it always so warm?','c16'],['','Behind the harpsichord, nine hundred small doors. He opens every one.'],['','The last one has a bell on it.','bell'],[S,'There you are.','h8'],['','The cat considers the Countess, the carpet, and the long walk home. It uses the carpet.','meow'],[S,'Good.','h9'],
-    ['','He starts the walk home. He stops. He looks back.'],['','Nine hundred cats are sitting in the road.'],[S,'No.'],['','They keep sitting there.'],[S,'Mr. Meow Meow. Talk to them.'],['meow','He does not.'],[S,'Fine.']],
+  end:[['countess','Four hundred years, and not a mark on me.','c15',0,'horror'],[S,'Everyone gets one.','h7'],['countess','Is it always so warm?','c16',0,'peace'],['','Behind the harpsichord, nine hundred small doors. He opens every one.',0,'doors'],['','The last one has a bell on it.','bell','opened'],[S,'There you are.','h8'],['','The cat considers the Countess, the carpet, and the long walk home. It uses the carpet.','m_carpet','carpet'],[S,'Good.','h9'],
+    ['','He starts the walk home. He stops. He looks back.'],['','Nine hundred cats are sitting in the road.',0,'road'],[S,'No.',0,'road'],['','They keep sitting there.',0,'road'],[S,'Mr. Meow Meow. Talk to them.',0,'road'],['meow','He does not.','m_no','road','worse'],[S,'Fine.',0,'road']],
 };
 const Vespers={
   fresh(){const c=Save.load(2)||Save.load(1),s=Object.assign(Save.fresh(),{ch:3,spatter:1,gas:1,weight:1,strays:0,ruined:0,heard:0});for(const q of SPELLS)s.xp[q.id]=Math.max(EVOLVE[1],c&&c.xp[q.id]||0);s.vials=(1<<Math.max(2,c?Math.min(4,bits(c.vials)):2))-1;return s},
@@ -19,7 +19,7 @@ const Vespers={
   check(){const s=G.save,p=G.hero;if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V3.mid,()=>Snd.music(LEVEL.music2));return true}},
   boss(A){Story.enter(A);G.snuffed=0;const f=makeCountess((A.x1-8)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V3.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);Snd.music(LEVEL.bossMusic)})},
   down(){const s=G.save;s.ruined++;G.bolts.length=0;UI.boss(null);Snd.music(null);Bark.clear();G.hero.inv=9999;G.snuffed=0;for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);
-    after(150,()=>{Snd.music('dusk');UI.talk(V3.end,()=>{s.done=1;Save.write();G.items.push({k:'cat7',x:G.hero.x+26,y:G.arena.y*T,t:0});G.hero.kneel=9999;Snd.play('meow');Snd.play('bell');after(130,()=>{Snd.music('victory');UI.results()})})})},
+    after(150,()=>{Snd.music('dusk');UI.talk(V3.end,()=>{s.done=1;Save.write();G.items.push({k:'cat7',x:G.hero.x+26,y:G.arena.y*T,t:0});G.hero.kneel=9999;Snd.meow('m_late');Snd.play('bell');after(130,()=>{Snd.music('victory');UI.results()})})})},
   // a storm outside the windows: now and then the whole house shows itself
   weather(){if(G.light)G.light--;if(--G.storm<=0&&!G.cut){G.storm=rnd(620,1300);G.light=calm?0:34;after(24,()=>{Snd.hiss(700,40,2.2,{v:.42});Snd.tone(70,24,1.7,{type:'sine',v:.5})})}},
 };
@@ -69,5 +69,6 @@ function makeCountess(x,y){const A=G.arena,f={k:'countess',name:'COUNTESS CLOACA
       case'stained':f.vx=0;if(f.t%18===0)gas(f.x,f.y-24,.55);if(f.t>126&&!f.foul)next();return;
     }};
   f.draw=g=>{if(f.a<=0)return;const i={stand:0,snuff:4,mist:6,form:6,keys:3,waltz:1+((f.anim|0)&1),slash:f.t<22*k()?4:8,lunge:f.t<24*k()?3:7,moon:5,choir:4,stained:f.t<34?9:10,ruined:f.t<60?10:11}[f.st];const tell=(f.st==='slash'&&f.t<22*k())||(f.st==='lunge'&&f.t<24*k())||(f.st==='waltz'&&f.t<26*k());
-    spr(g,'countess',i,f.x+(tell?Math.sin(G.t*1.7):0),f.y+1+(['keys','moon','choir','snuff'].includes(f.st)?Math.sin(G.t*.08)*2-3:0),{flip:f.face>0,a:f.a,flash:f.flash>1?'rgba(255,255,255,.6)':tell&&G.t%8<4?'rgba(255,60,60,.35)':null,soil:f.soil/f.soilMax})};
+    const gap=f.st==='waltz'&&f.t>=26*k()?12+Math.floor(f.anim*.9)%4:f.st==='lunge'&&i===3?16:f.st==='stained'&&f.t>=34&&f.t<84?17:-1;
+    spr(g,gap<0?'countess':'gaps',gap<0?i:gap,f.x+(tell?Math.sin(G.t*1.7):0),f.y+1+(['keys','moon','choir','snuff'].includes(f.st)?Math.sin(G.t*.08)*2-3:0),{flip:f.face>0,a:f.a,flash:f.flash>1?'rgba(255,255,255,.6)':tell&&G.t%8<4?'rgba(255,60,60,.35)':null,soil:f.soil/f.soilMax})};
   return f}

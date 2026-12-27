@@ -14,21 +14,26 @@ const UI={
   icon(c,sheet,i){const[x,y,w,h]=FRAMES[sheet][i],g=c.getContext('2d'),k=Math.min(c.width/w,c.height/h);g.clearRect(0,0,c.width,c.height);g.drawImage(atlasOf(sheet),x,y,w,h,(c.width-w*k)/2,(c.height-h*k)/2,w*k,h*k)},
   boss(f){this.bossF=f;el('boss').hidden=!f;if(f)this.bossName(f.name)},bossName(s){el('bossname').textContent=s},
   say(s){const n=el('hint');clearTimeout(this.ht);n.textContent=s;n.classList.toggle('on',!!s);if(s)this.ht=setTimeout(()=>n.classList.remove('on'),5200)},
+  // words on screen during play that the narrator also reads. He never talks over a scene, a bark or a boss, and stays quiet until the line is recorded (narrator|exact words)
+  tell(words,shown=words){this.say(shown);this.read(words)},
+  read(words){const id=SAYS['narrator|'+words];if(id&&!G.cut&&!G.boss&&!Bark.cur&&!Snd.vo&&!Snd.pend)Snd.line(id)},
   shout(s){const n=el('shout');n.textContent=s;n.classList.remove('go');void n.offsetWidth;n.classList.add('go')},
   card(a,b,c){const n=el('card');n.innerHTML='';for(const[t,x]of[['small',a],['b',b],['i',c]])if(x){const e=document.createElement(t);e.textContent=x;n.append(e)}n.classList.remove('go');void n.offsetWidth;n.classList.add('go')},
   caption(s){el('caption').textContent=s;el('caption').classList.toggle('on',!!s)},
-  voiceOf:([who,txt,snd])=>snd&&(VOICES[snd]||snd.startsWith('vo_'))?snd:who&&SAYS[who+'|'+txt]||null,
+  voiceOf:([who,txt,snd])=>snd&&(VOICES[snd]||snd.startsWith('vo_'))?snd:SAYS[(who&&who!=='meow'?who:'narrator')+'|'+txt]||null,
   // Scenes play by themselves. Tapping the screen only finishes the writing, and moves on once the voice is done, so a stray tap from a fight skips nothing.
   // The Skip button skips one line; held, the whole scene. A scene he has already heard skips whole with one tap.
   heard:new Set(),
   talk(lines,done){const key=lines[0][1],h=this.heard.has(key);G.cut={lines,i:-1,done,key,heard:h};Snd.ready(lines.map(l=>this.voiceOf(l)).filter(v=>v&&!v.startsWith('vo_')));In.clear();document.body.classList.add('cut');this.say('');this.skipText(h?'Skip scene':'Skip line',h?'':In.touch?'Hold: whole scene':'Esc twice: whole scene');this.next()},
   skipText(a,b){el('skipa').textContent=a;el('skipb').textContent=b;el('skipb').hidden=!b},
   next(){const c=G.cut;if(!c)return;
-    c.i++;if(c.i>=c.lines.length)return this.endTalk();const[who,txt,snd]=c.lines[c.i];Snd.hush();
-    const vo=this.voiceOf(c.lines[c.i]);if(vo)vo.startsWith('vo_')?Snd.voice(vo):Snd.line(vo);else Snd.play(snd||'ui');
-    const f=el('face'),im=IMG['face_'+who];f.hidden=!im;if(im)f.replaceChildren(im);el('who').textContent=WHO(who);el('talk').hidden=false;el('talk').classList.toggle('right',who==='frankula'||['dracenstein','countess','snowman','dook','voice'].includes(who));
-    this.full=txt;this.shown=0;c.age=0;c.quiet=0;const say=vo?(VOICES[vo]||0)*60:0;c.min=Math.max(50,say,vo?0:txt.length*1.5);c.hold=Math.max(say,Snd.ctx&&!Snd.muted&&vo?60:70+txt.length*4)},
-  talkStep(){const c=G.cut;if(!c||!this.full)return;c.age++;c.quiet=Snd.vo||Snd.pend&&c.age<240?0:c.quiet+1;if(Snd.pend&&!this.shown&&c.age<90)return; // the words wait for the voice, so they start together
+    c.i++;if(c.i>=c.lines.length)return this.endTalk();const[who,txt,snd,show,face]=c.lines[c.i];Snd.hush();c.held=c.show&&c.show===show;c.show=show||null;
+    const vo=this.voiceOf(c.lines[c.i]);const fx=snd&&snd!==vo?snd:vo?null:'ui';if(fx)Snd.fx(fx);c.say=vo;c.lead=vo&&fx?Math.round(MEOWS[fx]?MEOWS[fx][1]*60+14:36):0;if(!c.lead)this.speak();
+    const f=el('face'),im=IMG['face_'+who+(face?'_'+face:'')]||IMG['face_'+who];f.hidden=!im;if(im)f.replaceChildren(im);el('who').textContent=WHO(who);el('talk').hidden=false;el('talk').classList.toggle('right',who==='frankula'||['dracenstein','countess','snowman','dook','voice'].includes(who));
+    this.full=txt;this.shown=0;c.age=0;c.quiet=0;const say=vo?(VOICES[vo]||0)*60:0;c.min=Math.max(50,say+c.lead,vo?0:txt.length*1.5);c.hold=Math.max(say+c.lead,snd&&MEOWS[snd]?MEOWS[snd][1]*60+30:0,Snd.ctx&&!Snd.muted&&vo?60:70+txt.length*4)},
+  // the voice of this line. It waits for a sound that comes first: a bell, a meow, a very long sigh
+  speak(){const v=G.cut&&G.cut.say;if(v)v.startsWith('vo_')?Snd.voice(v):Snd.line(v)},
+  talkStep(){const c=G.cut;if(!c||!this.full)return;c.age++;if(c.lead>0){c.quiet=0;if(!--c.lead)this.speak();else return}c.quiet=Snd.vo||Snd.pend&&c.age<240?0:c.quiet+1;if(Snd.pend&&!this.shown&&c.age<90)return; // the words wait for the voice, so they start together
     if(this.shown<this.full.length){this.shown=Math.min(this.full.length,this.shown+1.1);el('line').textContent=this.full.slice(0,Math.floor(this.shown))}else if(c.quiet>=32&&c.age>=c.hold)this.next()},
   tap(){const c=G.cut;if(!c||c.age<20)return;if(this.shown<this.full.length){this.shown=this.full.length;el('line').textContent=this.full}else if(c.quiet&&c.age>=c.min)this.next()},
   skip(){const c=G.cut;if(!c||c.age<12)return;c.heard?this.endTalk():this.next()},
@@ -43,7 +48,7 @@ const UI={
   clock:t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`,
   // pause and resume live in js/pause.js
   codes(from){this.from=from;this.show('codes');const c=G.save&&from==='pause'?Save.code():(Save.load()?(()=>{const g=G.save,t=G.time;G.save=Save.load();G.time=G.save.time;const r=Save.code();G.save=g;G.time=t;return r})():null);el('codebox').hidden=!c;el('code').textContent=c||'';el('codemsg').textContent='';el('codein').value=''},
-  results(){G.mode='results';this.show('results');const s=G.save,n=bits(s.cats),t=G.time;const v=s.ch>=3,v4=s.ch===4;el('below').hidden=v4;el('below').textContent=v?'Walk on':'Go down';el('results').querySelector('h2').textContent=v4?'The pass is open':'The cat is safe';el('endnote').textContent=v4?`End of Chapter IV. ${Pass.count(s)} cats crossed the mountain. None of them said thank you.`:v?'End of Chapter III. It has eight left. That will do.':'End of Chapter I. There is a hole in the laboratory floor. The cat is looking into it.';const r=v4?(n===6&&!s.deaths?'He Knows All Their Names':n===6?'Shepherd of the Nine Hundred':!s.deaths?'Warm Front':'He Went Around Nothing'):v?(n===6&&!s.deaths?'Keeper of the Small Bell':n===6?'Friend of All Strays, Again':!s.deaths?'He Did Not Need the Candles':'He Went Back For It'):n===7&&s.deaths===0?'Porcelain Archmage':n===7?'Friend of All Strays':s.deaths===0?'Untouched by the Undead':t<600?'Swift Relief':'Reluctant Protector';
+  results(){G.mode='results';this.show('results');const s=G.save,n=bits(s.cats),t=G.time;const v=s.ch>=3,v4=s.ch===4;el('below').hidden=v4;el('below').textContent=v?'Walk on':'Go down';el('results').querySelector('h2').textContent=v4?'The pass is open':'The cat is safe';el('endnote').textContent=v4?`End of Chapter IV. ${Pass.count(s)} cats crossed the mountain. None of them said thank you.`:v?'End of Chapter III. It has eight left. That will do.':'End of Chapter I. There is a hole in the laboratory floor. The cat is looking into it.';setTimeout(()=>G.mode==='results'&&this.read(v4?'None of them said thank you.':v?'It has eight left. That will do.':'There is a hole in the laboratory floor. The cat is looking into it.'),2500);const r=v4?(n===6&&!s.deaths?'He Knows All Their Names':n===6?'Shepherd of the Nine Hundred':!s.deaths?'Warm Front':'He Went Around Nothing'):v?(n===6&&!s.deaths?'Keeper of the Small Bell':n===6?'Friend of All Strays, Again':!s.deaths?'He Did Not Need the Candles':'He Went Back For It'):n===7&&s.deaths===0?'Porcelain Archmage':n===7?'Friend of All Strays':s.deaths===0?'Untouched by the Undead':t<600?'Swift Relief':'Reluctant Protector';
     el('rank').textContent=r;el('rcats').textContent=n+(v?' of 6':' of 7');el('rdeaths').textContent=s.deaths;el('rtime').textContent=this.clock(t);el('rdiff').textContent=Diff().name},
 };
 // Full screen. Android, iPad and computers: the browser's own full screen, entered by itself when a phone starts a game.

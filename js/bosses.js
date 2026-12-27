@@ -26,6 +26,7 @@ function makeFrankula(x,y,second){const f={k:'frankula',name:'FRANKULA',boss:1,x
     moveBody(f);if(G.arena)f.x=clamp(f.x,G.arena.x0*T+28,(G.arena.x1+1)*T-28)};
   f.draw=g=>{const w=(f.anim|0)&1,i={idle:0,walk:1+w,slam:f.t<(f.hp<f.max*.5?26:34)?4:5,chain:f.t<(f.hp<f.max*.5?22:30)?0:9,roar:3,charge:6+w,dazed:10,leap:0,jump:8,land:5,sick:10,sat:11}[f.st];
     const br=f.st==='idle'||f.st==='sick'?1+Math.sin(G.t*.09)*.012:1,tell=(f.st==='chain'||f.st==='leap')&&f.t<26;
+    const gap=f.st==='chain'&&i===0?0:f.st==='leap'?1:f.st==='dazed'?2:f.st==='idle'&&Bark.cur&&Bark.cur.l[2]==='f16'?3:-1;if(gap>=0){spr(g,'gaps',gap,f.x+(tell?Math.sin(G.t*1.7)*1.2:gap===2?Math.sin(G.t*.09)*2:0),f.y+1,{flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.6)':tell&&G.t%8<4?'rgba(255,60,60,.35)':null,soil:f.soil/f.soilMax});return}
     if(f.st==='walk'){spr(g,'stomp',Math.floor(f.anim)%6,f.x,f.y+1,{flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.6)':null,soil:f.soil/f.soilMax});return}
     spr(g,'frank',i,f.x+(tell?Math.sin(G.t*1.7)*1.2:0),f.y+1,{flip:f.face>0,sy:br,flash:f.flash>1?'rgba(255,255,255,.6)':tell&&G.t%8<4?'rgba(255,60,60,.35)':null,soil:f.soil/f.soilMax})};
   return f}
@@ -56,7 +57,8 @@ function makeDracenstein(x,y){const f={k:'dracenstein',name:'DRACENSTEIN',boss:1
       case'kneel':if(f.t%18===0)gas(f.x,f.y-24,.55);if(f.t>118&&!f.foul)pick();return;
       case'dying':f.vx=0;f.vy=Math.min(f.vy+.2,6);moveBody(f);return;
     }};
-  f.draw=g=>{if(f.a<=0)return;const fl=f.st!=='stand'&&f.y<floor-4,i={stand:0,call:5,fade:6,in:6,orbs:3,bolts:5,storm:5,ring:4,dive:f.t<20*fast()?1:7,slash:f.t<18*fast()?0:8,fall:9,kneel:10,dying:G.save.done||LEVEL.id===2?11:10}[f.st];
+  f.draw=g=>{if(f.a<=0)return;const fl=f.st!=='stand'&&f.y<floor-4;let i={stand:0,call:5,fade:6,in:6,orbs:3,bolts:5,storm:5,ring:4,dive:f.t<20*fast()?1:7,slash:f.t<18*fast()?0:8,fall:9,kneel:10,dying:G.save.done||LEVEL.id===2?11:10}[f.st];
     if(f.st==='ring'||f.st==='bolts'||f.st==='storm')glow(g,f.x,f.y-50,70,'rgba(255,30,60,.7)',.35+Math.sin(G.t*.3)*.1);
-    spr(g,'drac',i,f.x,f.y+1+(fl?Math.sin(G.t*.07)*3:0),{flip:f.face>0,a:f.a,flash:f.flash>1?'rgba(255,255,255,.6)':null,soil:f.soil/f.soilMax})};
+    const gap=Show.is('weep')&&(f.st==='dying'||f.st==='kneel')?7:f.st==='slash'&&!i?6:f.st==='kneel'&&f.t<40?8:-1;if(f.st==='in'&&f.t>8&&f.next!=='slash')i=2;
+    spr(g,gap<0?'drac':'gaps',gap<0?i:gap,f.x,f.y+1+(fl?Math.sin(G.t*.07)*3:0),{flip:f.face>0,a:f.a,flash:f.flash>1?'rgba(255,255,255,.6)':null,soil:f.soil/f.soilMax})};
   return f}

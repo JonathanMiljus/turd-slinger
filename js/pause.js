@@ -9,7 +9,10 @@ const Opt={KEY:'turdslinger.options.v1',music:1,fx:1,voice:1,shake:1,gore:1,size
   thump(ms){if(this.buzz&&In.touch&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}};
 
 // ---- the lifetime count. One book for all chapters, so it only ever gets worse.
-const Ledger={KEY:'turdslinger.ledger.v1',d:{kills:{},slung:0,supers:0,reck:0,flushes:0},
+const Ledger={KEY:'turdslinger.ledger.v1',d:{kills:{},slung:0,supers:0,reck:0,flushes:0,met:{}},
+  meet(n){if(!this.d.met[n]){this.d.met[n]=1;this.write()}},
+  // cats saved before the book had a page for them
+  recall(){for(const ch of[1,2,3,4]){const s=Save.load(ch);if(!s)continue;if(ch===2)CATS[2].slice(0,s.strays|0).forEach(c=>this.d.met[c.n]=1);else CATS[ch].forEach((c,i)=>{if(s.cats>>i&1)this.d.met[c.n]=1});if(s.done&&(ch===1||ch===3))this.d.met['Mr. Meow Meow']=1;if(s.done&&ch===4)this.d.met.Snowball=1}},
   load(){try{const s=JSON.parse(localStorage.getItem(this.KEY));if(s&&s.kills)Object.assign(this.d,s)}catch(e){}},
   write(){try{localStorage.setItem(this.KEY,JSON.stringify(this.d))}catch(e){}},
   kill(k){this.d.kills[k]=(this.d.kills[k]||0)+1},sling(lb){this.d.slung+=lb},
@@ -29,9 +32,9 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   huts(){const s=G.save;return s.huts??((2<<s.cp)-1)},
   open(tab){G.mode='pause';In.clear();Ledger.write();UI.show('pause');this.fit();Snd.duck(.3);Snd.play('page');Snd.fart('s',.32,.8);this.t=0;this.prints=[];this.spats=[];this.pick=-1;this.view=null;this.ink();
     this.flies=Array.from({length:3},(_,i)=>({x:.2+i*.3,y:.1+.3*Math.random(),a:Math.random()*6,s:0}));this.paint();el('pause').classList.remove('open');void el('pause').offsetWidth;el('pause').classList.add('open');this.go(tab||this.tab,true)},
-  go(tab,first){const o=['map','spells','ledger','options','controls'];if(!first&&tab!==this.tab){const n=el('leafturn');n.className='';void n.offsetWidth;n.className=o.indexOf(tab)>o.indexOf(this.tab)?'fwd':'back';Snd.play('page');this.spat()}
+  go(tab,first){const o=['map','spells','ledger','cats','options','controls'];if(!first&&tab!==this.tab){const n=el('leafturn');n.className='';void n.offsetWidth;n.className=o.indexOf(tab)>o.indexOf(this.tab)?'fwd':'back';Snd.play('page');this.spat()}
     this.tab=tab;for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}for(const n of document.querySelectorAll('[data-leaf]'))n.hidden=n.dataset.leaf!==tab;
-    if(tab==='map')this.map();if(tab==='spells')this.spells();if(tab==='ledger')this.ledger();if(tab==='options')this.options();if(tab==='controls')this.controls();this.foot()},
+    if(tab==='map')this.map();if(tab==='spells')this.spells();if(tab==='ledger')this.ledger();if(tab==='cats')this.cats();if(tab==='options')this.options();if(tab==='controls')this.controls();this.foot()},
   foot(){const s=G.save;el('pfoot').textContent=[s.ch===2?`Depth ${s.depth} · halls of ${Descent.letters(s.seed)}`:s.ch===4?'Chapter IV':s.ch===3?'Chapter III':'Chapter I',...(s.ch===2?[]:[UI.clock(G.time)]),`${s.deaths} ${s.deaths===1?'death':'deaths'}`].join(' · ')},
 
   // ---- MAP. Drawn once in ink onto IMG.ink, then panned and zoomed.
@@ -85,9 +88,16 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   // ---- LEDGER
   ledger(){const n=Ledger.days(),d=Ledger.d,N=v=>Math.round(v).toLocaleString('en-US');el('ldays').textContent=N(n);el('ldayw').textContent=n===1?'day ruined':'days ruined';
     el('lstats').innerHTML=[['Slung',N(d.slung)+' lb'],['Supers',N(d.supers)],['Reckonings',N(d.reck)],['Flushes',N(d.flushes)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-    const box=el('lcats'),C=[...LEVEL.cats.map(c=>c.f),...(LEVEL.id===1?[7]:[])];box.innerHTML='';C.forEach((f,i)=>{const c=document.createElement('canvas');c.width=60;c.height=64;c.className=G.save.cats>>i&1?'':'gone';f===7?UI.icon(c,'calico',7):UI.icon(c,'prop',f);box.append(c)});el('lcatn').textContent=G.save.ch===2?`Strays here, ${bits(G.save.cats)} of ${C.length}. ${G.save.strays} in all.`:`Strays, ${bits(G.save.cats)} of ${C.length}`;
+    const box=el('lcats'),C=[...LEVEL.cats.map((c,i)=>Cat.of(i)),...(LEVEL.id===1?[MEOW]:[])];box.innerHTML='';C.forEach((q,i)=>{const c=document.createElement('canvas');c.width=60;c.height=64;c.className=G.save.cats>>i&1?'':'gone';UI.icon(c,q.s,q.sit);box.append(c)});el('lcatn').textContent=G.save.ch===2?`Strays here, ${bits(G.save.cats)} of ${C.length}. ${G.save.strays} in all.`:`Strays, ${bits(G.save.cats)} of ${C.length}`;
     const L=el('lnames');L.innerHTML='';for(const[k,name,sh,f]of DAYS){const q=d.kills[k]||0,b=document.createElement('button');b.className='name'+(q?'':' unmet')+(this.day===k?' sel':'');b.dataset.day=k;b.innerHTML=`<canvas width="150" height="120"></canvas><small>${q?N(q):'?'}</small>`;b.setAttribute('aria-label',q?`${name}, ${q}`:'Not met yet');L.append(b);const c=b.firstChild,g=c.getContext('2d'),[,,w,h,ax]=FRAMES[sh][f],s=Math.min(144/w,116/h)*2;spr(g,sh,f,75+(ax-w/2)*s/2,119,{s,flash:q?0:'#3a2418'})}
     const r=DAYS.find(q=>q[0]===this.day),c=d.kills[this.day]||0;el('lwho').textContent=c?r[1]:'Not met yet';el('lline').textContent=c?r[4]:'Their day is written down. It has not come.'},
+
+  // ---- THE CATS. He knows all their names. Tap one to hear it
+  mog:'Mr. Meow Meow',
+  cats(){Ledger.recall();const L=[MEOW,...CATS[1],...CATS[2],...CATS[3],...CATS[4],SNOWBALL],met=Ledger.d.met,n=L.filter(c=>met[c.n]).length,box=el('cgrid'),y=box.scrollTop;el('ccount').textContent=n;el('cof').textContent=`of ${L.length} written down`;box.innerHTML='';
+    for(const c of L){const b=document.createElement('button'),v=document.createElement('canvas');v.width=80;v.height=72;b.className='cat'+(met[c.n]?'':' unmet')+(this.mog===c.n?' sel':'');b.dataset.cat=c.n;b.setAttribute('aria-label',met[c.n]?c.n:'Not found yet');b.append(v);box.append(b);UI.icon(v,c.s,c.sit)}box.scrollTop=y;
+    const c=L.find(q=>q.n===this.mog)||MEOW,ok=met[c.n],where=c===MEOW||CATS[1].includes(c)?'I. Beneath the Aqueduct':CATS[2].includes(c)?'II. The Descent':CATS[3].includes(c)?'III. Vespers for a Cat':'IV. The Pass of Held Breath',big=el('cbig');UI.icon(big,c.s,ok?c.own:c.sit);big.classList.toggle('gone',!ok);el('cname').textContent=ok?c.n:'Not found yet';el('cline').textContent=ok?c.l:'Somebody is waiting to be found.';el('cwhere').textContent=where},
+  hear(n){this.mog=n;const c=[MEOW,SNOWBALL,...Object.values(CATS).flat()].find(q=>q.n===n);if(Ledger.d.met[n])Snd.meow(n===MEOW.n?['m_offended','m_sigh','m_no','m_maam','m_late','m_charge','m_count','m_growl'][this.said=((this.said??-1)+1)%8]:c.m,1.25,c.r);else Snd.play('ui');this.cats();const b=document.querySelector(`[data-cat="${n}"]`);if(b)b.focus({preventScroll:true})},
 
   // ---- OPTIONS
   options(){el('o_diff').textContent=Diff().name;for(const k of['music','fx','voice']){const n=el('o_'+k);n.value=Math.round(this.o(k)*100);n.style.setProperty('--p',n.value+'%')}for(const b of document.querySelectorAll('[data-opt]'))b.classList.toggle('on',Opt[b.dataset.opt]===+b.dataset.v);el('rowtouch').hidden=el('rowside').hidden=!In.touch;el('rowbuzz').hidden=!(In.touch&&navigator.vibrate)},o:k=>Opt[k],
@@ -115,12 +125,12 @@ const Pause={tab:'map',view:null,pick:-1,flies:[],prints:[],spats:[],t:0,sel:'sl
   nav(dx,dy){const a=document.activeElement,A=[...el('pause').querySelectorAll('button,input')].filter(n=>n.offsetParent&&!n.disabled);if(!a||!el('pause').contains(a)){const n=el('pause').querySelector('[data-tab].on');n&&n.focus();return}if(a.type==='range'&&dx){a.value=+a.value+dx*10;a.dispatchEvent(new Event('input',{bubbles:true}));return}
     const m=n=>{const r=n.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return In.rot?[y,-x]:[x,y]},[x,y]=m(a);let b=null,bd=1e9;for(const n of A){if(n===a)continue;const[X,Y]=m(n),f=(X-x)*dx+(Y-y)*dy,s=Math.abs((X-x)*dy)+Math.abs((Y-y)*dx);if(f<6)continue;const q=f+s*2.2;if(q<bd){bd=q;b=n}}if(b){b.focus({preventScroll:true});Snd.play('ui')}},
   pad(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);if(!p)return;const b=i=>p.buttons[i]&&p.buttons[i].pressed,x=Math.abs(p.axes[0])>.5?p.axes[0]:0,y=Math.abs(p.axes[1])>.5?p.axes[1]:0,now={ok:b(0),pause:b(1)||b(9),next:b(5),prev:b(4),left:b(14)||x<0,right:b(15)||x>0,up:b(12)||y<0,down:b(13)||y>0},v=this.pv||now;this.pv=now;
-    for(const k in now)if(now[k]&&!v[k]){if(k==='next'||k==='prev'){const o=['map','spells','ledger','options','controls'];this.go(o[(o.indexOf(this.tab)+(k==='next'?1:4))%5])}else if(k==='ok'){this.padOk=1;this.key('ok');this.padOk=0}else this.key(k)}},
+    for(const k in now)if(now[k]&&!v[k]){if(k==='next'||k==='prev'){const o=['map','spells','ledger','cats','options','controls'];this.go(o[(o.indexOf(this.tab)+(k==='next'?1:5))%6])}else if(k==='ok'){this.padOk=1;this.key('ok');this.padOk=0}else this.key(k)}},
 
   wire(){const root=el('pause'),on=(id,f)=>el(id).addEventListener('click',()=>{Snd.init();f()});
     for(const b of document.querySelectorAll('[data-tab]'))b.addEventListener('click',()=>{Snd.init();this.go(b.dataset.tab)});
     on('zin',()=>{Snd.play('ui');this.zoom(1.4)});on('zout',()=>{Snd.play('ui');this.zoom(1/1.4)});on('zhome',()=>{Snd.play('ui');this.home();this.draw()});on('flush',()=>this.flush());
-    el('splist').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');b&&this.take(b.dataset.sp)});el('lnames').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){this.day=b.dataset.day;Snd.play('ui');this.ledger();const n=document.querySelector(`[data-day="${this.day}"]`);n&&n.focus({preventScroll:true})}});
+    el('cgrid').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');b&&this.hear(b.dataset.cat)});el('cbig').addEventListener('click',()=>this.hear(this.mog));el('splist').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');b&&this.take(b.dataset.sp)});el('lnames').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){this.day=b.dataset.day;Snd.play('ui');this.ledger();const n=document.querySelector(`[data-day="${this.day}"]`);n&&n.focus({preventScroll:true})}});
     for(const k of['music','fx','voice']){const n=el('o_'+k);n.addEventListener('input',()=>{Opt.set(k,n.value/100);n.style.setProperty('--p',n.value+'%')});n.addEventListener('change',()=>{Snd.init();if(k==='fx')Snd.fart('w',.7);if(k==='voice')Snd.line('r1');})}
     el('o_diff').addEventListener('click',()=>{Snd.init();Snd.play('ui');G.save.diff=((G.save.diff??1)+1)%DIFFS.length;Save.write();this.options()});
     for(const b of document.querySelectorAll('[data-opt]'))b.addEventListener('click',()=>{Snd.init();Snd.play('ui');Opt.set(b.dataset.opt,+b.dataset.v);this.options();if(b.dataset.opt==='buzz')Opt.thump(40)});

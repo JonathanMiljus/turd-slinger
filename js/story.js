@@ -15,7 +15,7 @@ const Story={
   dracMid(){G.bolts.length=0;UI.talk(SCRIPT.dracMid.slice(0,1),()=>{const a=G.arena,f=makeFrankula((a.x0+5)*T,(a.y-14)*T,true);f.st='jump';f.t=0;f.vy=1;f.face=1;G.foes.push(f);after(50,()=>UI.talk(SCRIPT.dracMid.slice(1)))})},
   dracDown(){const s=G.save;G.bolts.length=0;UI.boss(null);Snd.music(null);G.hero.inv=9999;for(const f of G.foes)if(f.k==='frankula'&&f.st!=='sat'){f.hp=0;f.ghost=1;f.st='sat';f.t=0;f.vx=0}
     for(let i=0;i<8;i++)after(i*14,()=>{const d=G.foes.find(f=>f.k==='dracenstein');if(d){splat(d.x+rnd(-20,20),d.y-rnd(10,60),8,true);Snd.play('splat');G.shake=6}});
-    after(150,()=>UI.talk(SCRIPT.end,()=>{s.done=1;s.cats|=64;Snd.play('meow');Save.write();G.items.push({k:'cat7',x:G.hero.x+26,y:G.arena.y*T,t:0});G.hero.kneel=9999;after(110,()=>{Snd.music('victory');UI.results()})}))},
+    after(150,()=>UI.talk(SCRIPT.end,()=>{s.done=1;s.cats|=64;Snd.meow('m_late');Save.write();G.items.push({k:'cat7',x:G.hero.x+26,y:G.arena.y*T,t:0});G.hero.kneel=9999;after(110,()=>{Snd.music('victory');UI.results()})}))},
 };
 const timers=[];const after=(n,fn)=>timers.push([n,fn]);
 function timerStep(){for(let i=timers.length-1;i>=0;i--)if(--timers[i][0]<=0){const f=timers[i][1];timers.splice(i,1);f()}}

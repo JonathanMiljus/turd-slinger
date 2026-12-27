@@ -67,13 +67,13 @@ const Descent={
   load(){const s=G.save,d=digDepth(s.seed,s.depth);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(s.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});this.paint()},
     // the painted hall behind everything, washed with this movement's colour
   paint(){const im=IMG[LEVEL.look.back],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);if(LEVEL.look.wash){g.globalCompositeOperation='color';g.fillStyle=LEVEL.look.wash;g.fillRect(0,0,c.width,c.height)}if(LEVEL.look.dim){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(5,3,10,${LEVEL.look.dim})`;g.fillRect(0,0,c.width,c.height)}IMG.deep=c},
-  arrive(){const s=G.save,d=s.depth;UI.card(`Depth ${d}`,LEVEL.name,LEVEL.rule);if(s.told>=d)return;after(150,()=>{s.told=d;Save.write();const t=TALES[d]||(d%3===0?null:d%2?Bark.deal('road'):null);if(t)UI.talk(t)})},
+  arrive(){const s=G.save,d=s.depth;UI.card(`Depth ${d}`,LEVEL.name,LEVEL.rule);const rule=()=>LEVEL.rule&&after(70,()=>UI.read(LEVEL.rule));if(s.told>=d)return rule();after(150,()=>{s.told=d;Save.write();const t=TALES[d]||(d%3===0?null:d%2?Bark.deal('road'):null);if(t)UI.talk(t,rule);else rule()})},
   check(){const p=G.hero,s=G.save,A=LEVEL.arenas.deep,e=LEVEL.exit;
     const own={3:Vespers,4:Pass}[LEVEL.id];if(own&&own.check())return;
     if(e&&p.x>e.x0*T&&p.x<e.x1*T&&p.y>(e.y+3)*T)return this.next();
     if(A&&!this.beaten&&p.x>A.trigger*T&&p.x<A.x1*T&&p.ground)return(own||this).boss(A);
     for(const a of LEVEL.ambush)if(!a.done&&p.ground&&p.x>a.trigger*T&&p.x<a.x1*T-60&&Math.abs(p.y-a.y*T)<14*T){a.wave=0;G.arena=a;setGates(a,1);G.shots.length=0;Snd.play('stone');Snd.buzz(.8,.12);UI.shout('Occupied');this.wave(a);return}
-    const i=LEVEL.inscription;if(!i.read&&Math.abs(p.x-i.x*T)<40&&Math.abs(p.y-i.y*T)<80){i.read=1;UI.say('Carved in the wall: “'+(LEVEL.carved?LEVEL.carved[LEVEL.id===4?0:1]:Bark.inscription(s.depth))+'”')}},
+    const i=LEVEL.inscription;if(!i.read&&Math.abs(p.x-i.x*T)<40&&Math.abs(p.y-i.y*T)<80){i.read=1;const w=LEVEL.carved?LEVEL.carved[LEVEL.id===4?0:1]:Bark.inscription(s.depth);UI.tell(w,'Carved in the wall: “'+w+'”')}},
   wave(a){for(const e of crowd(a.waves[a.wave])){const f=makeFoe(e);f.st=e[0]==='bat'||e[0]==='choir'?'fly':e[0]==='gargoyle'?'wake':'walk';f.t=0;f.amb=1;G.foes.push(f);for(let i=0;i<5;i++)gas(f.x+rnd(-10,10),f.y-rnd(0,30),.8)}Snd.play('tele')},
   step(){const a=G.arena;if(!a||!a.waves||G.hero.dead)return;if(G.foes.some(f=>f.amb&&!f.dead))return;a.wave++;if(a.wave<a.waves.length)return this.wave(a);
     a.done=1;setGates(a,0);G.arena=null;Snd.play('stone');UI.shout('Vacant');const p=G.hero;for(const d of[-1,0,1])G.items.push({k:d?'heart':'bile',x:clamp(p.x+d*30,a.x0*T+30,a.x1*T-20),y:p.y-60,vy:-2,t:0})},
@@ -85,8 +85,8 @@ const Descent={
     UI.talk(TALES[d+'b']||Bark.deal('meet'),()=>{for(const f of list)f.harmless=0;G.boss=lead;UI.boss(lead);Snd.music(tune('boss'))})},
   mid(){if(!this.pair)return;const A=G.arena,f=makeFrankula((A.x0+5)*T,(A.y-14)*T,true);f.hp=f.max=700;f.st='jump';f.t=0;f.vy=1;f.face=1;G.foes.push(f);Snd.play('roar');Bark.say(LATE)},
   bossDown(){const s=G.save,d=s.depth;this.beaten=1;s.downs++;s.ruined+=2;G.bolts.length=0;UI.boss(null);Snd.music(null);Snd.ahead(tune('stage'));Bark.clear();G.hero.inv=9999;for(const f of G.foes)if(f.k==='frankula'&&f.st!=='sat'){f.hp=0;f.ghost=1;f.st='sat';f.t=0;f.vx=0}
-    after(110,()=>UI.talk(TALES[d+'e']||Bark.deal('part'),()=>{setGates(G.arena,0);G.arena=null;G.boss=null;G.hero.inv=60;Snd.play('stone');Snd.music(tune('stage'));if(!s.weight)G.items.push({k:'relic',id:'weight',f:13,x:G.hero.x+60,y:LEVEL.arenas.deep.y*T-6,t:0});for(const q of[-1,1])G.items.push({k:'heart',x:clamp(G.hero.x+q*50,LEVEL.arenas.deep.x0*T+20,LEVEL.arenas.deep.x1*T),y:G.hero.y-50,vy:-2,t:0});s.met=d;Save.write();if(d===12)UI.say('He has a trade now. The descent goes on for as long as there are days to ruin.')}))},
-  ruin(f){const s=G.save;s.ruined++;const m=Math.floor(s.ruined/25);if(m>G.mile){G.mile=m;UI.say(`${s.ruined} days ruined. ${Bark.deal('tally')}`)}},
+    after(110,()=>UI.talk(TALES[d+'e']||Bark.deal('part'),()=>{setGates(G.arena,0);G.arena=null;G.boss=null;G.hero.inv=60;Snd.play('stone');Snd.music(tune('stage'));if(!s.weight)G.items.push({k:'relic',id:'weight',f:13,x:G.hero.x+60,y:LEVEL.arenas.deep.y*T-6,t:0});for(const q of[-1,1])G.items.push({k:'heart',x:clamp(G.hero.x+q*50,LEVEL.arenas.deep.x0*T+20,LEVEL.arenas.deep.x1*T),y:G.hero.y-50,vy:-2,t:0});s.met=d;Save.write();if(d===12)UI.tell('He has a trade now. The descent goes on for as long as there are days to ruin.')}))},
+  ruin(f){const s=G.save;s.ruined++;const m=Math.floor(s.ruined/25);if(m>G.mile){G.mile=m;const w=Bark.deal('tally');UI.tell(w,`${s.ruined} days ruined. ${w}`)}},
   next(){const s=G.save,p=G.hero,keep={rage:p.rage,spell:p.spell,act:p.act};s.depth++;s.best=Math.max(s.best,s.depth);s.cp=s.cats=s.walls=0;delete s.huts;G.seen=new Set();this.enter();Object.assign(G.hero,keep);Snd.play('gas');Save.write()},
   enter(){Snd.music(tune('stage'));this.load();this.beaten=G.save.met===G.save.depth;reset();if(this.beaten&&LEVEL.arenas.deep)setGates(LEVEL.arenas.deep,0);G.fade=40;this.arrive()},
 };

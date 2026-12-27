@@ -5,12 +5,12 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,sgn=v=>v<0?-
 const loadImages=(list,step)=>Promise.all(list.map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{IMG[n]=i;step();ok()};i.onerror=()=>no(new Error('missing '+n));i.src='assets/'+n+'.webp'})));
 
 // ---- sprites
-const ATLAS2=new Set(['countess','vesper','stride','shamble','stomp']),ATLAS3=new Set(['snowman','frost','herd','calico']),atlasOf=s=>IMG[ATLAS3.has(s)?'atlas3':ATLAS2.has(s)?'atlas2':'atlas'];
+const ATLAS2=new Set(['countess','vesper','stride','shamble','stomp']),ATLAS3=new Set(['snowman','frost','herd','calico']),ATLAS4=new Set(['strays','snow2','cats4','walks','mix','cats1','cats3','izzy','maple','gaps','scat','scene']),atlasOf=s=>IMG[ATLAS4.has(s)?'atlas4':ATLAS3.has(s)?'atlas3':ATLAS2.has(s)?'atlas2':'atlas'];
 const tmp=document.createElement('canvas');tmp.width=tmp.height=420;const tx=tmp.getContext('2d');
 function spr(g,sheet,i,x,y,o={}){ // x,y = feet; o: flip, a(lpha), s(cale), rot, flash, soil(0..1), mid (y is the centre), add
   const f=FRAMES[sheet][i],[sx,sy,sw,sh,ax]=f,k=(o.s||1)/ATLAS_SCALE;let im=atlasOf(sheet),ox=sx,oy=sy;
   if(o.flash||o.soil>.02){tx.globalCompositeOperation='source-over';tx.clearRect(0,0,sw+2,sh+2);tx.drawImage(im,sx,sy,sw,sh,0,0,sw,sh);tx.globalCompositeOperation='source-atop';
-    if(o.soil>.02){const n=Math.ceil(o.soil*(sheet==='snowman'?44:16)),q=sheet==='snowman'?.5:1;for(let j=0;j<n;j++){const a=(j*73+i*0)%97/97,b=(j*41+13)%89/89,r=(4+(j*29)%9)*(sh/110+.35)*q;tx.fillStyle=j%3?'rgba(74,44,16,.92)':'rgba(92,57,21,.92)';tx.beginPath();tx.ellipse(sw*(.18+a*.64),sh*(.08+b*.8),r,r*.72,j,0,7);tx.fill()}}
+    if(o.soil>.02){const n=Math.ceil(o.soil*(sheet==='snowman'||sheet==='snow2'?44:16)),q=sheet==='snowman'||sheet==='snow2'?.5:1;for(let j=0;j<n;j++){const a=(j*73+i*0)%97/97,b=(j*41+13)%89/89,r=(4+(j*29)%9)*(sh/110+.35)*q;tx.fillStyle=j%3?'rgba(74,44,16,.92)':'rgba(92,57,21,.92)';tx.beginPath();tx.ellipse(sw*(.18+a*.64),sh*(.08+b*.8),r,r*.72,j,0,7);tx.fill()}}
     if(o.flash){tx.fillStyle=o.flash;tx.fillRect(0,0,sw,sh)}im=tmp;ox=oy=0}
   g.save();g.translate(x,y);if(o.a!=null)g.globalAlpha=o.a;if(o.add)g.globalCompositeOperation='lighter';if(o.rot)g.rotate(o.rot);if(o.flip)g.scale(-1,1);if(o.sy)g.scale(o.sx||1,o.sy);
   g.drawImage(im,ox,oy,sw,sh,-ax*k,o.mid?-sh*k/2:-sh*k,sw*k,sh*k);g.restore();

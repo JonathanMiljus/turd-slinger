@@ -78,6 +78,12 @@ DEEP=r"""()=>{
      tick();if(G.hero.dead)break;if(fx&&mode==='boss'&&s.done){won=true;break}}
    out.push([mode+(d===44?' in the Pass':d===33?' in Vespers':' at depth '+d),G.hero.dead?'DEAD':won?'WIN':'STUCK',Math.round(fight/60)+'s',Math.round(G.hero.hp)+'/'+G.hero.max,'boss left '+(G.boss?Math.round(G.boss.hp):0)])}
  return out}"""
+# every named cat has a name read aloud, a picture and a meow of its own, and every voice id in a scene or a bark exists. Lines nobody speaks yet are counted
+CATS=r"""()=>{const bad=[],L=[MEOW,...Object.values(CATS).flat(),SNOWBALL],M={},N={};
+ for(const c of L){if(N[c.n])bad.push('two cats called '+c.n);N[c.n]=1;for(const k of['sit','own','sleep'])if(!FRAMES[c.s]||c[k]>=0&&!FRAMES[c.s][c[k]])bad.push(c.n+' has no picture: '+k);const w=c.m+(c.r||1);if(!MEOWS[c.m])bad.push(c.n+' has no meow');if(M[w])bad.push(c.n+' and '+M[w]+' share a meow');M[w]=c.n;if(!c.l)bad.push(c.n+' has no line');if(c.v&&!VOICES[c.v])bad.push(c.n+': name not recorded '+c.v)}
+ let mute=0;const seen=o=>{if(!Array.isArray(o)){if(o&&typeof o==='object')Object.values(o).forEach(seen);return}if(o.length>1&&typeof o[0]==='string'&&typeof o[1]==='string'&&!/[ .]/.test(o[0])&&/ /.test(o[1])){if(!UI.voiceOf(o))mute++}else o.forEach(seen)};
+ for(const s of[typeof SCRIPT!=='undefined'&&SCRIPT,typeof TALES!=='undefined'&&TALES,typeof V3!=='undefined'&&V3,typeof V4!=='undefined'&&V4])seen(s);
+ return{bad,cats:L.length,silent_scene_lines:mute}}"""
 DEEP=DEEP.replace(' BOT',BOSS[BOSS.index(' function bot'):BOSS.index(' for(const which')])
 srv=subprocess.Popen([sys.executable,'-m','http.server','8124','-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8);ok=True
 try:
@@ -92,7 +98,7 @@ try:
     c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True);t=c.new_page();t.goto('http://localhost:8124/');t.tap('#loading.ready');t.wait_for_selector('#loading',state='hidden');t.evaluate("start(Save.fresh())");t.wait_for_timeout(500);t.tap('#pausebtn');t.wait_for_timeout(200);m1=t.evaluate('G.mode');t.tap('#resume');t.wait_for_timeout(1700);m2=t.evaluate('G.mode');ok&=m1=='pause' and m2=='play';print('PAUSE','ok' if m1=='pause' and m2=='play' else (m1,m2));c.close()
     # the ledger: every page opens, and the plumbing works from every outhouse to every other
     v=page().evaluate("""()=>{const bad=[];start(Object.assign(Save.fresh(),{cp:3,gas:1,spatter:1,weight:1,boss1:1}));G.manual=1;timers.length=0;if(G.cut)UI.endTalk();for(let k=0;k<400;k++)G.seen.add(k);
-      for(const t of['map','spells','ledger','options','controls']){UI.pause();Pause.go(t);Pause.frame();if(G.mode!=='pause')bad.push(t);UI.resume(true)}
+      for(const t of['map','spells','ledger','cats','options','controls']){UI.pause();Pause.go(t);Pause.frame();if(G.mode!=='pause')bad.push(t);UI.resume(true)}
       LEVEL.sanctums.forEach((q,i)=>{G.foes=[];UI.pause();Pause.pick=i;if(!Pause.why()){Pause.flush();for(let k=0;k<40;k++)tick();if(G.save.cp!==i||Math.abs(G.hero.x-q.x*T)>60||Math.abs(G.hero.y-q.y*T)>8)bad.push('outhouse '+i)}else UI.resume(true)});return bad}""")
     ok&=not v;print('LEDGER','ok' if not v else v)
     # every line a character speaks in a scene has a recording, and the file is there
@@ -100,6 +106,7 @@ try:
     v=page().evaluate("""()=>{const bad=[];start(Save.fresh());G.manual=1;timers.length=0;UI.heard.clear();UI.talk(SCRIPT.drac);let cut=0,line=0;for(let i=0;i<600&&G.cut;i++){const c=G.cut;if(c.i!==line){line=c.i}const need=c.min,a=c.age,at=c.i;UI.key('fire');if(G.cut&&G.cut.i!==at&&a<need)cut++;tick()}if(cut)bad.push('a tap cut a line off');
       if(G.cut)UI.endTalk();UI.heard.clear();UI.talk(SCRIPT.drac);let n=0;while(G.cut&&n++<40){for(let i=0;i<13;i++)tick();UI.skip()}if(n!==SCRIPT.drac.length)bad.push('skip took '+n+' presses for '+SCRIPT.drac.length+' lines');return bad}""")
     ok&=not v;print('SCENES','ok' if not v else v)
+    v=page().evaluate(CATS);ok&=not v['bad'];print('CATS',f"ok, {v['cats']} of them, each with its own name, picture and meow" if not v['bad'] else v['bad'],'| scene lines with no voice yet:',v['silent_scene_lines'])
     v=page().evaluate("""()=>{const C=['slinger','frankula','dracenstein','countess','snowman','dook','voice'],bad=[],ids=new Set(Object.keys(VOICES));let n=0;
       const walk=(o,seen)=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o)&&C.includes(o[0])&&typeof o[1]==='string'){n++;const v=UI.voiceOf(o);if(!v)bad.push(o[0]+': '+o[1]);else if(!v.startsWith('vo_'))ids.add(v);return}for(const k of Object.values(o))walk(k,seen)};
       const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3,V4])walk(o,S);return [n,bad,[...ids]]}""")

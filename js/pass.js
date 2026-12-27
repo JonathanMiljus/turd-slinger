@@ -1,27 +1,26 @@
 // CHAPTER IV: The Pass of Held Breath. He is walking nine hundred cats to Bubastis and the mountain is in the way.
 // Dug by digDepth() from the plan below, then the sky is opened over it. What is his own here: the herd that follows him, the cold, cats in ice,
 // still air that freezes his shots into ledges, a kitten that only comes out for a man who stops, and the Abdominable Snowman.
-const SPOTS=[8,10,9,6,8];   // which cat sits where, frames on the prop sheet
-const CATS=[['Thursday','n1'],['Soup','n2'],['Margaret','n3'],['Little Horse','n4'],['Deborah','n5'],['The Other One','n6']]; // in the order he finds them
+const SPOTS=[8,10,9,6,8];   // only for the map: the cats themselves are CATS[4] in js/cats.js
 const HOLD=210;             // how long he has to stand still for the kitten, in ticks
 const PASS={id:4,music:'pass',bossMusic:'snowman',name:'The Pass of Held Breath',seed:3,depth:7,open:1,snow:1,look:{back:'pass',pal:['rgba(64,92,170,.36)','#f4faff','#d5e6fb','#e4f1ff'],props:[4,5,4]},
   pool:['breathless','snowling','breathless','bat','snowling'],boss:'snowman',strays:5,spots:SPOTS,ice:14,carved:['He who hesitates is preserved.','Breathe in. Keep it in.','Do not lick the gate.'],
   plan1:['hall','still','cliff','vault','down','tunnel'],plan2:['ambush','cart','climb','gallery','still']};
 const V4={
-  open:[['','He knows one place that would take nine hundred cats. The road to it goes over the mountains.'],[S,'Nobody wander off.'],['','They wander off.'],[S,'Mr. Meow Meow. You’re in charge.'],
-    ['meow','The other cats believe Mr. Meow Meow is a lady. It is the coat.'],[S,'Mister.'],['meow','One calico in three thousand is male. He is tired of explaining it.'],
-    ['','The outhouse by the road clears its throat.'],['dook','My son.'],[S,'Dookmeister Flatulous.'],['','He says it the way other men say grace.'],
+  open:[['','He knows one place that would take nine hundred cats. The road to it goes over the mountains.'],[S,'Nobody wander off.'],['','They wander off.',0,'wander'],[S,'Mr. Meow Meow. You’re in charge.',0,'wander'],
+    ['meow','The other cats believe Mr. Meow Meow is a lady. It is the coat.','m_offended',0,'worse'],[S,'Mister.'],['meow','One calico in three thousand is male. He is tired of explaining it.','m_sigh'],
+    ['','The outhouse by the road clears its throat.','gas','privy'],['dook','My son.',0,'privy'],[S,'Dookmeister Flatulous.'],['','He says it the way other men say grace.'],
     ['dook','You are bringing me cats.'],[S,'A few.'],['dook','I can hear nine hundred.'],[S,'A few more than that.'],['dook','The temple has not held so many since the pharaohs. Come. But mind the pass. Nothing moves up there.'],[S,'I’ll see to it.'],['dook','Patience, my son. Never force what must come naturally.']],
-  rider:[['','A rider in a red cape is waiting on the ridge. There is something gold on his breastplate. It has wings.'],['','He looks at the cats for a long time. He touches his hat to Mr. Meow Meow. “Madam.”'],[S,'Mister.'],['','The rider turns his horse and is gone.'],[S,'Rude.']],
+  rider:[['','A rider in a red cape is waiting on the ridge. There is something gold on his breastplate. It has wings.'],['','He looks at the cats for a long time. He touches his hat to Mr. Meow Meow. “Madam.”','m_growl','hat'],[S,'Mister.',0,'hat'],['','The rider turns his horse and is gone.',0,'go'],[S,'Rude.']],
   mid:[['dook','You are near the white castle. Its king has held his stomach in for a thousand winters.'],[S,'That’s not healthy.'],['dook','It is magnificent. It is not healthy.'],[S,'What does he want?'],['dook','What does anyone want, my son? To be held.'],[S,'I meant from me.'],['','The outhouse has nothing further.']],
   meet:[['snowman','Stop there. Look at me. Take your time.'],[S,'I’m just passing through.'],['snowman','Nothing passes here. Nothing has passed in a thousand winters.'],[S,'I can tell.'],
-    ['snowman','Twenty-four abdominals, magician. I have counted them every night. There was nothing else to do.'],[S,'You froze the cats.'],['snowman','I only wished to hold one. They stop moving when I hold them. Every time.'],
-    ['','There is a kitten in his hand. It is very still.'],[S,'Put the cat down.'],['snowman','I have held this for a thousand winters. I do not know how to stop.'],[S,'Let it go.']],
-  end:[['snowman','Oh.'],['','He lets it out. All of it. It takes some time.'],['snowman','So that is what it looks like.'],[S,'It looks fine.'],['','He is melting. What is left is mostly one hand, and the kitten in it has started to move.'],
-    ['snowman','It is making a sound. What does it mean?'],[S,'It means you can go.'],['snowman','It is warm.'],['','All over the castle the ice lets go. Cats fall out of it, alive and furious.'],['meow','They look around for somebody in charge. They call him ma’am.'],[S,'He’s a mister.'],
-    [S,'Mr. Meow Meow. Count them.'],['meow','Mr. Meow Meow is asleep in the crown.'],[S,'I’ll count them.']],
+    ['snowman','Twenty-four abdominals, magician. I have counted them every night. There was nothing else to do.'],[S,'You froze the cats.'],['snowman','I only wished to hold one. They stop moving when I hold them. Every time.',0,'hold','soft'],
+    ['','There is a kitten in his hand. It is very still.',0,'hold'],[S,'Put the cat down.',0,'clutch'],['snowman','I have held this for a thousand winters. I do not know how to stop.',0,'talk'],[S,'Let it go.',0,'set']],
+  end:[['snowman','Oh.',0,0,'relief'],['','He lets it out. All of it. It takes some time.'],['snowman','So that is what it looks like.',0,'half','relief'],[S,'It looks fine.',0,'half'],['','He is melting. What is left is mostly one hand, and the kitten in it has started to move.',0,'h1'],
+    ['snowman','It is making a sound. What does it mean?','snowball','h2','soft'],[S,'It means you can go.',0,'h2'],['snowman','It is warm.','purr','h3','relief'],['','All over the castle the ice lets go. Cats fall out of it, alive and furious.',0,'fall'],['meow','They look around for somebody in charge. They call him ma’am.','m_maam','fall','worse'],[S,'He’s a mister.'],
+    [S,'Mr. Meow Meow. Count them.'],['meow','Mr. Meow Meow is asleep in the crown.','m_snore','crown','asleep'],[S,'I’ll count them.',0,'crown']],
   brothers:[['dracenstein','I went this morning, Frankula. And the morning before. I have become ordinary.'],['frankula','I am proud of you, brother.'],['dracenstein','I was magnificent once. I was a sealed room.'],['frankula','You were very uncomfortable, brother.'],
-    ['','Somebody behind them has been sitting very still for a very long time.'],['voice','I can teach you to stop.']],
+    ['','Somebody behind them has been sitting very still for a very long time.',0,'still'],['voice','I can teach you to stop.',0,'still']],
 };
 const Pass={
   // everyone he has saved so far, in every chapter on this device, walks behind him
@@ -32,15 +31,15 @@ const Pass={
     if(s.heard)UI.card('Chapter IV',LEVEL.name);else opening(V4.open,()=>{s.heard=1;Save.write();UI.card('Chapter IV',LEVEL.name)})},
   load(){const d=digDepth(PASS.seed,PASS.depth,PASS);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(G.save.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});Descent.paint();G.curtain=0},
   // after every reset: new line of cats, no ice in the air, and the strays still where they froze
-  reset(){this.trail=[];this.moved=0;this.gone=0;this.riding=0;this.line=Array.from({length:9},(_,i)=>({x:G.hero.x-14-i*13,y:G.hero.y,a:i*2.3,face:1,t:i*37,go:0}));G.hero.chill=0;G.hero.ice=0;G.wind=null},
-  check(){const s=G.save,p=G.hero,r=LEVEL.rider;if(r&&!s.rider&&p.ground&&p.x>r.trigger*T&&p.x<(r.x+3)*T){s.rider=this.riding=1;p.face=1;UI.talk(V4.rider,()=>{this.gone=1;Save.write()});return true}
+  reset(){this.trail=[];this.moved=0;this.gone=0;this.riding=0;this.line=Array.from({length:HERD.length+1},(_,i)=>({x:G.hero.x-14-i*13,y:G.hero.y,a:i*2.3,face:1,t:i*37,go:0}));G.hero.chill=0;G.hero.ice=0;G.wind=null},
+  check(){const s=G.save,p=G.hero,r=LEVEL.rider;if(r&&!s.rider&&p.ground&&p.x>r.trigger*T&&p.x<(r.x+3)*T){s.rider=this.riding=1;p.face=1;UI.talk(V4.rider,()=>{this.gone=this.gone||1;Save.write()});return true}
     if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V4.mid,()=>Save.write());return true}},
   boss(A){Story.enter(A);const f=makeSnowman((A.x1-7)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V4.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);UI.bossName(f.name+' · '+ABS);Snd.music(tune('boss'))})},
   down(){const s=G.save;s.ruined++;G.bolts.length=0;G.wind=null;UI.boss(null);Snd.music(null);Bark.clear();G.hero.inv=9999;G.hero.chill=G.hero.ice=0;for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);
-    after(130,()=>{Snd.music('pass');UI.talk(V4.end,()=>{s.done=1;s.herd+=12;Save.write();Snd.play('bell');Snd.play('meow');G.hero.kneel=9999;after(80,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V4.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
+    after(130,()=>{Snd.music('pass');UI.talk(V4.end,()=>{s.done=1;s.herd+=12;Save.write();Snd.play('bell');Snd.meow('m_count');Ledger.meet('Snowball');G.hero.kneel=9999;after(80,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V4.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
 
   // ---- every tick
-  step(){const p=G.hero;if(p.dead)return;this.herd();this.still();this.thaw();this.kitten();this.cold();if(this.gone&&this.gone<90)this.gone++;
+  step(){const p=G.hero;if(p.dead)return;this.herd();this.still();this.thaw();this.kitten();this.cold();if(Show.is('go')&&!this.gone){this.gone=1;Snd.play('stomp')}if(this.gone&&this.gone<130){this.gone++;if(this.gone%16===0&&this.gone<90)Snd.play('step')}this.mutter();
     for(const m of G.movers)if(m.ice){m.life--;if(m.life<=0){m.gone=1;this.shards(m.x,m.y+4,7)}}if(G.movers.some(m=>m.gone))G.movers=G.movers.filter(m=>!m.gone)},
   shards(x,y,n){for(let i=0;i<n;i++)part({c:['#e9f6ff','#9fd0f0','#c9e6fb'][i%3],r:rnd(1,2.8),x:x+rnd(-12,12),y:y+rnd(-4,4),vx:rnd(-2,2),vy:rnd(-2.6,.4),g:.2,life:rnd(18,34),sq:1});Snd.tap('china')},
   // his shots stop in still air, and stay there long enough to stand on
@@ -51,12 +50,12 @@ const Pass={
   // cats in ice: anything hot enough gets them out
   thaw(){const u=G.sup;for(const c of G.items){if(c.k!=='cat'||!(c.ice>0))continue;let d=0;const y=c.y-14;for(const b of G.shots)if(!b.dead&&Math.abs(b.x-c.x)<20&&Math.abs(b.y-y)<22){d+=b.k==='weight'?3:1;b.dead=1;splat(b.x,b.y,4)}
       if(u&&u.k==='sling'&&u.len){const q=clamp((c.x-u.x)*u.dx+(y-u.y)*u.dy,0,u.len);if(Math.hypot(u.x+u.dx*q-c.x,u.y+u.dy*q-y)<26)d=9}if(G.tides.some(w=>Math.abs(w.x-c.x)<30&&Math.abs(w.y-c.y)<50)||G.rain&&onScreen(c))d=9;
-      if(!d)continue;c.ice-=d;this.shards(c.x,y,4+d);gas(c.x,y,.6);if(c.ice<=0){c.ice=0;c.t=0;c.mad=70;this.shards(c.x,y,18);Snd.play('meow');Snd.play('stone');float(c.x,c.y-34,'Alive and furious','#bfe6ff')}}G.shots=G.shots.filter(b=>!b.dead);for(const c of G.items)if(c.mad)c.mad--},
+      if(!d)continue;c.ice-=d;this.shards(c.x,y,4+d);gas(c.x,y,.6);if(c.ice<=0){c.ice=0;c.t=0;c.mad=70;c.freed=1;this.shards(c.x,y,18);Snd.meow(Cat.of(c.i).m);Snd.play('stone');float(c.x,c.y-34,'Alive and furious','#bfe6ff')}}G.shots=G.shots.filter(b=>!b.dead);for(const c of G.items)if(c.mad)c.mad--},
   // the kitten under the cart. It comes out for a man who has stopped.
   kitten(){const k=G.items.find(q=>q.come&&!q.gone),c=G.items.find(q=>q.shy),p=G.hero;this.calm=0;if(k&&Math.abs(p.x-k.x)<200)k.x+=sgn(p.x-k.x)*.7;if(!c||c.gone)return;const near=Math.abs(p.x-c.x)<62&&Math.abs(p.y-c.y)<26&&!G.arena;
-    if(near&&!c.told){c.told=1;UI.say('A kitten, under the cart. It will not come out for a man in a hurry. Let go of everything.')}
+    if(near&&!c.told){c.told=1;UI.tell('A kitten, under the cart. It will not come out for a man in a hurry. Let go of everything.')}
     const busy=In.fire||In.cast||Math.abs(In.x)>.3||Math.abs(In.y)>.3||Math.abs(p.vx)>.3||!p.ground||p.dash||p.cast;
-    if(!near||busy){if(c.calm>40&&near){UI.say('It goes back in.');Snd.tone(900,500,.12,{type:'triangle',v:.1})}c.calm=0;return}
+    if(!near||busy){if(c.calm>40&&near){UI.tell('It goes back in.');Snd.tone(900,500,.12,{type:'triangle',v:.1})}c.calm=0;return}
     c.calm=(c.calm||0)+1;this.calm=1;p.face=sgn(c.x-p.x)||1;if(c.calm>40)p.kneel=3;if(c.calm===60)Snd.duck(.35,.6);
     if(c.calm>=HOLD){c.shy=0;c.come=1;Snd.duck(1,.8);Bark.say([[S,'There you are.','story_slinger_a_7']]);Snd.play('bell')}},
   // the cold gets to him when he stands about. His own filth is the warmest thing on the mountain.
@@ -71,25 +70,34 @@ const Pass={
     const on=G.t-this.moved<8;this.line.forEach((f,i)=>{f.t++;const q=L[L.length-1-(9+i*8)];let vx=0;
       if(on&&q){const dx=q[0]-f.x,dy=q[1]-f.y;vx=dx*.22;f.x+=vx;f.y+=dy*.3}else{const j=Math.floor((f.y+1)/T),t=tile(Math.floor(f.x/T),j);if(!(hard(t)||t===2||t===4||t===5)&&f.y<LH*T)f.y+=3.4;else if(f.y>j*T)f.y=j*T}
       const v=Math.abs(vx);if(v>.25){f.face=sgn(vx);f.a+=Math.min(v,3)/26*6;f.go=10;f.t=i*53}else if(f.go)f.go--})},
-  draw(g){const r=LEVEL.rider,k=this.gone||0;if(r&&k<90&&(!G.save.rider||k||this.riding)){spr(g,'herd',15,r.x*T+8+k*1.6,r.y*T+2,{flip:k>0,a:1-k/90});glow(g,r.x*T+6+k*1.6,r.y*T-40,16,'rgba(255,205,90,.8)',(.45+Math.sin(G.t*.09)*.15)*(1-k/90))}
+  // Mr. Meow Meow says what he thinks when nothing happens for a while, and now and then after a super attack
+  mutter(){if(this.gag)this.gag--;if(G.cut||G.arena||Bark.cur||Snd.vo||G.t-this.moved<300||G.t-(this.said||-900)<1200)return;this.said=G.t;Snd.meow('m_idle'+(Math.random()*3|0),.8);this.yowl=40},
+  sick(){if(G.arena)return;const k=Math.random()*2|0;after(70,()=>{if(!G.arena&&LEVEL.snow){this.gag=52;this.gagk=k;Snd.meow('m_gag'+k)}})},
+  // SCATMAN, though nobody has said so yet. He salutes, turns, and is gone
+  draw(g){const r=LEVEL.rider,k=this.gone||0;if(r&&k<130&&(!G.save.rider||k||this.riding)){const x=r.x*T+8+Math.max(0,k-8)*2.7,a=1-clamp((k-70)/60,0,1),i=k>8?2+(k>>2)%4:k||Show.is('hat')?1:0;spr(g,'scat',i,x,r.y*T+2-(k>8?Math.abs(Math.sin(k*.2))*3:0),{a});if(k<9)glow(g,x-2,r.y*T-44,16,'rgba(255,205,90,.8)',.45+Math.sin(G.t*.09)*.15)}
     const c=LEVEL.cart;if(c)spr(g,'herd',16,c.x*T+8,c.y*T+3,{s:1.25});
     const z=LEVEL.still||[];for(const q of z){const X=q.x*T,Y=q.y*T,W=q.w*T,H=q.h*T;if(X>G.cam.x+G.view||X+W<G.cam.x)continue;const s=g.createLinearGradient(X,0,X+W,0);s.addColorStop(0,'rgba(190,226,255,0)');s.addColorStop(.5,'rgba(190,226,255,.17)');s.addColorStop(1,'rgba(190,226,255,0)');g.fillStyle=s;g.fillRect(X,Y,W,H);
       for(let i=0;i<16;i++){g.fillStyle='rgba(235,247,255,.75)';g.fillRect(X+(i*53%97)/97*W,Y+(i*71%89)/89*H,1.4,1.4)}} // the snow hangs there and does not fall
     const m=LEVEL.smear;if(m)for(let x=Math.max(m.x0*T,G.cam.x-10);x<Math.min(m.x1*T,G.cam.x+G.view+10);x+=5){const h=2.4+Math.sin(x*.21)*1.2;g.fillStyle='#3a210b';g.fillRect(x,m.y*T-h,5,h+1);g.fillStyle='rgba(190,140,60,.35)';g.fillRect(x,m.y*T-h,5,1)}
-    if(G.arena)this.dim=Math.max(0,(this.dim??1)-.06);else this.dim=Math.min(1,(this.dim??1)+.05);if(this.dim>0)for(let i=this.line.length-1;i>=0;i--){const f=this.line[i];if(Math.abs(f.x-G.cam.x-G.view/2)>G.view/2+30)continue;const run=f.go>0,o={flip:f.face>0,a:this.dim};
-      if(!i)spr(g,'calico',run?Math.floor(f.a)%6:f.t<70?7:f.t<300?8:f.t<520?9:10,f.x,f.y+1,o);else if(run)spr(g,'herd',(i%3===1?6:0)+Math.floor(f.a+i)%6,f.x,f.y+1,o);else spr(g,'prop',[9,6,10,9,6,8,9,6][i-1],f.x,f.y+1,{...o,sy:1+Math.sin(f.t*.07)*.02})}},
+    if(G.arena)this.dim=Math.max(0,(this.dim??1)-.06);else this.dim=Math.min(1,(this.dim??1)+.05);if(this.dim>0)for(let i=this.line.length-1;i>=0;i--){const f=this.line[i],q=i===HERD.length?LITTLE:HERD[i];if(i===HERD.length&&!G.save.done)continue;let x=f.x,run=f.go>0,flip=f.face>0;
+      if(i&&Show.is('wander')){const d=i%2?1:-1;this.off=(this.off||0)+(i===1?1:0);x+=d*Math.min(this.off,170)*(.35+i%4*.22);run=true;flip=d>0}else if(i===1&&this.off)this.off=Math.max(0,this.off-6);
+      if(Math.abs(x-G.cam.x-G.view/2)>G.view/2+30)continue;const o={flip,a:this.dim},n=Math.floor(f.a+i+(Show.is('wander')?G.t*.16:0));
+      if(!i){if(this.gag&&!run)spr(g,'mix',this.gagk?8:this.gag>26?9:8,x,f.y+1,o);else if(this.yowl>0&&!run){this.yowl--;spr(g,'mix',6,x,f.y+1,o)}else spr(g,'calico',run?Math.floor(f.a)%6:f.t<70?7:f.t<300?8:f.t<520?9:10,x,f.y+1,o)}
+      else if(run)spr(g,q.w[0],q.w[1]+n%(q.n||6),x,f.y+1,{...o,s:q.s||1});else Cat.draw(g,q.c,f.t>1100?'sleep':f.t%600>420?'own':'sit',x,f.y+1,{...o,sy:1+Math.sin(f.t*.07)*.02})}},
   // a cat that is not simply sitting there
-  cat(g,u){if(u.ice>0){const i=u.f===8?12:u.f===10?13:14;spr(g,'herd',i,u.x,u.y+1,{flip:G.hero.x>u.x,flash:u.ice<3?'rgba(255,255,255,.18)':null});glow(g,u.x,u.y-14,26,'rgba(130,200,255,.6)',.3+Math.sin(u.t*.05)*.08);return true}
-    if(u.shy){const k=clamp((u.calm||0)/HOLD,0,1);g.fillStyle='rgba(4,3,8,.85)';g.beginPath();g.ellipse(u.x,u.y-5,17,6,0,0,7);g.fill();if(k>.35)spr(g,'prop',u.f,u.x-14*sgn(u.x-G.hero.x)*(k-.35),u.y+1,{s:.62,flip:G.hero.x<u.x,a:Math.min(1,(k-.35)*3)});else if((G.t+31)%170>7){g.fillStyle='rgba(200,255,120,.95)';g.fillRect(u.x-3.2,u.y-7,1.8,1.6);g.fillRect(u.x+1.4,u.y-7,1.8,1.6)}
+  cat(g,u){const c=Cat.of(u.i),L=G.hero.x>u.x;if(u.ice>0){const[sh,i]=[['herd',12],['herd',13],['herd',14],['herd',14],['mix',0],['mix',1]][u.i];spr(g,sh,i,u.x,u.y+1,{flip:L,flash:u.ice<3?'rgba(255,255,255,.18)':null});glow(g,u.x,u.y-14,26,'rgba(130,200,255,.6)',.3+Math.sin(u.t*.05)*.08);return true}
+    if(u.shy){const k=clamp((u.calm||0)/HOLD,0,1);g.fillStyle='rgba(4,3,8,.85)';g.beginPath();g.ellipse(u.x,u.y-5,17,6,0,0,7);g.fill();if(k>.35)Cat.draw(g,c,'own',u.x-14*sgn(u.x-G.hero.x)*(k-.35),u.y+1,{flip:L,a:Math.min(1,(k-.35)*3)});else if((G.t+31)%170>7){g.fillStyle='rgba(200,255,120,.95)';g.fillRect(u.x-3.2,u.y-7,1.8,1.6);g.fillRect(u.x+1.4,u.y-7,1.8,1.6)}
       if(k>0){g.strokeStyle='rgba(255,224,138,.8)';g.lineWidth=1.6;g.beginPath();g.arc(u.x,u.y-46,6,-1.57,-1.57+6.283*k);g.stroke()}return true}
-    if(u.mad){spr(g,'prop',u.f,u.x+Math.sin(G.t*2.3)*1.6,u.y+1,{flip:G.hero.x<u.x});return true}
-    if(u.come){spr(g,'prop',u.f,u.x,u.y+1,{s:.7,flip:G.hero.x<u.x});return true}},
+    if(u.mad){Cat.draw(g,c,'own',u.x+Math.sin(G.t*2.3)*1.6,u.y+1,{flip:L});return true}
+    if(u.come){Cat.draw(g,c,'sit',u.x,u.y+1,{flip:L});return true}},
   ice(g,m){const a=m.life<60&&m.life%8<4?.5:.95,x=m.x-m.w/2;g.save();g.globalAlpha=a;g.fillStyle='#7fb9e6';g.beginPath();g.moveTo(x,m.y);g.lineTo(x+m.w,m.y);g.lineTo(x+m.w-1,m.y+8);for(let i=6;i>0;i--){const q=x+m.w*(i-.5)/6;g.lineTo(q,m.y+10+(i*37+m.s*9|0)%9);g.lineTo(x+m.w*(i-1)/6+1,m.y+7)}g.closePath();g.fill();g.fillStyle='rgba(214,238,255,.55)';g.fillRect(x+2,m.y+2,m.w-4,2);g.fillStyle='rgba(90,53,18,.8)';g.beginPath();g.ellipse(m.x,m.y+5,m.w*.24,2.4,0,0,7);g.fill();g.fillStyle='#f2fbff';g.fillRect(x,m.y-1,m.w,2);g.restore()},
   // over everything: falling snow, frost at the edges of the glass, the block he is standing in
   over(g){const V=G.view,c=G.cam,p=G.hero;for(let i=0;i<70;i++){const z=.5+(i%5)*.22,x=((i*137.5-G.t*(.5+z*.7)-c.x*z*.8)%(V+20)+V+20)%(V+20)-10,y=((i*61.3+G.t*(.6+z*.8)-c.y*z*.8)%(VH+20)+VH+20)%(VH+20)-10;g.fillStyle=`rgba(232,243,255,${.25+z*.4})`;g.fillRect(x,y,z*1.7,z*1.7)}
     if(p&&p.chill>8){const k=p.chill/100,q=g.createRadialGradient(V/2,VH/2,VH*(.75-.3*k),V/2,VH/2,V*.62);q.addColorStop(0,'rgba(190,226,255,0)');q.addColorStop(1,`rgba(205,234,255,${.75*k})`);g.fillStyle=q;g.fillRect(0,0,V,VH)}
     if(p&&p.ice){const x=p.x-c.x+Math.sin(G.t*1.9)*(p.ice<30?1.4:0),y=p.y-c.y;g.save();g.fillStyle='rgba(150,208,250,.55)';g.strokeStyle='#eefaff';g.lineWidth=1.4;g.beginPath();for(const[a,b]of[[-15,0],[-18,-26],[-11,-47],[4,-51],[15,-43],[18,-18],[14,0]])g.lineTo(x+a,y+b);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(x-9,y-40);g.lineTo(x-3,y-22);g.moveTo(x+8,y-36);g.lineTo(x+3,y-12);g.stroke();g.restore()}
-    if(G.curtain){g.fillStyle='rgba(4,2,10,.94)';g.fillRect(0,0,V,VH)}},
+    if(G.curtain){g.fillStyle='rgba(4,2,10,.96)';g.fillRect(0,0,V,VH);if(G.cut){const X=V/2,Y=166,q=this.hush=clamp((this.hush||0)+(Show.is('still')?.012:-.02),0,1),t=G.t,who=G.cut.lines[G.cut.i]&&G.cut.lines[G.cut.i][0];glow(g,X,Y-70,170,'rgba(70,60,130,.7)',.5);g.fillStyle='rgba(120,30,40,.35)';g.fillRect(0,Y,V,1);
+      spr(g,'gaps',11,X,Y-8,{s:1.18,flash:`rgba(5,3,14,${.94-q*.24})`});if(q>.2)glow(g,X,Y-60,70,'rgba(190,30,50,.6)',.35*q);
+      spr(g,'gaps',9,X-86,Y,{flip:true,sy:1+Math.sin(t*.04)*.006,flash:`rgba(6,4,18,${who==='dracenstein'?.35:.62})`});spr(g,'gaps',10,X+84,Y,{sy:1+Math.sin(t*.05)*.01,flash:`rgba(6,4,18,${who==='frankula'?.35:.62})`})}}},
 };
 // breath, snowballs and icicles. A bolt with its own step() looks after itself, see boltStep().
 const chillHero=n=>{const p=G.hero;if(LEVEL.id===4&&!p.inv)p.chill=Math.min(100,(p.chill||0)+n)};
@@ -124,12 +132,17 @@ function makeSnowman(x,y){const A=G.arena,f={k:'snowman',name:'THE ABDOMINABLE S
       // he lies down and takes them back, one by one. Hit him hard enough and he has to stop.
       case'crunch':{f.vx=0;if(f.t===1&&!f.said){f.said=1;Bark.say([['snowman','I can get them back. I need only a moment.','s2']])}if(f.t===1&&G.foes.filter(o=>o.k==='snowling'&&!o.dead).length<2)for(const s of[-1,1]){const o=makeFoe(['snowling',0,0]);o.x=X(f.x+s*120);o.y=floor;o.st='walk';o.amb=0;G.foes.push(o);snowBurst(o.x,o.y-10,12)}
           if(f.t>40&&f.t%30===0&&f.abs<ABS){f.hp=Math.min(f.max,f.hp+(f.max-top)/ABS);f.abs++;UI.bossName(`${f.name} · ${f.abs}`);float(f.x,f.y-56,'+1','#9dff7a');Snd.play('stomp');G.shake=Math.max(G.shake,3)}if(f.t>226)go('stand');else if(f.hit0-f.hp>170){Snd.play('roar');f.t=0;f.st='stand'}}return;
-      case'jump':{const e=22;if(f.t<e){turn();f.vx=0}else{if(f.t===e){f.vy=-7.6;f.vx=clamp((p.x-f.x)/50,-4.4,4.4);Snd.fart('w',.9,.7);Snd.play('jump')}f.vy+=.31;f.x=X(f.x+f.vx);f.y+=f.vy;if(f.y>=floor&&f.vy>0){f.y=floor;f.vy=f.vx=0;G.shake=16;Snd.play('boom');Snd.play('splat');wave(f.x-36,floor,-1,3.7);wave(f.x+36,floor,1,3.7);snowBurst(f.x,floor-6,30);for(let i=0;i<2;i++)icicle(clamp(p.x+rnd(-70,70),A.x0*T+14,(A.x1+1)*T-14),floor,6+i*12);go('stand')}}}return;
+      case'jump':{const e=22;if(f.t<e){turn();f.vx=0}else{if(f.t===e){f.vy=-7.6;f.vx=clamp((p.x-f.x)/50,-4.4,4.4);Snd.fart('w',.9,.7);Snd.play('jump')}f.vy+=.31;f.x=X(f.x+f.vx);f.y+=f.vy;if(f.y>=floor&&f.vy>0){f.y=floor;f.vy=f.vx=0;G.shake=16;Snd.play('boom');Snd.play('splat');wave(f.x-36,floor,-1,3.7);wave(f.x+36,floor,1,3.7);snowBurst(f.x,floor-6,30);for(let i=0;i<2;i++)icicle(clamp(p.x+rnd(-70,70),A.x0*T+14,(A.x1+1)*T-14),floor,6+i*12);f.squash=26;go('stand')}}}return;
       case'stained':f.vx=0;if(f.t%18===0)gas(f.x,f.y-46,.6);if(f.t>120&&!f.foul)go('stand');return;
     }};
-  f.draw=g=>{const k=q(),b=f.phase===3,L=G.cut&&f.st==='melt'?G.cut.i:9,w=Math.floor(f.anim*2)&1;let i={stand:b?10:0,reveal:10,walk:b?10:1+w,slam:f.t<36*k?3:4,throw:f.t<30*k||f.t%18<9?7:b?10:0,breath:f.t<46*k?(b?10:5):6,crunch:(f.t%30)<15?8:8,jump:10,stained:b?10:9,melt:L<4||f.t<150?10:11}[f.st];
-    const tell=f.st==='slam'&&f.t<36*k||f.st==='breath'&&f.t<46*k||f.st==='jump'&&f.t<22,o={flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.6)':tell&&G.t%8<4?'rgba(255,60,60,.32)':null,soil:f.soil/f.soilMax};
-    if(b&&i===10){const j=f.st==='jump'?clamp(-f.vy*.02,-.12,.12):Math.sin(G.t*.12)*.03;o.sy=1+j;o.sx=1-j}else if(f.st==='crunch'){const u=Math.sin(f.t/30*6.283)*.05;o.sy=1+u;o.sx=1-u*.5}else o.sy=1+Math.sin(G.t*.06)*.008;
-    if(f.st==='melt'&&i===10){const m=clamp((f.t-30)/150,0,1);o.sy=1-m*.3;o.sx=1+m*.14}
-    spr(g,'snowman',i,f.x+(tell?Math.sin(G.t*1.7)*1.3:0),f.y+1,o);if(i===11&&G.t%40<20&&G.cut)glow(g,f.x+f.face*-22,f.y-62,18,'rgba(255,220,150,.7)',.4)};
+  f.draw=g=>{const k=q(),b=f.phase===3,sh=G.cut&&G.cut.show,e=Math.round((b?30:30)*k);if(f.squash)f.squash--;
+    let S='snowman',i={stand:b?10:f.phase===2?-12:0,reveal:10,walk:-1-Math.floor(f.anim*6)%6,slam:f.t<36*k?3:4,throw:f.t<e||(f.t-e)%18<9?(b?-18:7):b?10:f.phase===2?-12:0,breath:f.t<46*k?(b?-16:5):b?-17:6,crunch:f.t<40?8:(f.t%30)<13?-11:8,jump:f.t<22?-13:-14,stained:b?10:9,melt:10}[f.st];
+    if(b&&f.st==='stand'&&f.squash)i=-15;if(f.st==='stand'&&{hold:1,talk:1,clutch:1,set:1}[sh])i={hold:-7,talk:-8,clutch:-9,set:-10}[sh];
+    if(f.st==='melt'){const m={half:12,h1:13,h2:14,h3:15}[sh];if(m)f.mt=m;else if(!G.cut&&f.t>150&&!f.mt)f.mt=12;if(f.mt){S='mix';i=f.mt}}
+    if(i<0){S='snow2';i=-i-1}
+    const tell=f.st==='slam'&&f.t<36*k||f.st==='breath'&&f.t<46*k||f.st==='jump'&&f.t<22,o={flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.6)':tell&&G.t%8<4?'rgba(255,60,60,.32)':null,soil:f.st==='melt'&&f.mt?0:f.soil/f.soilMax};
+    if(b&&S==='snowman'&&i===10){const j=Math.sin(G.t*.12)*.03;o.sy=1+j;o.sx=1-j}else if(b&&S==='snow2'&&i===14){const j=Math.sin(f.squash/26*3.14)*.16;o.sy=1-j;o.sx=1+j*.7}else if(b&&S==='snow2'&&i===15){const j=Math.min(1,f.t/(46*k))*.05;o.sy=1+j;o.sx=1+j}else o.sy=1+Math.sin(G.t*.06)*.008;
+    if(f.st==='melt'&&S==='snowman'){const m=clamp((f.t-30)/150,0,1);o.sy=1-m*.3;o.sx=1+m*.14}
+    if(f.st==='melt'&&S==='mix')o.sy=o.sx=1;
+    spr(g,S,i,f.x+(tell?Math.sin(G.t*1.7)*1.3:0),f.y+1,o);if(f.mt>12&&G.cut)glow(g,f.x+(f.face>0?-10:10),f.y-34,20,'rgba(255,220,150,.7)',f.mt===15?.5:.25)};
   return f}

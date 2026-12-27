@@ -22,14 +22,14 @@ function reset(){const s=G.save;map.set(BASE_MAP);dirty();LEVEL.walls.forEach((w
 function respawn(){Snd.duck(1);reset();if(Descent.beaten&&LEVEL.arenas.deep)setGates(LEVEL.arenas.deep,0);Snd.want=null;Snd.music(tune('stage'))}
 function breakUrn(u){u.gone=1;rubble(u.x,u.y-10,7);Snd.play('stone');if(Math.random()<.62)G.items.push({k:'heart',x:u.x,y:u.y-12,vy:-2.6,t:0});else G.items.push({k:'bile',x:u.x,y:u.y-12,vy:-2.6,t:0})}
 const RELIC={spatter:['Spatter','A wide, short curse. What it leaves on the floor slows the dead.'],gas:['The Scarab of Becoming','Every spell he knows takes its next form.'],weight:['The Great Weight','Slow. Heavy. Cracked stone will not hold against it.']};
-function itemStep(){const p=G.hero;let ch=false;for(const u of G.items){u.t++;if(u.gone){ch=true;continue}
+function itemStep(){const p=G.hero;let ch=false;if(p.hug)p.hug--;for(const u of G.items){u.t++;if(u.gone){ch=true;continue}
     if(u.k==='heart'||u.k==='bile'){u.vy=Math.min((u.vy||0)+.2,4);u.y+=u.vy;if(solidAt(u.x,u.y+7)||tile(Math.floor(u.x/T),Math.floor((u.y+7)/T))===2&&u.vy>0){u.y=Math.floor((u.y+7)/T)*T-7;u.vy=0}if(u.t>620)u.gone=1}
     if((u.k==='heart'&&p.hp<p.max||u.k==='bile'&&p.bile<100)&&!p.dead&&u.t>14){const dx=p.x-u.x,dy=p.y-22-u.y,d=Math.hypot(dx,dy);if(d<72&&d>1){u.vy=0;u.x+=dx/d*2.6;u.y+=dy/d*2.6}} // what he needs comes to him
     if(p.dead||u.k==='urn'||u.k==='cat7'||u.ice>0||u.shy)continue;const c=u.k==='cat'?12:u.k==='relic'?14:10;if(Math.abs(p.x-u.x)>p.w/2+c||u.y<p.y-p.h-14||u.y-24>p.y)continue;
     u.gone=1;const s=G.save;
     if(u.k==='heart'){p.hp=Math.min(p.max,p.hp+15);Snd.play('pick');float(u.x,u.y-10,'+15','#ff8a9a')}
     if(u.k==='bile'){p.bile=100;Snd.play('pick');float(u.x,u.y-10,'Bile','#c8ff7a')}
-    if(u.k==='cat'){s.cats|=1<<u.i;p.hp=Math.min(p.max,p.hp+40);p.kneel=34;p.vx=0;Snd.play('meow');Snd.play('bell');if(s.ch===2)s.strays++;const nm=s.ch===4&&CATS[bits(s.cats)-1];if(nm)Bark.say([[S,nm[0]+'.',nm[1]]],8);float(u.x,u.y-30,nm?`${nm[0]}. ${bits(s.cats)} of 6`:s.ch===2?`Stray saved. ${s.strays} so far`:`Stray saved. ${bits(s.cats)} of ${s.ch===3?6:7}`);for(let i=0;i<8;i++)part({c:'#ffe08a',r:1.6,x:u.x,y:u.y-10,vx:rnd(-1.6,1.6),vy:rnd(-2.6,-.6),g:.06,life:40});Save.write()}
+    if(u.k==='cat'){s.cats|=1<<u.i;p.hp=Math.min(p.max,p.hp+40);p.kneel=34;p.vx=0;const nm=Cat.of(u.i);if(nm.black)p.hug=54;if(!u.freed)Snd.meow(nm.m,1.25,nm.r);Snd.play('bell');if(s.ch===2)s.strays++;Ledger.meet(nm.n);Bark.say([[S,nm.n+'.',nm.v]],u.freed?8:Math.min(70,MEOWS[nm.m][1]*42));float(u.x,u.y-30,`${nm.n}. ${s.ch===2?s.strays+' so far':bits(s.cats)+' of '+(s.ch>=3?6:7)}`);for(let i=0;i<8;i++)part({c:'#ffe08a',r:1.6,x:u.x,y:u.y-10,vx:rnd(-1.6,1.6),vy:rnd(-2.6,-.6),g:.06,life:40});Save.write()}
     if(u.k==='vial'){s.vials|=1<<u.i;p.max+=CFG.vialHp;p.hp=p.max;Snd.play('relic');UI.say('Heart vial. He can take more of this now.');Save.write()}
     if(u.k==='relic'){s[u.id]=1;if(u.id==='gas')for(const q of spells()){const lv=form(q.id);if(lv<2)s.xp[q.id]=EVOLVE[lv+1]}const L=spells(),i=L.findIndex(q=>q.id===u.id);if(i>0){p.spell=i;p.act=u.id}p.bile=100;Snd.play('relic');blast(u.x,u.y-10,60);const r=RELIC[u.id];float(p.x,p.y-60,r[0],'#c8ff7a');const how=u.id==='gas'?'':L.length>2?(In.touch?' Tap SWAP to change which one is ready.':' Q or E changes which one is ready.'):(In.touch?' It has its own button, above SLING. It costs bile.':' U or V throws it. It costs bile.');UI.say(r[0]+'. '+r[1]+how);Save.write()}
   }if(ch)G.items=G.items.filter(u=>!u.gone)}
@@ -42,20 +42,20 @@ function tick(){if(G.stop>0){G.stop--;stepParts();return}G.t++;const p=G.hero;if
   Story.check();if(G.hero!==p)return;camera();if(G.shake>.3)G.shake*=.88;else G.shake=0;if(G.flash)G.flash--;
   const z=zoneAt(p.x,p.y-20);for(const k of['sewer','lab','deep'])G.zoneMix[k]=clamp(G.zoneMix[k]+(z===k?.05:-.05),0,1);G.zoneMix.road=G.zoneMix.sewer>=1||G.zoneMix.lab>=1||G.zoneMix.deep>=1?0:1;
   const c=G.cam;if(G.t%12===0)for(let y=Math.floor(c.y/T/8);y*8*T<c.y+VH;y++)for(let x=Math.floor(c.x/T/8);x*8*T<c.x+G.view;x++)if(y<8)G.seen.add(y*50+x);
-  if(G.t%30===0&&!G.cut)LEVEL.hints.forEach((h,i)=>{if(G.hinted[i])return;const[a,b,d,e]=h.r,x=p.x/T,y=p.y/T;if(x>=a&&x<=d&&y>=b&&y<=e){if(LEVEL.id===1&&i===5&&G.save.walls&1)return;G.hinted[i]=1;UI.say(In.touch?h.touch:h.key)}})}
+  if(G.t%30===0&&!G.cut)LEVEL.hints.forEach((h,i)=>{if(G.hinted[i])return;const[a,b,d,e]=h.r,x=p.x/T,y=p.y/T;if(x>=a&&x<=d&&y>=b&&y<=e){if(LEVEL.id===1&&i===5&&G.save.walls&1)return;G.hinted[i]=1;UI.say(In.touch?h.touch:h.key);if(h.tell)UI.read(h.tell)}})}
 function draw(){const g=cx,c=G.cam;g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=true;drawBack(g);
   const sh=G.shake*Opt.shake,sx=sh?rnd(-1,1)*sh*.6:0,sy=sh?rnd(-1,1)*sh*.5:0;g.save();g.translate(-Math.round(c.x*2)/2+sx,-Math.round(c.y*2)/2+sy);
   for(const[f,x,y,fl]of LEVEL.decor){const X=x*T+8;if(X<c.x-80||X>c.x+G.view+80||y*T<c.y-10||y*T>c.y+VH+110)continue;spr(g,'prop',f,X,y*T+2,{flip:!!fl,a:f===4||f===5?.88:1})}
   LEVEL.sanctums.forEach((q,i)=>{const X=q.x*T+8;if(X<c.x-60||X>c.x+G.view+60)return;if(G.near===i)glow(g,X,q.y*T-40,80,'rgba(90,255,70,.6)',.5);spr(g,'prop',G.near===i?1:0,X,q.y*T+2)});
   if(LEVEL.exit){const e=LEVEL.exit,X=(e.x0+e.x1)/2*T;if(Math.abs(X-c.x-G.view/2)<G.view/2+120){glow(g,X,e.y*T+34,95,'rgba(130,255,80,.7)',.55+Math.sin(G.t*.05)*.12);if(G.t%9===0&&G.mode==='play')gas(X+rnd(-26,26),e.y*T+rnd(10,40),.7)}}
   if(LEVEL.id===1&&224*T>c.x-100&&224*T<c.x+G.view+100&&!G.arena&&G.save.boss1)spr(g,'prop',3,225*T,40*T+2,{a:.5});
-  if(LEVEL.id===1&&(!G.save.done||G.items.some(u=>u.k==='cat7'))){const X=333*T;if(X>c.x-40&&X<c.x+G.view+40){if(!G.items.some(u=>u.k==='cat7'))spr(g,'calico',7,X,22*T-1);g.strokeStyle='#c9a15a';g.lineWidth=1.5;for(let i=0;i<5;i++){g.beginPath();g.moveTo(X-13+i*6.5,22*T-30);g.lineTo(X-13+i*6.5,22*T);g.stroke()}g.beginPath();g.moveTo(X-14,22*T-30);g.quadraticCurveTo(X,22*T-44,X+14,22*T-30);g.closePath();g.stroke()}}
+  if(LEVEL.id===1&&(!G.save.done||G.items.some(u=>u.k==='cat7'))){const X=333*T,out=G.items.some(u=>u.k==='cat7');if(X>c.x-60&&X<c.x+G.view+60){if(!out){spr(g,'calico',7,X-6,22*T-4,{s:.86});g.save();g.beginPath();g.rect(X-60,22*T-80,62,90);g.clip();spr(g,'scene',10,X,22*T+1,{s:.44});g.restore()}else spr(g,'scene',10,X,22*T+1,{s:.44})}}
   drawTiles(g);if(LEVEL.snow)Pass.draw(g);
   for(const m of G.movers){if(m.ice){Pass.ice(g,m);continue}g.save();g.beginPath();g.rect(m.x-m.w/2,m.y,m.w,8);g.clip();g.drawImage(IMG.stone,m.x-m.w/2,m.y,64,64);g.restore();g.fillStyle='#d8f0a0';g.fillRect(m.x-m.w/2,m.y,m.w,1.5);g.fillStyle='#07060d';g.fillRect(m.x-m.w/2,m.y+7,m.w,1.5);glow(g,m.x,m.y+12,18,'rgba(130,255,80,.7)',.5)}
   drawDecals(g);
   for(const q of G.puddles)spr(g,'fx',10,q.x,q.y+3,{a:Math.min(1,q.t/60)});
   for(const u of G.items){if(!onScreen(u,40))continue;const b=Math.sin(u.t*.06)*3;
-    if(u.k==='urn')spr(g,'prop',11,u.x,u.y+1);else if(u.k==='cat7')spr(g,'calico',7,u.x,u.y+1,{flip:G.hero.x>u.x,sy:1+Math.sin(u.t*.07)*.02});else if(u.k==='cat'&&LEVEL.snow&&Pass.cat(g,u))continue;else if(u.k==='cat')spr(g,'prop',u.f,u.x,u.y+1,{flip:G.hero.x<u.x,sy:1+Math.sin(u.t*.07)*.02});
+    if(u.k==='urn')spr(g,'prop',11,u.x,u.y+1);else if(u.k==='cat7')spr(g,u.t<70?'mix':'calico',u.t<70?6:7,u.x,u.y+1,{flip:G.hero.x>u.x,sy:1+Math.sin(u.t*.07)*.02});else if(u.k==='cat'&&LEVEL.snow&&Pass.cat(g,u))continue;else if(u.k==='cat')Cat.idle(g,Cat.of(u.i),u.x,u.y+1,u.t,{flip:G.hero.x>u.x});
     else if(u.k==='vial'){glow(g,u.x,u.y-16+b,26,'rgba(255,40,70,.7)',.6);spr(g,'prop',15,u.x,u.y-4+b)}
     else if(u.k==='relic'){if(u.id==='gas')spr(g,'prop',12,u.x,u.y+34);glow(g,u.x,u.y-14+b,40,'rgba(140,255,90,.7)',.6);spr(g,'prop',u.f,u.x,u.y+b)}
     else if(u.k==='heart')spr(g,'prop',15,u.x,u.y+6,{s:.55,a:u.t>520&&u.t%8<4?.3:1});else{glow(g,u.x,u.y,12,'rgba(170,255,80,.9)',.9);spr(g,'fx',0,u.x,u.y,{mid:1,s:.8})}}
@@ -63,15 +63,15 @@ function draw(){const g=cx,c=G.cam;g.setTransform(2,0,0,2,0,0);g.imageSmoothingE
   for(const f of G.foes)if(!f.boss)drawFoe(g,f);for(const f of G.foes)if(f.boss)drawFoe(g,f);drawBolts(g);
   if(G.hero){if(G.reck&&G.reck.t>70){const a=Math.min(1,(G.reck.t-70)/30)*(G.reck.t>320?(345-G.reck.t)/25:1);spr(g,'fx',7,G.hero.x,G.hero.y-26,{mid:1,s:1.9*(.7+a*.3),a:Math.max(0,a)*.85,rot:G.reck.t*.012,add:1})}drawHero(g)}
   if(G.reck&&G.reck.t<196){const r=G.reck,w=r.who||G.hero,k=Math.min(1,r.t/50),e=1-(1-k)**3,ty=w.y-(w.h||40)*.86,tx2=w.x+(w.face||1)*(w.boss?8:4);const fx=tx2+Math.sin(r.t*.35)*60*(1-e)+(1-e)*120,fy=ty-(1-e)*70+Math.cos(r.t*.5)*20*(1-e);spr(g,'fx',k<1?12+(r.t>>1)%2:13,fx,fy,{mid:1,s:1.5})}
-  drawShots(g);drawSupers(g);
+  drawShots(g);drawSupers(g);Show.world(g);
   if(G.rain)for(const d of G.rain){rope(g,[0,1,2,3,4,5].map(i=>[d.x-d.vx*i*.8+Math.sin(G.t*.5+i+d.r)*i*.5,d.y-d.vy*i*.8]),d.big?15:8);spr(g,'fx',d.i===0?1:d.i,d.x,d.y,{mid:1,rot:d.r,s:d.big?1.7:1.6})}
   drawGibs(g);drawParts(g);drawMotes(g);
   for(const[f,x,y]of LEVEL.decor)if(f===2&&Math.abs(x*T-c.x-G.view/2)<G.view/2+70)glow(g,x*T+8,y*T-72,46,'rgba(255,170,70,.75)',.42+Math.sin(G.t*.13+x)*.05);
-  g.restore();if(LEVEL.dark)drawDark(g);if(LEVEL.snow)Pass.over(g);drawLight(g);drawLens(g);if(G.flash){g.fillStyle=`rgba(190,10,30,${G.flash*.055})`;g.fillRect(0,0,G.view,VH)}
+  g.restore();if(LEVEL.dark)drawDark(g);if(LEVEL.snow)Pass.over(g);drawLight(g);drawLens(g);Show.over(g);if(G.flash){g.fillStyle=`rgba(190,10,30,${G.flash*.055})`;g.fillRect(0,0,G.view,VH)}
   if(G.fade){g.fillStyle=`rgba(4,2,10,${Math.min(1,G.fade/30)})`;g.fillRect(0,0,G.view,VH)}
   if(G.hero&&G.hero.dead>42){g.fillStyle=`rgba(4,2,10,${Math.min(1,(G.hero.dead-42)/34)})`;g.fillRect(0,0,G.view,VH)}}
 let last=0,acc=0;
 function loop(n){requestAnimationFrame(loop);const d=Math.min(100,n-last);last=n;if(G.mode==='pause'){Pause.frame();return}if(G.mode!=='play'||G.manual)return;acc+=d;let k=0;while(acc>=1000/60&&k<5){tick();acc-=1000/60;k++;if(G.mode!=='play')break}if(k===5)acc=0;if(G.hero){draw();UI.hud()}}
 (async()=>{In.bindTouch();wire();document.body.classList.toggle('touch',In.touch);layout();addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
-  const L=['atlas','stone','sky','aqueduct','sewer','lab','log','guts','porcelain','atlas2','dusk','ui/drips','ui/splat','ui/print','face_slinger','face_frankula','face_dracenstein','face_countess','gore','atlas3','pass','face_meow','face_snowman','face_dook'];let n=0;try{await loadImages(L,()=>{n++;el('bar').style.width=n/L.length*100+'%'})}catch(e){el('loadmsg').textContent='Some art did not load. Reload the page.';return}
+  const L=['atlas','stone','sky','aqueduct','sewer','lab','log','guts','porcelain','atlas2','dusk','ui/drips','ui/splat','ui/print','face_slinger','face_frankula','face_dracenstein','face_countess','gore','atlas3','pass','face_meow','face_snowman','face_dook','atlas4','title_descent','face_scatman','face_snowman_soft','face_snowman_relief','face_countess_horror','face_countess_peace','face_meow_worse','face_meow_asleep'];let n=0;try{await loadImages(L,()=>{n++;el('bar').style.width=n/L.length*100+'%'})}catch(e){el('loadmsg').textContent='Some art did not load. Reload the page.';return}
   for(const[id,s,i]of[['caticon','prop',8]])UI.icon(el(id),s,i);let ch=1;try{ch=+localStorage.getItem('turdslinger.last')||1}catch(e){}await Promise.race([Snd.load('title.mp3'),new Promise(r=>setTimeout(r,4000))]);UI.opening();requestAnimationFrame(loop);setInterval(()=>Snd.watch(),2000);Snd.rest(ch).catch(()=>{})})();
