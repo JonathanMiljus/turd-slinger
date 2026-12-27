@@ -3,6 +3,7 @@ const KIND={
   thrall:{w:18,h:42,hp:16,dmg:10,soilMax:34},bat:{w:22,h:18,hp:6,dmg:8,soilMax:12,fly:1},
   skeleton:{w:16,h:42,hp:20,dmg:10,soilMax:40},
   choir:{w:18,h:46,hp:16,dmg:9,soilMax:30,fly:1,thru:1},attendant:{w:20,h:42,hp:22,dmg:10,soilMax:44},gargoyle:{w:28,h:40,hp:40,dmg:14,soilMax:55},
+  flat:{w:20,h:44,hp:18,dmg:10,soilMax:36},flea:{w:26,h:22,hp:12,dmg:9,soilMax:22},lampman:{w:18,h:50,hp:30,dmg:11,soilMax:50},
   netman:{w:18,h:46,hp:26,dmg:11,soilMax:46},bearer:{w:24,h:50,hp:38,dmg:12,soilMax:56},lion:{w:36,h:28,hp:18,dmg:11,soilMax:34},
   breathless:{w:18,h:42,hp:22,dmg:10,soilMax:44},snowling:{w:18,h:20,hp:9,dmg:8,soilMax:16},
 };
@@ -15,7 +16,7 @@ function beside([k,x,y]){const fly=KIND[k].fly,open=(X,Y)=>{const t=tile(X,Y);re
 function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;d/=Diff().hp; // tougher enemies are the same enemies, each blow just counts for less
   if(f.k==='gargoyle'&&f.st==='wait'){f.st='wake';f.t=0;Snd.play('stone')}
   if(f.k==='bearer'&&shielded(f)){d*=.12;if(G.t-(f.clang||0)>14){f.clang=G.t;Snd.tone(900,420,.09,{type:'square',v:.06});for(let i=0;i<3;i++)part({c:'#ffd98a',r:.9,x:f.x+f.face*14,y:f.y-rnd(16,40),vx:f.face*rnd(1,2.6),vy:-rnd(.4,2),g:.14,life:14})}if(!G.shieldHint&&!G.cut){G.shieldHint=1;UI.say('Nothing gets past that shield. Get behind him, or wait until he swings.')}}
-  const m=f.foul?1.6:1;f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5)*(LEVEL.gold||1))}
+  const m=(f.foul?1.6:1)*(f.open||1);f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5)*(LEVEL.gold||1))}
   if(!f.boss&&f.k!=='gargoyle')f.vx+=clamp(vx,-1,1)*.9;
   if(!f.foul){f.soil+=soil;if(f.soil>=f.soilMax){f.soil=f.soilMax;f.foul=f.boss?130:260;Snd.play('full');float(f.x,f.y-f.h-10,'BEFOULED','#c8ff5a');if(f.boss){freeze(9);orbs(f.x,f.y-f.h/2,BOSS_ORBS)}f.onFoul&&f.onFoul()}}
   if(f.hp<=0){f.hp=0;if(f.boss){freeze(16);Ledger.kill(f.k);undone(f)}else f.over=d*m>=20;f.onDeath?f.onDeath():killFoe(f)}}
@@ -34,6 +35,8 @@ function foeStep(){const p=G.hero;
   G.foes=G.foes.filter(f=>!(!f.boss&&f.dead>(POP[f.k]||1)));
 }
 // from the front, unless he is swinging, soiled, or the sky is falling
+// a coal from the lamplighter's pole. It burns where it lands for a second
+const ember=(x,y,vx,vy)=>G.bolts.push({k:'ember',x,y,vx,vy,r:6,dmg:8,life:150,step(b){if(!b.down){b.vy+=.17;b.x+=b.vx;b.y+=b.vy;if(solidAt(b.x,b.y+4)||tile(Math.floor(b.x/T),Math.floor((b.y+4)/T))===2&&b.vy>0){b.down=1;b.y=Math.floor((b.y+4)/T)*T;b.life=70}}if(touches(b,6,12)&&(!G.hero.inv||G.hero.dash&&!G.hero.saved)){hurtHero(b.dmg,b.x);return true}return false},draw(g,b){glow(g,b.x,b.y-6,24,'rgba(255,140,50,.9)',.6);spr(g,'town',b.down?12+(G.t>>3)%3*0:12,b.x,b.y+(b.down?1:8),{s:b.down?1.15:.7,a:Math.min(1,b.life/14),flip:(G.t>>3&1)>0})}});
 const shielded=f=>!f.foul&&f.st!=='wind'&&!G.reck&&!G.sup&&(G.hero.x-f.x)*f.face>0;
 const near=(f,p,dx,dy)=>Math.abs(p.x-f.x)<dx&&Math.abs(p.y-f.y)<dy;
 const edgeAhead=f=>{const x=f.x+f.face*(f.w/2+4);const t=tile(Math.floor(x/T),Math.floor((f.y+4)/T));return !(hard(t)||t===2)};
@@ -67,6 +70,20 @@ const AI={
     if(f.st==='coil'){f.vx=0;if(f.t===13){const far=!near(f,p,74,60);f.face=sgn(p.x-f.x);f.vy=far?-3.7:-3;f.vx=f.face*(far?1.5:2.7);f.st=far?'hop':'lunge';f.t=0;Snd.play(far?'jump':'throw')}return}
     if(f.st==='hop'||f.st==='lunge'){if(f.ground&&f.t>4){f.st='walk';f.t=0;f.vx=0;for(let i=0;i<3;i++)part({c:'#e9f3ff',r:rnd(.8,1.8),x:f.x+rnd(-7,7),y:f.y,vx:rnd(-1,1),vy:-rnd(.3,1.2),g:.08,life:16})}return}
     f.vx*=.7;if(f.t>(f.foul?52:26)&&f.ground){f.st='coil';f.t=0}},
+  // the city's own. One was a tailor. He lies in the street like a rug until somebody walks past
+  flat(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){f.vx=0;f.h=10;if(near(f,p,G.arena?900:74,60)){f.st='rise';f.t=0;Snd.play('skid')}return}
+    if(f.st==='rise'){f.vx=0;if(f.t>22){f.h=44;f.st='walk';f.t=0}return}f.h=44;
+    if(f.st==='coil'){f.vx=0;f.face=sgn(p.x-f.x);if(f.t>20){f.st='lunge';f.t=0;f.vx=f.face*3.2;Snd.play('throw')}return}
+    if(f.st==='lunge'){f.h=24;f.vx*=.93;if(f.t>30){f.st='walk';f.t=0}return}
+    if(f.t%34===0||f.wall)f.face=f.wall?-f.wall:sgn(p.x-f.x);if(f.ground&&edgeAhead(f)){f.vx=0;if(f.t%20===0)f.face=sgn(p.x-f.x);return}f.vx+=clamp(f.face*.6-f.vx,-.1,.1);if(near(f,p,56,30)&&f.t>40&&!f.foul){f.st='coil';f.t=0}},
+  // it came with the foot
+  flea(f,p){f.vy=Math.min(f.vy+.27,6);if(f.st==='wait'){f.vx=0;if(near(f,p,200,110)){f.st='walk';f.t=0}return}
+    if(f.st==='coil'){f.vx=0;if(f.t>14){const d=p.x-f.x;f.face=sgn(d);f.vy=-rnd(5,6.4);f.vx=clamp(d/40,-3.1,3.1);f.st='lunge';f.t=0;Snd.play('jump')}return}
+    if(f.st==='hop'||f.st==='lunge'){if(f.ground&&f.t>4){f.st='walk';f.t=0;f.vx=0}return}
+    f.vx*=.7;f.face=sgn(p.x-f.x);if(f.t>(f.foul?70:34)&&f.ground){f.st='coil';f.t=0}},
+  lampman(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){f.vx=0;if(near(f,p,230,110)){f.st='walk';f.t=30}return}
+    if(f.st==='wind'){f.vx=0;if(f.t<22)f.face=sgn(p.x-f.x);if(f.t===28){Snd.play('dash');Snd.hiss(700,200,.3,{v:.2});f.vx=f.face*1.8;if((p.x-f.x)*f.face>-6&&(p.x-f.x)*f.face<56&&p.y>f.y-50)hurtHero(13,f.x);for(let i=0;i<3;i++)ember(f.x+f.face*32,f.y-10,f.face*(1.4+i*.8),-2.4-i*.5)}if(f.t>60){f.st='walk';f.t=0}return}
+    f.face=sgn(p.x-f.x);const d=Math.abs(p.x-f.x);let v=d>60?f.face*.62:0;if(v&&f.ground&&edgeAhead(f))v=0;f.vx+=clamp(v-f.vx,-.1,.1);if(f.t>70&&near(f,p,104,50)&&!f.foul){f.st='wind';f.t=0}},
   // the arena's own dead. A long reach, a wall that walks, and something that was fed too well once
   netman(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){f.vx=0;if(near(f,p,230,110)){f.st='walk';f.t=30}return}
     if(f.st==='wind'){f.vx=0;if(f.t<22)f.face=sgn(p.x-f.x);if(f.t===26){Snd.play('throw');f.vx=f.face*2.6}if(f.t>=26&&f.t<36&&(p.x-f.x)*f.face>0&&(p.x-f.x)*f.face<62&&p.y>f.y-44&&p.y-p.h<f.y-16)hurtHero(12,f.x);if(f.t>58){f.st='walk';f.t=0}return}
@@ -94,7 +111,8 @@ function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(
   if(f.k==='choir')i=f.st==='sing'?(f.t<18?3:4):(a>>4)%3;if(f.k==='attendant')i=6+(f.st==='wind'?(f.t<24?3:4):Math.abs(f.vx)>.2?1+((a>>3)&1):0);
   if(f.k==='breathless')i=f.st==='wind'?(f.t<26?4:5):Math.abs(f.vx)>.12?Math.floor(f.anim||0)%4:0;if(f.k==='snowling')i=f.dead?10:{coil:7,hop:8,lunge:9}[f.st]??6;
   const ring={netman:0,bearer:6,lion:12}[f.k];if(ring!=null){const m=Math.abs(f.vx)>.14&&!f.dead;i=ring+(f.st==='wind'?(f.t<(f.k==='bearer'?28:26)?4:5):f.st==='coil'?4:f.st==='lunge'?5:m?1+Math.floor((f.anim||0)/2)%3:0)}
-  let sheet=ring!=null?'gladius':f.k==='breathless'||f.k==='snowling'?'frost':f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
+  if(f.k==='flat')i=f.st==='wait'?0:f.st==='rise'?(f.t<11?1:2):f.st==='coil'?4:f.st==='lunge'?5:2+(Math.abs(f.vx)>.12?Math.floor((f.anim||0)/3)%2:0);if(f.k==='flea')i=6+(f.st==='coil'?1:f.st==='lunge'||f.st==='hop'?(f.vy<-1?2:3):f.t<6?4:f.t>24?5:0);if(f.k==='lampman')i=12+(f.st==='wind'?(f.t<28?4:5):Math.abs(f.vx)>.14&&!f.dead?1+Math.floor((f.anim||0)/2)%3:0);
+  let sheet=f.k==='flat'||f.k==='flea'||f.k==='lampman'?'cityfoe':ring!=null?'gladius':f.k==='breathless'||f.k==='snowling'?'frost':f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
   let x=f.x,y=f.y+1;if(f.st==='wake'||f.st==='coil')x+=Math.sin(G.t*2)*1.4;
   if(f.dead){o.flash=null;x+=dying(f,o,Math.min(1,f.dead/(POP[f.k]||1)),g)}
   if(o.mid)y-=9;spr(g,sheet,i,x,y,o);drawFlies(g,f)}

@@ -8,10 +8,10 @@ const loadImage=(n,tries=4)=>new Promise((ok,no)=>{let k=0,done=0;const go=()=>{
 const loadImages=async(list,step,ask)=>{for(;;){const r=await Promise.all(list.filter(n=>!IMG[n]).map(n=>loadImage(n).then(()=>{step();return 1},()=>0)));if(r.every(Boolean))return;await ask()}};
 
 // ---- sprites
-const ATLAS2=new Set(['countess','vesper','stride','shamble','stomp']),ATLAS3=new Set(['snowman','frost','herd','calico']),ATLAS4=new Set(['trio','royal','sansa','freddy','strays','snow2','cats4','walks','mix','cats1','cats3','izzy','maple','gaps','scat','scene']),ATLAS5=new Set(['wolf','gladius','cats5','ring']),atlasOf=s=>IMG[ATLAS5.has(s)?'atlas5':ATLAS4.has(s)?'atlas4':ATLAS3.has(s)?'atlas3':ATLAS2.has(s)?'atlas2':'atlas'];
+const ATLAS2=new Set(['countess','vesper','stride','shamble','stomp']),ATLAS3=new Set(['snowman','frost','herd','calico']),ATLAS4=new Set(['trio','royal','sansa','freddy','strays','snow2','cats4','walks','mix','cats1','cats3','izzy','maple','gaps','scat','scene']),ATLAS5=new Set(['wolf','gladius','cats5','ring']),ATLAS6=new Set(['foot','cityfoe','people','cats6','town']),atlasOf=s=>IMG[ATLAS6.has(s)?'atlas6':ATLAS5.has(s)?'atlas5':ATLAS4.has(s)?'atlas4':ATLAS3.has(s)?'atlas3':ATLAS2.has(s)?'atlas2':'atlas'];
 const tmp=document.createElement('canvas');tmp.width=tmp.height=420;const tx=tmp.getContext('2d');
 function spr(g,sheet,i,x,y,o={}){ // x,y = feet; o: flip, a(lpha), s(cale), rot, flash, soil(0..1), mid (y is the centre), add
-  const f=FRAMES[sheet][i],[sx,sy,sw,sh,ax]=f,k=(o.s||1)/ATLAS_SCALE;let im=atlasOf(sheet),ox=sx,oy=sy;
+  const f=FRAMES[sheet][i],[sx,sy,sw,sh,ax]=f,k=(o.s||1)/ATLAS_SCALE;let im=atlasOf(sheet),ox=sx,oy=sy;if(!im)return; // a later chapter's pictures may still be on their way
   if(o.flash||o.soil>.02){tx.globalCompositeOperation='source-over';tx.clearRect(0,0,sw+2,sh+2);tx.drawImage(im,sx,sy,sw,sh,0,0,sw,sh);tx.globalCompositeOperation='source-atop';
     if(o.soil>.02){const n=Math.ceil(o.soil*(sheet==='snowman'||sheet==='snow2'?44:16)),q=sheet==='snowman'||sheet==='snow2'?.5:1;for(let j=0;j<n;j++){const a=(j*73+i*0)%97/97,b=(j*41+13)%89/89,r=(4+(j*29)%9)*(sh/110+.35)*q;tx.fillStyle=j%3?'rgba(74,44,16,.92)':'rgba(92,57,21,.92)';tx.beginPath();tx.ellipse(sw*(.18+a*.64),sh*(.08+b*.8),r,r*.72,j,0,7);tx.fill()}}
     if(o.flash){tx.fillStyle=o.flash;tx.fillRect(0,0,sw,sh)}im=tmp;ox=oy=0}

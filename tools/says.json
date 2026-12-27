@@ -678,5 +678,145 @@
 "I am what this city has become.",
 "We must evacuate the city."
 ]
+},
+{
+"take": "scatman_six",
+"who": "scatman",
+"cuts": [
+2.87,
+4.0,
+6.18,
+7.5,
+11.65,
+13.41,
+16.05,
+17.45,
+18.53,
+20.7,
+22.99,
+25.61,
+26.88,
+28.57,
+30.36,
+33.05,
+35.23,
+36.91,
+38.91
+],
+"lines": [
+"It is looking for the rest of itself.",
+"Up.",
+"The foot has gone to sleep.",
+"It was.",
+"I was walking to Bubastis. I stopped to help one city.",
+"It was a large city.",
+"Then I will walk behind the cats.",
+"Watch the shadow.",
+"Behind you.",
+"I have the left side of the street.",
+"You fight like a man who has eaten.",
+"The nail is cracked. Climb the chain.",
+"I have the chain.",
+"It has stepped in something.",
+"There is a cat in that house.",
+"The people are out. The cats will not hurry.",
+"I was walking somewhere, once.",
+"There was a street in the way.",
+"It took the bakery on Tuesday.",
+"Nothing. That is what upset people."
+]
+},
+{
+"take": "slinger_six",
+"who": "slinger",
+"cuts": [
+1.6,
+3.02,
+4.7,
+6.64,
+8.02,
+9.32,
+11.61,
+13.31,
+14.77,
+15.7,
+17.68,
+18.75,
+19.83,
+20.82,
+21.79,
+22.84
+],
+"lines": [
+"I intend to.",
+"Parts of it.",
+"What happened to him?",
+"Which way did the rest go?",
+"Is that yours?",
+"You’re late.",
+"That was three hundred years ago.",
+"The temple’s still there.",
+"They never do.",
+"Where?",
+"What did it want with a bakery?",
+"-",
+"-",
+"-",
+"-",
+"-",
+"-"
+]
+},
+{
+"take": "dook_six",
+"who": "dook",
+"cuts": [
+5.04,
+12.03
+],
+"lines": [
+"You are in the city, my son. Is it still standing?",
+"A man of ours went that way once. He carried a shield. He never arrived.",
+"I have always assumed it was something he ate."
+]
+},
+{
+"take": "nar_6",
+"who": "narrator",
+"cuts": [
+6.9,
+10.7,
+12.79,
+17.04,
+20.0,
+25.7,
+28.45,
+33.59,
+37.95,
+41.85,
+45.05
+],
+"lines": [
+"A city under a red moon. It is being stamped flat, one street at a time.",
+"People run past him, screaming, on fire.",
+"He is looking under a cart.",
+"Mr. Meow Meow does not evacuate. He leaves.",
+"From here on, SCATMAN walks with him.",
+"The square is very quiet. Something enormous has stopped to listen.",
+"Under the cathedral there is a crypt.",
+"Brother Stoolius lies in it. He was a martyr. He looks relieved.",
+"Beside him is a pilgrim’s shield with a winged turd on it.",
+"Every alley cat in the city gets up and follows him.",
+"That night, two people come for the foot.",
+"The city is quiet, and flatter."
+]
+},
+{
+"take": "frankula_six",
+"who": "frankula",
+"cuts": [],
+"lines": [
+"Brother. It fits."
+]
 }
 ]

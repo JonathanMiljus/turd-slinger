@@ -11,7 +11,7 @@ function digDepth(seed,depth,V){ // V: a fixed chapter's own plan, see js/vesper
   const M=new Uint8Array(LW*LH).fill(1),st=stratum(depth),boss=V?V.boss:bossAt(depth),look=V?V.look:LOOKS[st],maxCats=V?V.strays:2;
   const fill=(x,y,w,h,t=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>1&&j>1&&i<LW-1&&j<LH)M[j*LW+i]=t},carve=(x,y,w,h)=>fill(x,y,w,h,0),at=(x,y)=>M[y*LW+x];
   const ledge=(x,y,w)=>{for(let i=x;i<x+w;i++)if(at(i,y)===0)M[y*LW+i]=2},room=(x,y,w,h)=>carve(x,y-h,w,h);   // a room stands on floor row y
-  const L={id:2,depth,seed,sanctums:[],cats:[],vials:[],relics:[],walls:[],set:[],tears:[],camps:[],movers:[],urns:[],enemies:[],decor:[],arenas:{},ambush:[],hints:[],
+  const L={id:2,depth,seed,sanctums:[],cats:[],vials:[],relics:[],walls:[],set:[],tears:[],camps:[],zones:[],prints:[],movers:[],urns:[],enemies:[],decor:[],arenas:{},ambush:[],hints:[],
     zone:()=>'deep',look,...(V||condition(depth,R))};
   const crack=(x,y,w,h)=>{fill(x,y,w,h,3);L.walls.push({x,y,w,h})};
   let x=14,y=30,n=0,cats=0;
@@ -47,6 +47,11 @@ function digDepth(seed,depth,V){ // V: a fixed chapter's own plan, see js/vesper
       if(L.tears.length===1)L.hints.push({r:[x-33,2,x-23,58],touch:'The wall goes all the way up. The tear does not go anywhere. It is already there.',key:'The wall goes all the way up. The tear does not go anywhere. It is already there.'})},
     loft(){const w=24;room(x,y,w,17);ledge(x+13,y-13,8);cat(x+18,y-13);L.tears.push({a:[x+5,y],b:[x+14,y-13]});L.set.push([13,x+10,y,1]);foe(x+18,y);foe(x+21,y,'lion');foe(x+12,y-9,'bat');x+=w},
     cells(){const w=24,h=8;carve(x,y-h+2,w,h-3);carve(x+1,y-h+1,w-2,h-1);carve(x+2,y-h,w-4,h);room(x,y,w,5);if(!L.roof)L.roof=[x-1,x+w];for(const q of[5,11,17])L.set.push([14,x+q,y,q===11?1:0]);foe(x+9,y,'bearer');foe(x+15,y,'netman');cat(x+20,y);x+=w},
+    // ---- the city's own, for js/city.js. L.zones is where the foot keeps coming down, L.prints where it has been
+    street(){const w=28;room(x,y,w,16);L.set.push([1,x+4,y,0],[2,x+11,y,0],[1,x+17,y,1],[0,x+23,y,0]);cat(x+23,y);foe(x+10,y,'flat');foe(x+15,y);foe(x+20,y);dress(x+7,x+8,y,1);x+=w},
+    roofs(){const w=26;room(x,y,w,18);L.set.push([1,x+5,y,0],[1,x+11,y,1],[1,x+19,y,0]);ledge(x+2,y-4,6);ledge(x+8,y-8,7);ledge(x+16,y-5,7);cat(x+11,y-8);foe(x+19,y-5,'lampman');foe(x+6,y,'flea');foe(x+14,y,'flat');foe(x+22,y,'flea');x+=w},
+    tread(){const w=36;room(x,y,w,17);for(const q of[8,22]){carve(x+q,y,4,2);L.prints.push({x:x+q,y})}L.zones.push({x0:x+3,x1:x+w-3,y});L.set.push([2,x+4,y,0],[4,x+16,y,0],[2,x+31,y,1]);cat(x+17,y);foe(x+14,y,'flat');foe(x+19,y,'flat');foe(x+28,y,'flat');foe(x+31,y,'lampman');x+=w},
+    alley(){const w=24,h=8;carve(x,y-h+2,w,h-3);carve(x+1,y-h+1,w-2,h-1);carve(x+2,y-h,w-4,h);room(x,y,w,5);if(!L.roof)L.roof=[x-1,x+w];L.set.push([17,x+6,y-3,0],[4,x+12,y,1],[17,x+17,y-3,1]);foe(x+8,y,'flat');foe(x+12,y,'lampman');foe(x+16,y,'flat');cat(x+20,y);x+=w},
   };
   const sanctum=()=>{room(x,y,10,10);L.sanctums.push({x:x+4,y});L.decor.push([2,x+8,y]);x+=10};
   const dig=k=>{let last='';for(let i=0;i<k&&x<(boss?212:250);i++){const o=['hall','pit','pillars','gallery','mover','vault'].filter(q=>(q!=='vault'||y<48)&&(q!=='mover'||depth>1)),v=(y>27?['up']:[]).concat(y<44?['down']:[],y>30&&depth>1?['climb']:[],y<38?['fall']:[]);
@@ -59,7 +64,7 @@ function digDepth(seed,depth,V){ // V: a fixed chapter's own plan, see js/vesper
   if(!L.cats.length)P.gallery();
   if(!V&&depth%2===0&&depth<=10)L.vials.push({x:x+2,y,id:depth/2-1});
   L.inscription={x,y};sanctum();half(V&&V.plan2);
-  if(boss){while(y<24)P.down();sanctum();const w=36;carve(x,y-6,2,6);x+=2;carve(x,y-18,w,18);if(boss!=='frank'){ledge(x+6,y-4,5);ledge(x+w-11,y-4,5)}if(V)for(const q of[3,12,23,32])L.decor.push([2,x+q,y]);fill(x+w,y-6,1,6,6);carve(x+w+1,y-8,1,8);
+  if(boss){while(y<24)P.down();sanctum();const w=V&&V.square||36;carve(x,y-6,2,6);x+=2;carve(x,y-18,w,18);if(boss!=='frank'){ledge(x+6,y-4,5);ledge(x+w-11,y-4,5)}if(V)for(const q of w>40?[3,15,28,40]:[3,12,23,32])L.decor.push([2,x+q,y]);fill(x+w,y-6,1,6,6);carve(x+w+1,y-8,1,8);
     L.arenas.deep={x0:x,x1:x+w-1,y,gates:[[x-1,y-6,6],[x+w,y-6,6]],trigger:x+8};x+=w+2}
   // the way down
   room(x,y,14,11);carve(x+6,y,5,LH-y);L.exit=V?null:{x0:x+6,x1:x+11,y};L.decor.push([2,x+3,y]);L.w=x+16;if(depth===1&&!V)L.hints.push({r:[x-6,y-12,x+5,y+1],touch:'The way down. Step in.',key:'The way down. Step in.'});
@@ -77,7 +82,7 @@ const Descent={
   paint(){const im=IMG[LEVEL.look.back],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);if(LEVEL.look.wash){g.globalCompositeOperation='color';g.fillStyle=LEVEL.look.wash;g.fillRect(0,0,c.width,c.height)}if(LEVEL.look.dim){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(5,3,10,${LEVEL.look.dim})`;g.fillRect(0,0,c.width,c.height)}IMG.deep=c},
   arrive(){const s=G.save,d=s.depth;UI.card(`Depth ${d}`,LEVEL.name,LEVEL.rule);const rule=()=>LEVEL.rule&&after(70,()=>UI.read(LEVEL.rule));if(s.told>=d)return rule();after(150,()=>{s.told=d;Save.write();const t=TALES[d]||(d%3===0?null:d%2?Bark.deal('road'):null);if(t)UI.talk(t,rule);else rule()})},
   check(){const p=G.hero,s=G.save,A=LEVEL.arenas.deep,e=LEVEL.exit;
-    const own={3:Vespers,4:Pass,5:Arena}[LEVEL.id];if(own&&own.check())return;
+    const own={3:Vespers,4:Pass,5:Arena,6:City}[LEVEL.id];if(own&&own.check())return;
     if(e&&p.x>e.x0*T&&p.x<e.x1*T&&p.y>(e.y+3)*T)return this.next();
     if(A&&!this.beaten&&p.x>A.trigger*T&&p.x<A.x1*T&&p.ground)return(own||this).boss(A);
     for(const a of LEVEL.ambush)if(!a.done&&p.ground&&p.x>a.trigger*T&&p.x<a.x1*T-60&&Math.abs(p.y-a.y*T)<14*T){a.wave=0;G.arena=a;setGates(a,1);G.shots.length=0;Snd.play('stone');Snd.buzz(.8,.12);UI.shout('Occupied');this.wave(a);return}

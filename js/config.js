@@ -6,7 +6,7 @@ const CFG={
   hp:100, vialHp:20, hurtIframes:70, bileRegen:.2,
 };
 // ground covered by one full stride cycle, in game pixels. The feet are locked to this: raise it if he skates forward, lower it if he skates back.
-const STRIDE={run:98,walk:64,thrall:44,skeleton:42,breathless:40,frankula:112,netman:46,bearer:40,lion:74};
+const STRIDE={run:98,walk:64,thrall:44,skeleton:42,breathless:40,frankula:112,netman:46,bearer:40,lion:74,flat:34,lampman:52};
 // names: one per evolution. sup: the super attack this spell unleashes at half a gold bar.
 const SPELLS=[
   {id:'sling',  names:['Sling','Twin Sling','Plague Rope'],                              sup:'Torrent',   cost:0,  every:11, icon:0},
@@ -27,7 +27,7 @@ const Diff=()=>DIFFS[G.save&&G.save.diff!=null?G.save.diff:1];
 // corn, whole, in the three ordinary spells: one Sling lump in this many carries a kernel, one Spatter lump in this many, and this many ride in each Great Weight
 const CORN={sling:3,spatter:4,weight:3};
 // one orb is one bile. A kill lets out this many, twice as many if the enemy was befouled. A boss lets out BOSS_ORBS each time it is befouled.
-const ORBS={bat:8,thrall:14,choir:16,skeleton:18,attendant:20,gargoyle:30,breathless:20,snowling:8,netman:20,bearer:28,lion:16},BOSS_ORBS=40;
+const ORBS={bat:8,thrall:14,choir:16,skeleton:18,attendant:20,gargoyle:30,breathless:20,snowling:8,netman:20,bearer:28,lion:16,flat:14,flea:12,lampman:26},BOSS_ORBS=40;
 // loop points in seconds, printed by tools/loop_music.py
 const MUSIC={
   title:{file:'title.mp3',vol:.8},
@@ -48,7 +48,7 @@ const MUSIC={
   victory:{file:'victory.mp3',vol:.7,once:true},
 };
 // Which song plays where. Chapter I: Suno stage, the brothers' own theme for Frankula, first stage theme after him, Suno boss for Dracenstein. Every chapter has songs of its own: the Descent has its own stage and boss, with the first boss theme every sixth depth.
-const tune=(kind,s=G.save)=>s.ch===5?(kind==='boss'?'boss2':'stage2'):s.ch===4?(kind==='boss'?'snowman':'pass'):s.ch===3?(kind==='boss'?'countess':s.cp?'dread':'vespers'):s.ch===2?(kind==='boss'?(s.depth%6?'descentboss':'boss2'):'descent'):kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage';
+const tune=(kind,s=G.save)=>s.ch===6?(kind==='boss'?'boss':'dusk'):s.ch===5?(kind==='boss'?'boss2':'stage2'):s.ch===4?(kind==='boss'?'snowman':'pass'):s.ch===3?(kind==='boss'?'countess':s.cp?'dread':'vespers'):s.ch===2?(kind==='boss'?(s.depth%6?'descentboss':'boss2'):'descent'):kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage';
 // The version is the ?v= number in index.html, and version.json must say the same. A page a phone has kept too long sees a newer one there and reloads itself, but never in the middle of a game.
 const VER=+(((document.currentScript||{}).src||'').match(/v=(\d+)/)||[])[1]||0;
 async function newer(){if(!VER||!/github\.io$/.test(location.hostname))return;try{const v=(await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;if(v>VER&&sessionStorage.getItem('turdslinger.tried')!=v&&!/play|ready|pause|results/.test(G.mode)&&document.getElementById('codes').hidden){sessionStorage.setItem('turdslinger.tried',v);location.replace('./?v='+v)}}catch(e){}}
