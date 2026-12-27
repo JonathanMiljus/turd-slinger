@@ -1,6 +1,6 @@
 // CHAPTER III: Vespers for a Cat. One fixed, nearly lightless house, dug by digDepth() from the plan below.
 // He sees by his own filth: shots, stains and supers burn holes in the dark. The Countess fights by putting the candles out.
-const VESPERS={id:3,dark:.93,music:'dusk',music2:'dread',bossMusic:'countess',name:'Vespers for a Cat',seed:1348,depth:7,look:{back:'dusk',pal:['rgba(46,14,52,.46)','#a58fb8','#2a1230','#c7a9d6'],props:[5,4,5]},
+const VESPERS={id:3,dark:.93,music:'vespers',music2:'dread',bossMusic:'countess',name:'Vespers for a Cat',seed:1348,depth:7,look:{back:'dusk',pal:['rgba(46,14,52,.46)','#a58fb8','#2a1230','#c7a9d6'],props:[5,4,5]},
   pool:['choir','attendant','choir','bat','attendant'],boss:'countess',strays:6,carved:['Shoes.','Nine to a cage. See that they are counted.','She was twenty. Then she was four hundred.'],
   plan1:['hall','gallery','up','vault','gallery'],plan2:['ambush','down','gallery','climb','vault','gallery']};
 const V3={

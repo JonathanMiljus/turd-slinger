@@ -42,10 +42,13 @@ const MUSIC={
   brothers:{file:'brothers.mp3',vol:.66,start:24.0443,end:137.2357}, // ...and the drop is the fight. This is their theme.
   pass:{file:'pass.mp3',vol:.62,start:26.8190,end:119.4110},       // his Autumn Doom, from the witches video
   snowman:{file:'snowman.mp3',vol:.64,start:29.9421,end:98.5276},
+  descent:{file:'descent.mp3',vol:.62,start:.5921,end:128.1801},   // Suno TS_05_Descent_Stage. Chapter II only
+  descentboss:{file:'descentboss.mp3',vol:.62,start:10.9018,end:88.1745}, // Suno TS_06_Descent_Boss. Chapter II only
+  vespers:{file:'vespers.mp3',vol:.66,start:28.5954,end:139.9010}, // Suno TS_04_Vespers_Stage: gothic harpsichord metal. Chapter III only
   victory:{file:'victory.mp3',vol:.7,once:true},
 };
-// Which song plays where. Chapter I: Suno stage, the brothers' own theme for Frankula, first stage theme after him, Suno boss for Dracenstein. The Descent takes turns by depth.
-const tune=(kind,s=G.save)=>s.ch===4?(kind==='boss'?'snowman':'pass'):s.ch===3?(kind==='boss'?'countess':s.cp?'dread':'dusk'):s.ch===2?(kind==='boss'?(s.depth%6?'boss2':'boss'):s.depth%2?'stage2':'stage'):kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage';
+// Which song plays where. Chapter I: Suno stage, the brothers' own theme for Frankula, first stage theme after him, Suno boss for Dracenstein. Every chapter has songs of its own: the Descent has its own stage and boss, with the first boss theme every sixth depth.
+const tune=(kind,s=G.save)=>s.ch===4?(kind==='boss'?'snowman':'pass'):s.ch===3?(kind==='boss'?'countess':s.cp?'dread':'vespers'):s.ch===2?(kind==='boss'?(s.depth%6?'descentboss':'boss2'):'descent'):kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage';
 // The version is the ?v= number in index.html, and version.json must say the same. A page a phone has kept too long sees a newer one there and reloads itself, but never in the middle of a game.
 const VER=+(((document.currentScript||{}).src||'').match(/v=(\d+)/)||[])[1]||0;
 async function newer(){if(!VER||!/github\.io$/.test(location.hostname))return;try{const v=(await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;if(v>VER&&sessionStorage.getItem('turdslinger.tried')!=v&&!/play|ready|pause|results/.test(G.mode)&&document.getElementById('codes').hidden){sessionStorage.setItem('turdslinger.tried',v);location.replace('./?v='+v)}}catch(e){}}

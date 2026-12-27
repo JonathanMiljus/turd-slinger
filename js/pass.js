@@ -37,7 +37,7 @@ const Pass={
     if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V4.mid,()=>Save.write());return true}},
   boss(A){Story.enter(A);const f=makeSnowman((A.x1-7)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V4.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);UI.bossName(f.name+' · '+ABS);Snd.music(tune('boss'))})},
   down(){const s=G.save;s.ruined++;G.bolts.length=0;G.wind=null;UI.boss(null);Snd.music(null);Bark.clear();G.hero.inv=9999;G.hero.chill=G.hero.ice=0;for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);
-    after(130,()=>{Snd.music('dusk');UI.talk(V4.end,()=>{s.done=1;s.herd+=12;Save.write();Snd.play('bell');Snd.play('meow');G.hero.kneel=9999;after(80,()=>{G.curtain=1;UI.card('Elsewhere','');after(110,()=>UI.talk(V4.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
+    after(130,()=>{Snd.music('pass');UI.talk(V4.end,()=>{s.done=1;s.herd+=12;Save.write();Snd.play('bell');Snd.play('meow');G.hero.kneel=9999;after(80,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V4.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
 
   // ---- every tick
   step(){const p=G.hero;if(p.dead)return;this.herd();this.still();this.thaw();this.kitten();this.cold();if(this.gone&&this.gone<90)this.gone++;

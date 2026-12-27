@@ -16,6 +16,11 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
   unpack(b){ const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=this.ctx||(this.off=this.off||new C(2,1,48000));return new Promise((ok,no)=>c.decodeAudioData(b.slice(0),ok,no)) },
   load(f){ return this.buf[f]||(this.buf[f]=this.raw(f).then(b=>{if(!f.startsWith('say/')&&!f.startsWith('vo_')&&!Object.values(MUSIC).some(m=>m.file===f))delete this.packed[f];return this.unpack(b)}).then(b=>{this.here[f]=1;return b}).catch(e=>{delete this.buf[f];return null})) },
   forget(f){ delete this.buf[f];delete this.here[f] },
+  // A song must never stay silent. If it does not unpack (a phone short of memory, a dropped download) it is tried again, then at half the size.
+  async song(id){ const f=MUSIC[id].file;for(let n=0;n<4;n++){if(this.want!==id)return null;let b=null;if(n<2)b=await this.load(f);else try{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,r=await this.raw(f);b=await new Promise((ok,no)=>new C(1,1,24000).decodeAudioData(r.slice(0),ok,no));this.buf[f]=Promise.resolve(b);this.here[f]=1}catch(e){delete this.packed[f]}
+      if(b)return b;delete this.packed[f];await new Promise(r=>setTimeout(r,350*(n+1)))}return null },
+  // looked at every two seconds: the song that should be playing, is
+  watch(){ if(this.ctx&&this.ctx.state==='running'&&this.want&&!this.mus&&!this.fetching&&!document.hidden)this.music(this.want,true) },
   ahead(id){ return this.load(MUSIC[id].file) },
   files:lines=>lines.map(l=>UI.voiceOf(l)).filter(Boolean).map(v=>v.startsWith('vo_')?v+'.mp3':'say/'+v+'.mp3'),
   has(lines){ return !this.ctx||this.muted||this.files(lines).every(f=>this.here[f]) },
@@ -26,13 +31,13 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
   // every spoken line a chapter can need, brought in quietly, four at a time, so no scene waits for its voices
   lines(o,out=[]){ if(Array.isArray(o)&&typeof o[0]==='string'&&typeof o[1]==='string'){const v=UI.voiceOf(o);if(v)out.push(v.startsWith('vo_')?v+'.mp3':'say/'+v+'.mp3')}else if(o&&typeof o==='object')for(const k in o)this.lines(o[k],out);return out },
   async pack(files){ const Q=[...new Set(files)];await Promise.all([0,1,2,3].map(async()=>{while(Q.length)await this.raw(Q.shift()).catch(()=>{})})) },
-  async rest(ch){ for(const n of['title_hero','title_villains','title_countess','title_snowman']){const i=new Image();i.src='assets/'+n+'.webp';this.keep.push(i)}await this.prep(ch);await this.load('farts.mp3');await this.load('gore.mp3');const all={1:SCRIPT,2:[TALES,CHATTER],3:V3,4:V4};await this.pack(this.lines(all[ch]));await this.pack({1:['omen','brothers'],2:['boss2'],3:['countess'],4:['snowman']}[ch].map(m=>MUSIC[m].file));await this.pack([...Object.keys(VOICES).map(v=>'say/'+v+'.mp3'),...this.lines(Object.values(all))]);this.ready(['r1',...Object.values(QUIPS).flat().map(q=>q[2])]) },
+  async rest(ch){ for(const n of['title_hero','title_villains','title_descent','title_countess','title_snowman']){const i=new Image();i.src='assets/'+n+'.webp';this.keep.push(i)}await this.prep(ch);await this.load('farts.mp3');await this.load('gore.mp3');const all={1:SCRIPT,2:[TALES,CHATTER],3:V3,4:V4};await this.pack(this.lines(all[ch]));await this.pack({1:['omen','brothers'],2:['descentboss'],3:['countess','dread'],4:['snowman']}[ch].map(m=>MUSIC[m].file));await this.pack([...Object.keys(VOICES).map(v=>'say/'+v+'.mp3'),...this.lines(Object.values(all))]);this.ready(['r1',...Object.values(QUIPS).flat().map(q=>q[2])]) },
   levels(){if(!this.ctx)return;const c=this.ctx.currentTime;for(const[n,k]of[['mv','music'],['vv','voice'],['fv','fx']])this[n].gain.setTargetAtTime(Opt[k],c,.03)},
   mute(m){this.muted=m;if(this.ctx)this.master.gain.value=m?0:1},
   async music(id,force){ if(this.want===id&&!force)return;this.want=id;if(!this.ctx)return;
     const c=this.ctx,old=this.mus;this.mus=null;
-    if(old){old.g.gain.setTargetAtTime(0,c.currentTime,.25);old.s.stop(c.currentTime+1.4);this.forget(MUSIC[old.id].file)}
-    if(!id)return;const m=MUSIC[id],b=await this.load(m.file);if(!b||this.want!==id||this.mus)return;
+    if(old){old.g.gain.setTargetAtTime(0,c.currentTime,.25);old.s.stop(c.currentTime+1.4);if(!id||MUSIC[old.id].file!==MUSIC[id].file)this.forget(MUSIC[old.id].file)}
+    if(!id)return;const m=MUSIC[id],mine=this.fetching={},b=await this.song(id);if(this.fetching===mine)this.fetching=null;if(!b||this.want!==id||this.mus)return;
     const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=m.vol;s.connect(g);g.connect(this.mg);
     if(!m.once){s.loop=true;if(m.end){s.loopStart=m.start;s.loopEnd=m.end}}
     s.start();this.mus={s,g,id};
