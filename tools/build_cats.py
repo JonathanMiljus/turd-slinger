@@ -16,27 +16,28 @@ S=[('snow2','snow19.png',{0:(0,116),1:(0,116),2:(3,112)},{}),
  ('cats3','cats3.png',{0:(1,24),1:(0,26),2:(1,12.6)},{}),
  ('strays','strays.png',{0:(2,24),1:(3,22.5),2:(5,22)},{}),
  ('gaps','bosses19.png',{0:(3,90),1:(1,74),2:(0,84)},{4:50,5:35,10:66,11:80}),
- ('izzy','izzy.png',{0:(0,25),1:(0,25),2:(3,25)},{17:40}),('sansa','sansa.png',{0:(0,25),1:(0,25),2:(3,25)},{17:40}),('royal','royal.png',{0:(0,38),1:(0,17),2:(0,36)},{13:41,14:17,15:17,16:18,17:9}),('freddy','freddy.png',{0:(0,25),1:(0,26),2:(3,26)},{17:40}),('maple','maple.png',{0:(0,25),1:(0,25),2:(3,25)},{17:40}),
+ ('izzy','izzy.png',{0:(0,25),1:(0,25),2:(3,25)},{17:40}),('sansa','sansa.png',{0:(0,25),1:(0,25),2:(3,25)},{17:40}),('trio','trio.png',{0:(4,27),1:(4,30),2:(4,17)},{}),('royal','royal.png',{0:(0,38),1:(0,17),2:(0,36)},{13:41,14:17,15:17,16:18,17:9}),('freddy','freddy.png',{0:(0,25),1:(0,26),2:(3,26)},{17:40}),('maple','maple.png',{0:(0,25),1:(0,25),2:(3,25)},{17:40}),
  ('scat','scatsheet.png',{0:(0,78),1:(0,76),2:(0,66)},{10:64}),
  ('scene','scenes19.png',{0:(0,66),1:(4,46),2:(0,92)},{0:2,1:2,2:2,3:2,4:2,5:2,6:58,7:62,8:66,9:46,10:104,11:72,14:30,15:26,16:27,17:26})]
 frames={};imgs=[]
 for name,f,hs,own in S:
+    C=8 if name=='trio' else 6   # cells in a row
     im=np.array(Image.open(f'{RAW}/{f}').convert('RGBA'));H,W=im.shape[:2];lab,n=nd.label(im[...,3]>24,structure=np.ones((3,3)));idx=np.arange(1,n+1)
     ar=nd.sum(np.ones_like(lab),lab,idx);com=np.array(nd.center_of_mass(np.ones_like(lab),lab,idx));obj=nd.find_objects(lab)
     big=[i for i in range(n) if ar[i]>2500];cell={}
-    for i in big: cy,cx=com[i];cell.setdefault(min(2,int(cy*3/H))*6+min(5,int(cx*6/W)),[]).append(i)
+    for i in big: cy,cx=com[i];cell.setdefault(min(2,int(cy*3/H))*C+min(C-1,int(cx*C/W)),[]).append(i)
     # loose bits (frost, drops, bubbles) go with the nearest big piece
     for i in range(n):
         if i in big or ar[i]<14: continue
         best=min((max(obj[b][0].start-com[i][0],com[i][0]-obj[b][0].stop,0)**2+max(obj[b][1].start-com[i][1],com[i][1]-obj[b][1].stop,0)**2,k,b) for k,L in cell.items() for b in L)
         if best[0]<70**2: cell[best[1]].append(i)
     if name=='gaps': cell[5]=sorted(cell[5],key=lambda i:-ar[i])[:1]   # he reaches out to whichever cat is there
-    if len(cell)!=18: print(name,'cells',sorted(cell),[(k,len(v)) for k,v in cell.items()])
-    assert len(cell)==18,name
+    if len(cell)!=3*C: print(name,'cells',sorted(cell),[(k,len(v)) for k,v in cell.items()])
+    assert len(cell)==3*C,name
     frames[name]=[];box={}
-    for k in range(18): m=np.isin(lab,[i+1 for i in cell[k]]);ys,xs=np.where(m);box[k]=(ys.min(),ys.max()+1,xs.min(),xs.max()+1,m)
-    for k in range(18):
-        ref,hh=hs[k//6];r=box[k//6*6+ref];y0,y1,x0,x1,m=box[k];kk=(own[k]*D/(y1-y0)) if k in own else hh*D/(r[1]-r[0])
+    for k in range(3*C): m=np.isin(lab,[i+1 for i in cell[k]]);ys,xs=np.where(m);box[k]=(ys.min(),ys.max()+1,xs.min(),xs.max()+1,m)
+    for k in range(3*C):
+        ref,hh=hs[k//C];r=box[k//C*C+ref];y0,y1,x0,x1,m=box[k];kk=(own[k]*D/(y1-y0)) if k in own else hh*D/(r[1]-r[0])
         a=im[y0:y1,x0:x1].copy();a[~m[y0:y1,x0:x1]]=0
         if name in('gaps','snow2'): q=np.where(a[int(a.shape[0]*.8):,:,3]>60)[1];ax=(q.min()+q.max())/2   # stand on the feet, not on the cape
         else: ax=a.shape[1]/2
