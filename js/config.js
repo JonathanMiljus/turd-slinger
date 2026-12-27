@@ -1,7 +1,5 @@
 // Tuning numbers. Change game feel here first. Units: game pixels, 60 ticks per second.
 const T=16, VH=270, ATLAS_SCALE=2;
-// Chapter V is in the game but not on the title screen yet. A visit with ?five shows it on that device from then on.
-const FIVE=(()=>{const q=/[?&]five\b/.test(location.search);try{if(q)localStorage.setItem('turdslinger.five','1');return q||localStorage.getItem('turdslinger.five')==='1'}catch(e){return q}})();
 const CFG={
   run:2.15, walk:1.05, accel:.34, turn:.62, friction:.4, gravity:.29, hang:.62, maxFall:6.4,
   jump:6.15, gasJump:5.7, coyote:7, jumpBuffer:8, dashSpeed:5.2, dashTime:13, dashCooldown:32,

@@ -9,8 +9,9 @@ TAKES={'hero_torrent':'t1 t2 t3 t4 t5 t6 t7','hero_tide':'b1 b2 b3 b4 b5 b6','he
  'countess_a':'c1 c2 c3 c4 c5 c6 c7 c8 c9','countess_b':'c10 c11 c12 c13 c14 c15 c16','hero_vespers':'h1 h2 h3 h4 h5 h6 h7 h8 h9',
  'frankula_n':'f3 f5 f7 f10 f11 f15 f18 f19 f20 f21 f22 f23 f24 f25 f26 - - - - - - - - - -',
  'dracenstein_n':'d6 d10 d20 d21 d22 d23 d24 d25 d26 d27 - -',
+ 'slinger_five':'- - - - - - - q45 q46 q47 q48 q49 q50',
  'frankula_empty':'f8 - -','hero_pass':'w1 w2 w3 w4 w5 - - - - - -','names_d':'q37 q38 - -','names_e':'q39 -','names_f':'q41 q42 - q44','names_g':'q40 q43','names_a':'q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12','names_b':'q13 q14 q15 q16 q17 q18 q19 q20 q21 q22 q23 -','names_c':'q25 q26 q27 q28 q29 q30 q31 q32 q33 q34 q35 q36','snowman_fight':'s1 s2 s3 s4 s5 s6 s7 s8 s9'}   # a later take replaces an earlier line; - is a spare reading
-CUTS={"frankula_n": [4.03, 7.09, 11.37, 15.84, 19.5, 22.1, 23.86, 25.19, 27.56, 30.35, 34.22, 37.91, 40.32, 41.55, 44.69, 47.41, 51.48, 53.8, 55.17, 57.16, 59.42, 61.41, 63.0, 64.51], "dracenstein_n": [4.43, 8.13, 9.36, 10.97, 14.04, 16.29, 18.54, 20.36, 21.71, 25.04, 28.05]}   # takes cut at written times, found by tools/cuts.py
+CUTS={"frankula_n": [4.03, 7.09, 11.37, 15.84, 19.5, 22.1, 23.86, 25.19, 27.56, 30.35, 34.22, 37.91, 40.32, 41.55, 44.69, 47.41, 51.48, 53.8, 55.17, 57.16, 59.42, 61.41, 63.0, 64.51], "dracenstein_n": [4.43, 8.13, 9.36, 10.97, 14.04, 16.29, 18.54, 20.36, 21.71, 25.04, 28.05], "slinger_five": [1.1, 3.21, 5.05, 6.11, 8.15, 9.04, 9.79, 10.65, 11.5, 12.39, 13.3, 14.22]}   # takes cut at written times, found by tools/cuts.py
 def load(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
 def pieces(a,n):
     """the n-1 longest silences are the seams"""

@@ -546,5 +546,137 @@
 "We all are, brother. He has simply been early.",
 "Do not greet him, brother."
 ]
+},
+{
+"take": "nar_5",
+"who": "narrator",
+"cuts": [
+5.25,
+8.39,
+10.88,
+15.59,
+19.69,
+24.38,
+28.15,
+31.59,
+36.03,
+42.12,
+45.62,
+51.35,
+52.74,
+57.8,
+63.0,
+66.6,
+72.0,
+74.22,
+76.92,
+81.85
+],
+"lines": [
+"He makes camp in the ruined arena where Anus Maximus fell with Rome.",
+"He counts the cats. They are all there.",
+"In the morning there are fewer.",
+"Mr. Meow Meow has counted them. That is what he has been saying.",
+"There are chains in the dark, and never any footsteps.",
+"A rider steps into the firelight. He is called SCATMAN.",
+"Mr. Meow Meow has not forgotten “Madam.”",
+"The second night. He counts them twice.",
+"The third night. He does not sleep. It makes no difference.",
+"Mr. Meow Meow is still here. Nobody has ever managed to take him anywhere.",
+"His mother is still here too. He had hoped.",
+"The collar rattles. It has not been fastened to anything for three hundred years.",
+"He does not sit.",
+"The collar belongs to the throne below. He was the Master’s dog.",
+"Three hundred years ago his master got up, and nobody ever let him out.",
+"He has been everywhere at once, looking for the door.",
+"The missing cats are asleep in a heap where he sleeps. He took them for the company.",
+"The Slinger opens the gate.",
+"He is out there for a very long time.",
+"He follows the cats after that, at a distance. The cats disapprove.",
+"Somebody is walking behind them."
+]
+},
+{
+"take": "slinger_five",
+"who": "slinger",
+"cuts": [
+1.1,
+3.21,
+5.05,
+6.11,
+8.15,
+9.04,
+9.79,
+10.65,
+11.5,
+12.39,
+13.3,
+14.22
+],
+"lines": [
+"Where.",
+"Then what does he want?",
+"Then I’ll look everywhere.",
+"Sit.",
+"That’s a long time to hold it.",
+"Go on.",
+"Good.",
+"-",
+"-",
+"-",
+"-",
+"-",
+"-"
+]
+},
+{
+"take": "scatman_five",
+"who": "scatman",
+"cuts": [
+3.98,
+7.53
+],
+"lines": [
+"He does not eat them. I would have found a whisker.",
+"I asked him. He was already somewhere else.",
+"He comes from the place you are not looking."
+]
+},
+{
+"take": "dracenstein_five",
+"who": "dracenstein",
+"cuts": [
+4.46
+],
+"lines": [
+"Nothing for nine days. I feel magnificent.",
+"He says that hunger is strength."
+]
+},
+{
+"take": "frankula_five",
+"who": "frankula",
+"cuts": [
+2.58
+],
+"lines": [
+"I am hungry again, brother.",
+"Then I am very strong."
+]
+},
+{
+"take": "scatman_aragorn",
+"who": "scatman",
+"cuts": [
+2.08,
+4.03,
+7.33
+],
+"lines": [
+"There is a wolf.",
+"Yes.",
+"I am what this city has become.",
+"We must evacuate the city."
+]
 }
 ]

@@ -94,6 +94,6 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 - **Names between the brothers (Jonathan, December 27):** Frankula says "Dracenstein" about as often as "brother", and often neither. Dracenstein says "Frankula" and now and then "brother". Write "Drackenstein" in a voice prompt so it is said right. Do not end every line with "brother".
 - A take whose pauses are uneven is cut at written times: `tools/cuts.py` finds them from a word-timed transcript and proves the words match.
 - `check.py` draws the fights as well as playing them (DRAWN). One error in a `draw()` hides everybody drawn after it.
-- **Chapter V (js/arena.js, art from tools/build_arena.py into atlas5) is hidden.** Opening the game with `?five` shows it on that device from then on (`FIVE` in js/config.js). To release it: make `FIVE` always true, put `V5` into the voiced-line rule in `check.py` (it counts them apart as "in Chapter V"), and give it songs of its own in `tune()` (it borrows `stage2` and `boss2`).
+- **Chapter V is js/arena.js**, with art from tools/build_arena.py in atlas5. It borrows its two songs (`stage2`, `boss2`) in `tune()` until Jonathan makes its own.
 - SCATMAN's voice is ElevenLabs "Aragorn - Deep, Cinematic", `OLapzOL4GdEnp4VnFKYr`, `eleven_v4` (Jonathan, December 27).
 - **Price every ElevenLabs picture with `estimate_only` first.** A sheet that uses reference pictures costs 400 to 600 credits, not 176.

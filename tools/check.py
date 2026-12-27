@@ -83,9 +83,8 @@ DEEP=r"""()=>{
 CATS=r"""()=>{const bad=[],L=[MEOW,...Object.values(CATS).flat(),SNOWBALL],M={},N={};
  for(const c of L){if(N[c.n])bad.push('two cats called '+c.n);N[c.n]=1;for(const k of['sit','own','sleep'])if(!FRAMES[c.s]||c[k]>=0&&!FRAMES[c.s][c[k]])bad.push(c.n+' has no picture: '+k);const w=c.m+(c.r||1);if(!MEOWS[c.m])bad.push(c.n+' has no meow');if(M[w])bad.push(c.n+' and '+M[w]+' share a meow');M[w]=c.n;if(!c.l)bad.push(c.n+' has no line');if(c.v&&!VOICES[c.v])bad.push(c.n+': name not recorded '+c.v)}
  let mute=0;const seen=o=>{if(!Array.isArray(o)){if(o&&typeof o==='object')Object.values(o).forEach(seen);return}if(o.length>1&&typeof o[0]==='string'&&typeof o[1]==='string'&&!/[ .]/.test(o[0])&&/ /.test(o[1])){if(!UI.voiceOf(o))mute++}else o.forEach(seen)};
- for(const s of[typeof SCRIPT!=='undefined'&&SCRIPT,typeof TALES!=='undefined'&&TALES,typeof V3!=='undefined'&&V3,typeof V4!=='undefined'&&V4])seen(s);
- const now=mute;mute=0;seen(V5);const five=mute;mute=now; // Chapter V is still being recorded
- return{bad,cats:L.length,silent_scene_lines:mute,five}}"""
+ for(const s of[typeof SCRIPT!=='undefined'&&SCRIPT,typeof TALES!=='undefined'&&TALES,typeof V3!=='undefined'&&V3,typeof V4!=='undefined'&&V4,V5])seen(s);
+ return{bad,cats:L.length,silent_scene_lines:mute}}"""
 DEEP=DEEP.replace(' BOT',BOSS[BOSS.index(' function bot'):BOSS.index(' for(const which')])
 # the fights are played AND drawn: a drawing error hides everyone who is drawn after it (Frankula and the hero vanished that way until version 26), and nobody in a fight may go missing
 DRAWN=r"""()=>{G.manual=1;const bad={};
@@ -106,8 +105,8 @@ try:
     last=[]
     def page(): # one at a time: a page keeps its unpacked music, and a dozen of them fill the memory
       while last: last.pop().close()
-      g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e,getattr(e,'stack','')[:300]));g.goto('http://localhost:8124/?five');g.click('#loading.ready');g.wait_for_selector('#loading',state='hidden');last.append(g);return g
-    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True);t=c.new_page();t.goto('http://localhost:8124/?five');t.tap('#loading.ready');t.wait_for_selector('#loading',state='hidden');t.evaluate("start(Save.fresh())");t.wait_for_timeout(500);t.tap('#pausebtn');t.wait_for_timeout(200);m1=t.evaluate('G.mode');t.tap('#resume');t.wait_for_timeout(1700);m2=t.evaluate('G.mode');ok&=m1=='pause' and m2=='play';print('PAUSE','ok' if m1=='pause' and m2=='play' else (m1,m2));c.close()
+      g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e,getattr(e,'stack','')[:300]));g.goto('http://localhost:8124/');g.click('#loading.ready');g.wait_for_selector('#loading',state='hidden');last.append(g);return g
+    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True);t=c.new_page();t.goto('http://localhost:8124/');t.tap('#loading.ready');t.wait_for_selector('#loading',state='hidden');t.evaluate("start(Save.fresh())");t.wait_for_timeout(500);t.tap('#pausebtn');t.wait_for_timeout(200);m1=t.evaluate('G.mode');t.tap('#resume');t.wait_for_timeout(1700);m2=t.evaluate('G.mode');ok&=m1=='pause' and m2=='play';print('PAUSE','ok' if m1=='pause' and m2=='play' else (m1,m2));c.close()
     # the ledger: every page opens, and the plumbing works from every outhouse to every other
     v=page().evaluate("""()=>{const bad=[];start(Object.assign(Save.fresh(),{cp:3,gas:1,spatter:1,weight:1,boss1:1}));G.manual=1;timers.length=0;if(G.cut)UI.endTalk();for(let k=0;k<400;k++)G.seen.add(k);
       for(const t of['map','spells','ledger','cats','options','controls']){UI.pause();Pause.go(t);Pause.frame();if(G.mode!=='pause')bad.push(t);UI.resume(true)}
@@ -118,10 +117,10 @@ try:
     v=page().evaluate("""()=>{const bad=[];start(Save.fresh());G.manual=1;timers.length=0;UI.heard.clear();UI.talk(SCRIPT.drac);let cut=0,line=0;for(let i=0;i<600&&G.cut;i++){const c=G.cut;if(c.i!==line){line=c.i}const need=c.min,a=c.age,at=c.i;UI.key('fire');if(G.cut&&G.cut.i!==at&&a<need)cut++;tick()}if(cut)bad.push('a tap cut a line off');
       if(G.cut)UI.endTalk();UI.heard.clear();UI.talk(SCRIPT.drac);let n=0;while(G.cut&&n++<40){for(let i=0;i<13;i++)tick();UI.skip()}if(n!==SCRIPT.drac.length)bad.push('skip took '+n+' presses for '+SCRIPT.drac.length+' lines');return bad}""")
     ok&=not v;print('SCENES','ok' if not v else v)
-    v=page().evaluate(CATS);ok&=not v['bad'] and not v['silent_scene_lines'];print('CATS',f"ok, {v['cats']} of them, each with its own name, picture and meow" if not v['bad'] else v['bad'],'| scene lines with no voice yet:',v['silent_scene_lines'],'| in Chapter V:',v['five'])
-    v=page().evaluate("""()=>{const C=['slinger','frankula','dracenstein','countess','snowman','dook','voice'],bad=[],ids=new Set(Object.keys(VOICES));let n=0;
+    v=page().evaluate(CATS);ok&=not v['bad'] and not v['silent_scene_lines'];print('CATS',f"ok, {v['cats']} of them, each with its own name, picture and meow" if not v['bad'] else v['bad'],'| scene lines with no voice yet:',v['silent_scene_lines'])
+    v=page().evaluate("""()=>{const C=['slinger','frankula','dracenstein','countess','snowman','dook','voice','scatman'],bad=[],ids=new Set(Object.keys(VOICES));let n=0;
       const walk=(o,seen)=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o)&&C.includes(o[0])&&typeof o[1]==='string'){n++;const v=UI.voiceOf(o);if(!v)bad.push(o[0]+': '+o[1]);else if(!v.startsWith('vo_'))ids.add(v);return}for(const k of Object.values(o))walk(k,seen)};
-      const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3,V4])walk(o,S);return [n,bad,[...ids]]}""")
+      const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3,V4,V5])walk(o,S);return [n,bad,[...ids]]}""")
     lost=[i for i in v[2] if not os.path.exists(f'{ROOT}/assets/say/{i}.mp3')];ok&=not v[1] and not lost and v[0]>100;print('VOICES',f'ok, all {v[0]} scene lines speak' if not v[1] and not lost else ('silent:',v[1],'missing files:',lost))
     v=page().evaluate(DRAWN);ok&=not v;print('DRAWN','ok, nobody goes missing in a fight' if not v else v)
     r=page().evaluate(REACH);need=set('cat1 cat2 cat3 cat4 cat5 cat6 vial1 vial2 gas spatter cp1 cp2 cp3 frank lab2 drac'.split())
