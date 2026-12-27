@@ -1,268 +1,462 @@
 [
- {
-  "take": "story_slinger_a",
-  "who": "slinger",
-  "lines": [
-   "They took a cat.",
-   "That was a mistake.",
-   "No.",
-   "Ask your brother.",
-   "I’ve had enough.",
-   "This is going to be unpleasant.",
-   "There you are.",
-   "There’s a hole.",
-   "Not for long.",
-   "It’s full.",
-   "I don’t like it.",
-   "I’ll see to it."
-  ]
- },
- {
-  "take": "story_slinger_b",
-  "who": "slinger",
-  "lines": [
-   "Occupied.",
-   "Somebody had to do it.",
-   "You again.",
-   "Move.",
-   "That isn’t what it’s for.",
-   "Find what.",
-   "What was its name.",
-   "They do that.",
-   "I believe it.",
-   "You’d never get up.",
-   "I’ll stand."
-  ]
- },
- {
-  "take": "story_slinger_c",
-  "who": "slinger",
-  "lines": [
-   "Then I have work to do.",
-   "Someone down here slept well.",
-   "That ends today.",
-   "Once. People were happy.",
-   "So have I.",
-   "Hello.",
-   "You said that last time.",
-   "It’s morning.",
-   "Not for me.",
-   "Every morning.",
-   "Nobody ever has."
-  ]
- },
- {
-  "take": "story_frankula_a",
-  "who": "frankula",
-  "lines": [
-   "What cat?",
-   "Brother… if we are dead… why am I still hungry?",
-   "I came back, brother. I still feel funny.",
-   "Brother? Why are you crying?",
-   "He says everyone is owed one, brother. A shitty day.",
-   "Those were slow days, brother.",
-   "Brother, who made these stairs?",
-   "Did they understand?",
-   "Brother, there are many chairs here, and they all have holes.",
-   "Who sat in them?",
-   "That sounds nice, brother."
-  ],
-  "join": [
-   1
-  ]
- },
- {
-  "take": "story_frankula_b",
-  "who": "frankula",
-  "lines": [
-   "Brother says I am to guard the passage. He did not say how long.",
-   "That is what the doctors told him.",
-   "I feel better, actually.",
-   "He wiped his feet, brother.",
-   "Is that when your trouble began, brother?",
-   "He has a point, brother.",
-   "I like both of you.",
-   "Am I in it, brother?",
-   "How long did you hold it, brother?",
-   "Brother, I found a mushroom."
-  ]
- },
- {
-  "take": "story_frankula_c",
-  "who": "frankula",
-  "lines": [
-   "I know that now.",
-   "Would you, brother?",
-   "Does he ever take a day off?",
-   "Was he well, brother?",
-   "I had soup.",
-   "Hello.",
-   "He greeted me back, brother.",
-   "He did say that.",
-   "You look rested, brother.",
-   "Same time tomorrow?"
-  ]
- },
- {
-  "take": "story_dracenstein_a",
-  "who": "dracenstein",
-  "lines": [
-   "You sentimental creatures. You slaughter cattle by the thousands, yet mourn a single insignificant feline.",
-   "Tell me, magician. Do you understand what it means to hunger for three hundred years? To consume without relief?",
-   "Frankula. Bring him to my laboratory. I require only the lower half.",
-   "I will open you, and I will find it, and I will be whole.",
-   "Enough. FRANKULA!",
-   "Three hundred years. And now… something moves.",
-   "Because it is beautiful, you imbecile.",
-   "He is following us down. What can he possibly want?",
-   "I have had three hundred years of them."
-  ]
- },
- {
-  "take": "story_dracenstein_b",
-  "who": "dracenstein",
-  "lines": [
-   "Do you know what this place is, magician? Everything that was ever held back comes here. Grudges. Grief. Dinner.",
-   "The Order of the Long Sitting. They swore not to rise until they understood.",
-   "Their legs went to sleep, Frankula.",
-   "Thrones, Frankula.",
-   "Everyone. Eventually.",
-   "A Master sat below the world and saw to it that every creature had its shitty day. Only one. And then it passed.",
-   "And when he left, nothing passed. Not for anyone. Not for me.",
-   "I came down here to find it.",
-   "What you took from me. Three hundred years we were together, and you never once asked its name.",
-   "Gerald."
-  ]
- },
- {
-  "take": "story_dracenstein_c",
-  "who": "dracenstein",
-  "lines": [
-   "He is not here. He has gone on ahead.",
-   "This is the Porcelain Court. Kings have wept here.",
-   "I saw. Somehow that is worse.",
-   "The last throne lies below us. Its Master rose from it three hundred years ago and never returned.",
-   "Frankula. Say that again, slowly.",
-   "The seat is empty, magician, and I mean to have it. I have trained for this all my life.",
-   "Whose side are you on?",
-   "Sit, then. It was always going to be you.",
-   "We all are, Frankula. He has simply been early.",
-   "How far down does it go?"
-  ]
- },
- {
-  "take": "story_dracenstein_d",
-  "who": "dracenstein",
-  "lines": [
-   "That is not a mushroom.",
-   "He never smiles. Have you noticed?",
-   "I dreamt of Gerald.",
-   "He was enormous.",
-   "We meet again, magician. I have had time to prepare.",
-   "Do not greet him, Frankula.",
-   "This time I shall not be moved.",
-   "It is midnight.",
-   "Again. He has done it again.",
-   "One day, magician, you will run out."
-  ]
- },
- {
-  "take": "pass_slinger_a",
-  "who": "slinger",
-  "lines": [
-   "Mr. Meow Meow.",
-   "Nobody wander off.",
-   "Mr. Meow Meow. You’re in charge.",
-   "Dookmeister Flatulous.",
-   "A few.",
-   "A few more than that.",
-   "Rude.",
-   "That’s not healthy.",
-   "What does he want?",
-   "I meant from me.",
-   "I’m just passing through.",
-   "I can tell."
-  ]
- },
- {
-  "take": "pass_slinger_b",
-  "who": "slinger",
-  "lines": [
-   "You froze the cats.",
-   "Put the cat down.",
-   "Let it go.",
-   "It looks fine.",
-   "It means you can go.",
-   "Mr. Meow Meow. Count them.",
-   "I’ll count them.",
-   "-",
-   "Mr. Meow Meow. Talk to them.",
-   "Fine.",
-   "They took Mr. Meow Meow."
-  ]
- },
- {
-  "take": "pass_snowman_a",
-  "who": "snowman",
-  "lines": [
-   "Stop there. Look at me. Take your time.",
-   "Nothing passes here. Nothing has passed in a thousand winters.",
-   "Twenty-four abdominals, magician. I have counted them every night. There was nothing else to do.",
-   "I only wished to hold one. They stop moving when I hold them. Every time.",
-   "I have held this for a thousand winters. I do not know how to stop.",
-   "Oh.",
-   "So that is what it looks like.",
-   "It is making a sound. What does it mean?",
-   "It is warm."
-  ]
- },
- {
-  "take": "pass_dook_a",
-  "who": "dook",
-  "lines": [
-   "My son.",
-   "You are bringing me cats.",
-   "I can hear nine hundred.",
-   "The temple has not held so many since the pharaohs. Come. But mind the pass. Nothing moves up there.",
-   "Patience, my son. Never force what must come naturally.",
-   "You are near the white castle. Its king has held his stomach in for a thousand winters.",
-   "It is magnificent. It is not healthy.",
-   "What does anyone want, my son? To be held."
-  ]
- },
- {
-  "take": "pass_dracenstein_a",
-  "who": "dracenstein",
-  "lines": [
-   "I went this morning, Frankula. And the morning before. I have become ordinary.",
-   "I was magnificent once. I was a sealed room.",
-   "Gerald was a good name."
-  ]
- },
- {
-  "take": "pass_frankula_a",
-  "who": "frankula",
-  "lines": [
-   "I am proud of you, brother.",
-   "You were very uncomfortable, brother.",
-   "What is the cat called, magician?",
-   "That is a good name, brother."
-  ]
- },
- {
-  "take": "pass_voice_a",
-  "who": "voice",
-  "lines": [
-   "I can teach you to stop.",
-   "-"
-  ]
- },
- {
-  "take": "slinger_mister",
-  "who": "slinger",
-  "lines": [
-   "Mister.",
-   "He’s a mister."
-  ]
- }
+{
+"take": "story_slinger_a",
+"who": "slinger",
+"lines": [
+"They took a cat.",
+"That was a mistake.",
+"No.",
+"Ask your brother.",
+"I’ve had enough.",
+"This is going to be unpleasant.",
+"There you are.",
+"There’s a hole.",
+"Not for long.",
+"It’s full.",
+"I don’t like it.",
+"I’ll see to it."
+]
+},
+{
+"take": "story_slinger_b",
+"who": "slinger",
+"lines": [
+"Occupied.",
+"Somebody had to do it.",
+"You again.",
+"Move.",
+"That isn’t what it’s for.",
+"Find what.",
+"What was its name.",
+"They do that.",
+"I believe it.",
+"You’d never get up.",
+"I’ll stand."
+]
+},
+{
+"take": "story_slinger_c",
+"who": "slinger",
+"lines": [
+"Then I have work to do.",
+"Someone down here slept well.",
+"That ends today.",
+"Once. People were happy.",
+"So have I.",
+"Hello.",
+"You said that last time.",
+"It’s morning.",
+"Not for me.",
+"Every morning.",
+"Nobody ever has."
+]
+},
+{
+"take": "story_frankula_a",
+"who": "frankula",
+"lines": [
+"What cat?",
+"Brother… if we are dead… why am I still hungry?",
+"I came back, brother. I still feel funny.",
+"Brother? Why are you crying?",
+"He says everyone is owed one, brother. A shitty day.",
+"Those were slow days, brother.",
+"Brother, who made these stairs?",
+"Did they understand?",
+"Brother, there are many chairs here, and they all have holes.",
+"Who sat in them?",
+"That sounds nice, brother."
+],
+"join": [
+1
+]
+},
+{
+"take": "story_frankula_b",
+"who": "frankula",
+"lines": [
+"Brother says I am to guard the passage. He did not say how long.",
+"That is what the doctors told him.",
+"I feel better, actually.",
+"He wiped his feet, brother.",
+"Is that when your trouble began, brother?",
+"He has a point, brother.",
+"I like both of you.",
+"Am I in it, brother?",
+"How long did you hold it, brother?",
+"Brother, I found a mushroom."
+]
+},
+{
+"take": "story_frankula_c",
+"who": "frankula",
+"lines": [
+"I know that now.",
+"Would you, brother?",
+"Does he ever take a day off?",
+"Was he well, brother?",
+"I had soup.",
+"Hello.",
+"He greeted me back, brother.",
+"He did say that.",
+"You look rested, brother.",
+"Same time tomorrow?"
+]
+},
+{
+"take": "story_dracenstein_a",
+"who": "dracenstein",
+"lines": [
+"You sentimental creatures. You slaughter cattle by the thousands, yet mourn a single insignificant feline.",
+"Tell me, magician. Do you understand what it means to hunger for three hundred years? To consume without relief?",
+"Frankula. Bring him to my laboratory. I require only the lower half.",
+"I will open you, and I will find it, and I will be whole.",
+"Enough. FRANKULA!",
+"Three hundred years. And now… something moves.",
+"Because it is beautiful, you imbecile.",
+"He is following us down. What can he possibly want?",
+"I have had three hundred years of them."
+]
+},
+{
+"take": "story_dracenstein_b",
+"who": "dracenstein",
+"lines": [
+"Do you know what this place is, magician? Everything that was ever held back comes here. Grudges. Grief. Dinner.",
+"The Order of the Long Sitting. They swore not to rise until they understood.",
+"Their legs went to sleep, Frankula.",
+"Thrones, Frankula.",
+"Everyone. Eventually.",
+"A Master sat below the world and saw to it that every creature had its shitty day. Only one. And then it passed.",
+"And when he left, nothing passed. Not for anyone. Not for me.",
+"I came down here to find it.",
+"What you took from me. Three hundred years we were together, and you never once asked its name.",
+"Gerald."
+]
+},
+{
+"take": "story_dracenstein_c",
+"who": "dracenstein",
+"lines": [
+"He is not here. He has gone on ahead.",
+"This is the Porcelain Court. Kings have wept here.",
+"I saw. Somehow that is worse.",
+"The last throne lies below us. Its Master rose from it three hundred years ago and never returned.",
+"Frankula. Say that again, slowly.",
+"The seat is empty, magician, and I mean to have it. I have trained for this all my life.",
+"Whose side are you on?",
+"Sit, then. It was always going to be you.",
+"We all are, Frankula. He has simply been early.",
+"How far down does it go?"
+]
+},
+{
+"take": "story_dracenstein_d",
+"who": "dracenstein",
+"lines": [
+"That is not a mushroom.",
+"He never smiles. Have you noticed?",
+"I dreamt of Gerald.",
+"He was enormous.",
+"We meet again, magician. I have had time to prepare.",
+"Do not greet him, Frankula.",
+"This time I shall not be moved.",
+"It is midnight.",
+"Again. He has done it again.",
+"One day, magician, you will run out."
+]
+},
+{
+"take": "pass_slinger_a",
+"who": "slinger",
+"lines": [
+"Mr. Meow Meow.",
+"Nobody wander off.",
+"Mr. Meow Meow. You’re in charge.",
+"Dookmeister Flatulous.",
+"A few.",
+"A few more than that.",
+"Rude.",
+"That’s not healthy.",
+"What does he want?",
+"I meant from me.",
+"I’m just passing through.",
+"I can tell."
+]
+},
+{
+"take": "pass_slinger_b",
+"who": "slinger",
+"lines": [
+"You froze the cats.",
+"Put the cat down.",
+"Let it go.",
+"It looks fine.",
+"It means you can go.",
+"Mr. Meow Meow. Count them.",
+"I’ll count them.",
+"-",
+"Mr. Meow Meow. Talk to them.",
+"Fine.",
+"They took Mr. Meow Meow."
+]
+},
+{
+"take": "pass_snowman_a",
+"who": "snowman",
+"lines": [
+"Stop there. Look at me. Take your time.",
+"Nothing passes here. Nothing has passed in a thousand winters.",
+"Twenty-four abdominals, magician. I have counted them every night. There was nothing else to do.",
+"I only wished to hold one. They stop moving when I hold them. Every time.",
+"I have held this for a thousand winters. I do not know how to stop.",
+"Oh.",
+"So that is what it looks like.",
+"It is making a sound. What does it mean?",
+"It is warm."
+]
+},
+{
+"take": "pass_dook_a",
+"who": "dook",
+"lines": [
+"My son.",
+"You are bringing me cats.",
+"I can hear nine hundred.",
+"The temple has not held so many since the pharaohs. Come. But mind the pass. Nothing moves up there.",
+"Patience, my son. Never force what must come naturally.",
+"You are near the white castle. Its king has held his stomach in for a thousand winters.",
+"It is magnificent. It is not healthy.",
+"What does anyone want, my son? To be held."
+]
+},
+{
+"take": "pass_dracenstein_a",
+"who": "dracenstein",
+"lines": [
+"I went this morning, Frankula. And the morning before. I have become ordinary.",
+"I was magnificent once. I was a sealed room.",
+"Gerald was a good name."
+]
+},
+{
+"take": "pass_frankula_a",
+"who": "frankula",
+"lines": [
+"I am proud of you, brother.",
+"You were very uncomfortable, brother.",
+"What is the cat called, magician?",
+"That is a good name, brother."
+]
+},
+{
+"take": "pass_voice_a",
+"who": "voice",
+"lines": [
+"I can teach you to stop.",
+"-"
+]
+},
+{
+"take": "slinger_mister",
+"who": "slinger",
+"lines": [
+"Mister.",
+"He’s a mister."
+]
+},
+{
+"take": "nar_1",
+"who": "narrator",
+"cuts": [
+4.13,
+8.41,
+11.22,
+16.54,
+21.02,
+27.36,
+33.24,
+41.27,
+47.61,
+52.8,
+58.66,
+59.87,
+63.6,
+70.52,
+77.38,
+81.35,
+86.36,
+91.25,
+96.94,
+99.3
+],
+"lines": [
+"A small silver bell rolls across the cobblestones.",
+"It is engraved. Small letters. Deep.",
+"He leaves something heavy behind.",
+"Behind the machines, a cage. Inside it, a silver bell.",
+"What moved in Dracenstein that night did not stop at the floor.",
+"From far below, faintly: laughter. Somebody is having a pleasant day.",
+"The Second Movement. These walls were not built. They were arrived at.",
+"Larger shapes in the dark, edged in gold. The Regulars. They come every morning at the same hour.",
+"The Third Movement. Everything here is porcelain, and cold, and very clean.",
+"Nobody has had a bad day in this court for three hundred years. It shows.",
+"The Final Movement. One stair. One light, under one door.",
+"It is not.",
+"He leaves something behind. It is becoming a habit.",
+"The Throne Below. The seat is still warm. After three hundred years, it should not be.",
+"On the arm of the throne, a ledger. Every name in the world, and beside each name, one day.",
+"One page is missing. Torn out, very neatly.",
+"He woke because it was quiet. No small bell, anywhere in the road.",
+"One glove print on the milk dish. White thread. No dust at all.",
+"Behind the harpsichord, nine hundred small doors. He opens every one.",
+"The last one has a bell on it.",
+"The cat considers the Countess, the carpet, and the long walk home. It uses the carpet."
+]
+},
+{
+"take": "nar_2",
+"who": "narrator",
+"cuts": [
+4.6,
+7.85,
+9.5,
+11.05,
+17.7,
+19.29,
+24.2,
+25.86,
+31.4,
+34.46,
+37.26,
+44.41,
+50.58,
+53.41,
+55.77,
+59.45,
+63.12,
+69.81,
+75.86,
+79.92,
+82.81
+],
+"lines": [
+"He starts the walk home. He stops. He looks back.",
+"Nine hundred cats are sitting in the road.",
+"They keep sitting there.",
+"He does not.",
+"He knows one place that would take nine hundred cats. The road to it goes over the mountains.",
+"They wander off.",
+"The other cats believe Mr. Meow Meow is a lady. It is the coat.",
+"His mother is one of them.",
+"One calico in three thousand is male. He is tired of explaining it.",
+"The outhouse by the road clears its throat.",
+"He says it the way other men say grace.",
+"A rider in a red cape is waiting on the ridge. There is something gold on his breastplate. It has wings.",
+"He looks at the cats for a long time. He touches his hat to Mr. Meow Meow. “Madam.”",
+"The rider turns his horse and is gone.",
+"The outhouse has nothing further.",
+"There is a kitten in his hand. It is very still.",
+"He lets it out. All of it. It takes some time.",
+"He is melting. What is left is mostly one hand, and the kitten in it has started to move.",
+"All over the castle the ice lets go. Cats fall out of it, alive and furious.",
+"They look around for somebody in charge. They call him ma’am.",
+"Mr. Meow Meow is asleep in the crown.",
+"Somebody behind them has been sitting very still for a very long time."
+]
+},
+{
+"take": "nar_3",
+"who": "narrator",
+"cuts": [
+5.1,
+9.12,
+10.48,
+13.11,
+17.43,
+19.95,
+23.09,
+28.03,
+30.48,
+33.23,
+36.49,
+37.59,
+40.9,
+42.82,
+45.33,
+47.48,
+50.52,
+53.51,
+56.09
+],
+"lines": [
+"Here the road turns down. Given time, everything does.",
+"The seventh monk sat here. He was here some time.",
+"Knock first.",
+"What goes in must be reckoned with.",
+"In memory of Brother Anselm, who said he would only be a minute.",
+"The door was locked from the inside.",
+"Kindly leave this court as you would wish to find it.",
+"King Osric the Regular. Every day at dawn, for forty years.",
+"His Majesty is indisposed.",
+"Abandon haste, all who enter here.",
+"The Master is out. He did not say when.",
+"Be seated.",
+"Somebody was here. Somebody always is.",
+"Do not rush the dead.",
+"It is the second one that surprises you.",
+"Light a candle. Please.",
+"He gave until there was nothing left to give.",
+"They found his boots. Facing forward.",
+"Silence. Others are trying.",
+"Here lies a man of great patience and no fibre."
+]
+},
+{
+"take": "nar_4",
+"who": "narrator",
+"cuts": [
+2.87,
+6.55,
+9.34,
+12.73,
+16.37,
+21.28,
+24.3,
+28.16,
+30.09,
+31.7,
+33.49,
+35.2,
+37.0,
+38.57,
+44.8,
+46.07,
+51.27,
+55.43,
+57.84
+],
+"lines": [
+"Nothing shall be withheld forever.",
+"Nine to a cage. See that they are counted.",
+"He who hesitates is preserved.",
+"Loose Footing. The floor does not hold.",
+"Thick Air. Everything comes down slowly.",
+"Backed Up. Bile returns slowly. Gold does not.",
+"Rush Hour. More wings than usual.",
+"The Long Sit. Everyone here is hard to move.",
+"He takes no pleasure in it.",
+"It is steady work.",
+"The ledger is long.",
+"Nobody has thanked him.",
+"He has not missed one.",
+"It had to be somebody.",
+"A kitten, under the cart. It will not come out for a man in a hurry. Let go of everything.",
+"It goes back in.",
+"He has a trade now. The descent goes on for as long as there are days to ruin.",
+"There is a hole in the laboratory floor. The cat is looking into it.",
+"It has eight left. That will do.",
+"None of them said thank you."
+]
+}
 ]

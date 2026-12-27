@@ -106,7 +106,7 @@ try:
     v=page().evaluate("""()=>{const bad=[];start(Save.fresh());G.manual=1;timers.length=0;UI.heard.clear();UI.talk(SCRIPT.drac);let cut=0,line=0;for(let i=0;i<600&&G.cut;i++){const c=G.cut;if(c.i!==line){line=c.i}const need=c.min,a=c.age,at=c.i;UI.key('fire');if(G.cut&&G.cut.i!==at&&a<need)cut++;tick()}if(cut)bad.push('a tap cut a line off');
       if(G.cut)UI.endTalk();UI.heard.clear();UI.talk(SCRIPT.drac);let n=0;while(G.cut&&n++<40){for(let i=0;i<13;i++)tick();UI.skip()}if(n!==SCRIPT.drac.length)bad.push('skip took '+n+' presses for '+SCRIPT.drac.length+' lines');return bad}""")
     ok&=not v;print('SCENES','ok' if not v else v)
-    v=page().evaluate(CATS);ok&=not v['bad'];print('CATS',f"ok, {v['cats']} of them, each with its own name, picture and meow" if not v['bad'] else v['bad'],'| scene lines with no voice yet:',v['silent_scene_lines'])
+    v=page().evaluate(CATS);ok&=not v['bad'] and not v['silent_scene_lines'];print('CATS',f"ok, {v['cats']} of them, each with its own name, picture and meow" if not v['bad'] else v['bad'],'| scene lines with no voice yet:',v['silent_scene_lines'])
     v=page().evaluate("""()=>{const C=['slinger','frankula','dracenstein','countess','snowman','dook','voice'],bad=[],ids=new Set(Object.keys(VOICES));let n=0;
       const walk=(o,seen)=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o)&&C.includes(o[0])&&typeof o[1]==='string'){n++;const v=UI.voiceOf(o);if(!v)bad.push(o[0]+': '+o[1]);else if(!v.startsWith('vo_'))ids.add(v);return}for(const k of Object.values(o))walk(k,seen)};
       const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3,V4])walk(o,S);return [n,bad,[...ids]]}""")

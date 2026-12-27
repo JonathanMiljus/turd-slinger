@@ -10,7 +10,10 @@ ONLY=sys.argv[2:]
 os.makedirs(f'{HERE}/assets/say',exist_ok=True);T=json.loads(open(f'{HERE}/js/says.js',encoding='utf8').read().split('const SAYS=')[1].rstrip().rstrip(';')) if ONLY else {}
 for t in LINES:
     if ONLY and t['take'] not in ONLY: continue
-    print(t['take']);J=t.get('join',[]);P=pieces(load(f"{RAW}/{t['take']}.mp3"),len(t['lines'])+len(J))
+    print(t['take']);J=t.get('join',[]);a=load(f"{RAW}/{t['take']}.mp3")
+    # the narrator's takes are cut at written times ("cuts", seconds, found by a transcript), because he pauses inside his lines as long as between them
+    if 'cuts' in t: q=[0]+[int(x*SR) for x in t['cuts']]+[len(a)];P=[pieces(a[x:y],1)[0] for x,y in zip(q,q[1:])]
+    else: P=pieces(a,len(t['lines'])+len(J))
     for j in J: P[j:j+2]=[np.concatenate([P[j],np.zeros(int(SR*.55),np.float32),P[j+1]])]   # a line with a long pause inside it: cut one piece more, then put it back together
     for i,(text,c) in enumerate(zip(t['lines'],P)):
         k=f"{t['take']}_{i+1}"

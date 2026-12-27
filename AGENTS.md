@@ -89,3 +89,5 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 0. The whole story, ten levels, with casting and build order, is Jonathan's doc: https://claude.ai/artifact/LbUxMpFgqUYBvLmXamJy2K (private to him). Next in it: Level V.
 1. Hard was softened December 26 (`dmg` 1.5 to 1.35). Test bots now win 4 to 7 of 8 against Dracenstein, and still lose at depth 24.
 2. New enemies and a new boss for the descent. Below depth 12 the Countess's household joins the four common enemies and the brothers.
+
+- **The narrator is Rob** (ElevenLabs `N3KdYXuAuQCEeNRC4lXJ`, `eleven_v4`). His takes `nar_1` to `nar_4` in `tools/says.json` carry `cuts` (seconds, one between each pair of lines), because he pauses inside a line as long as between two. A new take of his needs its own `cuts`, taken from a word-timed transcript. `check.py` now fails if any scene line has no voice.
