@@ -19,7 +19,7 @@ const V4={
   end:[['snowman','Oh.',0,0,'relief'],['','He lets it out. All of it. It takes some time.'],['snowman','So that is what it looks like.',0,'half','relief'],[S,'It looks fine.',0,'half'],['','He is melting. What is left is mostly one hand, and the kitten in it has started to move.',0,'h1'],
     ['snowman','It is making a sound. What does it mean?','snowball','h2','soft'],[S,'It means you can go.',0,'h2'],['snowman','It is warm.','purr','h3','relief'],['','All over the castle the ice lets go. Cats fall out of it, alive and furious.',0,'fall'],['meow','They look around for somebody in charge. They call him ma’am.','m_maam','fall','worse'],[S,'He’s a mister.'],
     [S,'Mr. Meow Meow. Count them.'],['meow','Mr. Meow Meow is asleep in the crown.','m_snore','crown','asleep'],[S,'I’ll count them.',0,'crown']],
-  brothers:[['dracenstein','I went this morning, Frankula. And the morning before. I have become ordinary.'],['frankula','I am proud of you, brother.'],['dracenstein','I was magnificent once. I was a sealed room.'],['frankula','You were very uncomfortable, brother.'],
+  brothers:[['dracenstein','I went this morning, Frankula. And the morning before. I have become ordinary.'],['frankula','I am proud of you, brother.'],['dracenstein','I was magnificent once. I was a sealed room.'],['frankula','You were very uncomfortable, Dracenstein.'],
     ['','Somebody behind them has been sitting very still for a very long time.',0,'still'],['voice','I can teach you to stop.',0,'still']],
 };
 const Pass={

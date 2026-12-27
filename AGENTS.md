@@ -91,3 +91,6 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 2. New enemies and a new boss for the descent. Below depth 12 the Countess's household joins the four common enemies and the brothers.
 
 - **The narrator is Rob** (ElevenLabs `N3KdYXuAuQCEeNRC4lXJ`, `eleven_v4`). His takes `nar_1` to `nar_4` in `tools/says.json` carry `cuts` (seconds, one between each pair of lines), because he pauses inside a line as long as between two. A new take of his needs its own `cuts`, taken from a word-timed transcript. `check.py` now fails if any scene line has no voice.
+- **Names between the brothers (Jonathan, December 27):** Frankula says "Dracenstein" about as often as "brother", and often neither. Dracenstein says "Frankula" and now and then "brother". Write "Drackenstein" in a voice prompt so it is said right. Do not end every line with "brother".
+- A take whose pauses are uneven is cut at written times: `tools/cuts.py` finds them from a word-timed transcript and proves the words match.
+- `check.py` draws the fights as well as playing them (DRAWN). One error in a `draw()` hides everybody drawn after it.

@@ -85,6 +85,16 @@ CATS=r"""()=>{const bad=[],L=[MEOW,...Object.values(CATS).flat(),SNOWBALL],M={},
  for(const s of[typeof SCRIPT!=='undefined'&&SCRIPT,typeof TALES!=='undefined'&&TALES,typeof V3!=='undefined'&&V3,typeof V4!=='undefined'&&V4])seen(s);
  return{bad,cats:L.length,silent_scene_lines:mute}}"""
 DEEP=DEEP.replace(' BOT',BOSS[BOSS.index(' function bot'):BOSS.index(' for(const which')])
+# the fights are played AND drawn: a drawing error hides everyone who is drawn after it (Frankula and the hero vanished that way until version 26), and nobody in a fight may go missing
+DRAWN=r"""()=>{G.manual=1;const bad={};
+ BOT
+ let log=[];const real=spr;spr=(g,sh,i,x,y,o={})=>{log.push([sh,x,y,o.a??1]);return real(g,sh,i,x,y,o)};const note=k=>bad[k]=(bad[k]||0)+1;
+ for(const[mk,arena,trig]of[[()=>Object.assign(Save.fresh(),{cp:2,gas:1,spatter:1,xp:{sling:200,spatter:130,weight:0}}),()=>LEVEL.arenas.frank],[()=>Object.assign(Save.fresh(),{cp:3,boss1:1,gas:1,spatter:1,weight:1,xp:{sling:430,spatter:200,weight:130}}),()=>LEVEL.arenas.drac],[()=>Object.assign(Descent.fresh(7),{depth:12,told:12,spatter:1,gas:1,weight:1}),()=>LEVEL.arenas.deep],[()=>Object.assign(Vespers.fresh(),{heard:1,mid:1}),()=>LEVEL.arenas.deep],[()=>Object.assign(Pass.fresh(),{heard:1,mid:1,rider:1}),()=>LEVEL.arenas.deep]]){
+  start(mk());G.manual=1;const a=arena();G.hero.x=(a.trigger-1)*16;G.hero.y=a.y*16;for(let t=0;t<60*45;t++){if(G.cut){G.cut.age=20;UI.endTalk();continue}if(!G.arena)In.stick={x:1,y:0};else bot(G.foes.find(f=>f.k==='dracenstein'&&f.hp>0)||G.foes.find(f=>f.boss&&f.hp>0)||null,G.hero);
+   tick();if(G.mode!=='play')break;G.hero.hp=G.hero.max;if(t%2)continue;log=[];try{draw()}catch(e){note('drawing failed: '+e.message)}if(!G.arena)continue;
+   for(const f of[G.hero,...G.foes.filter(f=>f.boss&&f.hp>0&&f.st&&!f.ghost&&!['fade','in','mist'].includes(f.st))])if(!log.some(l=>l[0]!=='fx'&&Math.abs(l[1]-f.x)<16&&Math.abs(l[2]-f.y)<20&&l[3]>.3))note((f.k||'the hero')+' not drawn, '+(f.st||''))}}
+ spr=real;return bad}"""
+DRAWN=DRAWN.replace(' BOT',BOSS[BOSS.index(' function bot'):BOSS.index(' for(const which')])
 srv=subprocess.Popen([sys.executable,'-m','http.server','8124','-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8);ok=True
 try:
   with sync_playwright() as p:
@@ -111,6 +121,7 @@ try:
       const walk=(o,seen)=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o)&&C.includes(o[0])&&typeof o[1]==='string'){n++;const v=UI.voiceOf(o);if(!v)bad.push(o[0]+': '+o[1]);else if(!v.startsWith('vo_'))ids.add(v);return}for(const k of Object.values(o))walk(k,seen)};
       const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3,V4])walk(o,S);return [n,bad,[...ids]]}""")
     lost=[i for i in v[2] if not os.path.exists(f'{ROOT}/assets/say/{i}.mp3')];ok&=not v[1] and not lost and v[0]>100;print('VOICES',f'ok, all {v[0]} scene lines speak' if not v[1] and not lost else ('silent:',v[1],'missing files:',lost))
+    v=page().evaluate(DRAWN);ok&=not v;print('DRAWN','ok, nobody goes missing in a fight' if not v else v)
     r=page().evaluate(REACH);need=set('cat1 cat2 cat3 cat4 cat5 cat6 vial1 vial2 gas spatter cp1 cp2 cp3 frank lab2 drac'.split())
     miss=need-set(r['all_from_cp2'].split());early=set(r['start'].split())&{'cp3','lab2','drac','cat3','cat5','cat6','vial2'}
     ok&=not miss and not early;print('REACH','ok' if not miss else f'cannot reach {miss}','| gating','ok' if not early else f'{early} open too early')

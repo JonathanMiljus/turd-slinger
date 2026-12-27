@@ -108,16 +108,16 @@ function reckStep(){const r=G.reck,p=G.hero;if(r.t===190&&r.wait-->0)return;r.t+
   if(G.rain){for(const d of G.rain){d.x+=d.vx;d.y+=d.vy;d.r+=.15;if(solidAt(d.x,d.y)&&d.y>G.cam.y+30){splat(d.x,d.y,2,d.big);if(Math.random()<.5)stain(d.x,Math.floor(d.y/T)*T+1,true,d.big?2:1.2);d.gone=1}}G.rain=G.rain.filter(d=>!d.gone&&d.y<G.cam.y+VH+30)}
   if(r.t>345){G.reck=null;G.rain=null;p.inv=50;Bark.answer()}}
 const onScreen=(e,m=20)=>e.x>G.cam.x-m&&e.x<G.cam.x+G.view+m&&e.y>G.cam.y-m&&e.y-(e.h||20)<G.cam.y+VH+m;
-function drawHero(g){const p=G.hero;let i,legs=null;const v=Math.abs(p.vx),wk=v<(CFG.walk+CFG.run)/2,moving=p.ground&&v>.5&&!p.dash,st=(wk?8:0)+Math.floor(p.anim)%8;
+function drawHero(g){const p=G.hero;let i,legs=null,faint=1;const v=Math.abs(p.vx),wk=v<(CFG.walk+CFG.run)/2,moving=p.ground&&v>.5&&!p.dash,st=(wk?8:0)+Math.floor(p.anim)%8;
   if(!p.dead&&!G.reck&&!G.sup&&p.ground&&!p.dash&&(p.hug||LEVEL.snow&&Pass.calm&&p.kneel)){spr(g,'gaps',p.hug?4:5,p.x,p.y+1,{flip:p.face<0});return}
   if(p.dead)i=p.ground?17:14;else if(G.reck)i=16;else if(G.sup)i=G.sup.k==='sling'?(G.sup.dy<-.8?11:10):G.sup.t<34?(G.sup.k==='weight'?11:15):p.ground?((G.t>>5)&1):9;else if(p.kneel)i=15;else if(p.hurt>8)i=14;else if(p.dash)i=13;
   else if(p.cast){i=p.castUp?11:moving&&!wk?12:10;if(moving)legs=st}   // the arm does its work, the legs keep going
   else if(!p.ground)i=p.vy<0?8:9;else if(moving){i=-1;legs=st}else i=(G.t>>5)&1;
-  if(p.inv&&!G.reck&&!G.sup&&!p.dash&&!G.cut&&!p.dead&&(G.t>>2)&1&&p.hurt<9)return;
-  const o={flip:p.face<0,flash:p.hurt>19?'rgba(255,255,255,.9)':null},sq=p.land?Math.sin(p.land/11*3.14)*.11:!p.ground&&!p.dash?clamp(-p.vy,-4,6)*-.009:0,lean=p.skid?-p.face*.15*p.skid/9:moving&&!wk?p.face*.03:0;o.sy=1-sq;o.sx=1+sq*.7;o.rot=lean;
+  if(p.inv&&!G.reck&&!G.sup&&!p.dash&&!G.cut&&!p.dead&&(G.t>>2)&1&&p.hurt<9)faint=.45;
+  const o={a:faint,flip:p.face<0,flash:p.hurt>19?'rgba(255,255,255,.9)':null},sq=p.land?Math.sin(p.land/11*3.14)*.11:!p.ground&&!p.dash?clamp(-p.vy,-4,6)*-.009:0,lean=p.skid?-p.face*.15*p.skid/9:moving&&!wk?p.face*.03:0;o.sy=1-sq;o.sx=1+sq*.7;o.rot=lean;
   const y=p.y+1;
   if(i<0)spr(g,'stride',legs,p.x,y,o);
   else if(legs!==null){ // full stride underneath, and only the outstretched arm of the casting pose on top
-    const k=legs%4,dx=wk?0:[2,0,1,4][k],dy=wk?[1,2,1.5,0][k]:[3,5,2.5,1][k],x0=p.x+p.face*(wk?5:10);spr(g,'stride',legs,p.x,y,o);g.save();g.beginPath();g.rect(p.face>0?x0+dx:x0-dx-40,y-(wk?38:34)+dy,40,wk?15:11);g.clip();spr(g,'hero',i,p.x+p.face*dx,y+dy,{flip:o.flip,flash:o.flash});g.restore()}
+    const k=legs%4,dx=wk?0:[2,0,1,4][k],dy=wk?[1,2,1.5,0][k]:[3,5,2.5,1][k],x0=p.x+p.face*(wk?5:10);spr(g,'stride',legs,p.x,y,o);g.save();g.beginPath();g.rect(p.face>0?x0+dx:x0-dx-40,y-(wk?38:34)+dy,40,wk?15:11);g.clip();spr(g,'hero',i,p.x+p.face*dx,y+dy,{a:faint,flip:o.flip,flash:o.flash});g.restore()}
   else spr(g,'hero',i,p.x,y,o);
   if(p.rage>=SUPER_COST&&!p.dead&&G.t%(p.rage>=100?7:18)===0)part({sheet:'fx',i:12+(G.t>>1)%2,x:p.x+rnd(-18,18),y:p.y-rnd(20,58),vx:rnd(-.5,.5),vy:rnd(-.3,.3),life:26,s:.8,mid:1})}
