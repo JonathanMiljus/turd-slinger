@@ -60,19 +60,31 @@ function digDepth(seed,depth,V){ // V: a fixed chapter's own plan, see js/vesper
     culvert(){const w=26;room(x,y,w,13);carve(x+3,y,4,7);carve(x+19,y,4,7);carve(x+3,y+4,20,3);ledge(x+3,y+3,2);ledge(x+21,y+3,2);L.set.push([3,x+13,y+7,0],[5,x+13,y,0]);cat(x+12,y+7);L.pools.push({x0:x+3,x1:x+22,bot:y+7,lo:y+6.1,hi:y+.4});foe(x+11,y,'berg');foe(x+16,y+7,'eel');foe(x+24,y,'pilgrim');x+=w},
     crossing(){const w=62,d=8;room(x,y,w,17);carve(x+6,y,50,d);for(const q of[6,53]){ledge(x+q,y+4,3);ledge(x+q,y+1,2+(q>9?1:0))}L.set.push([14,x+5,y,0],[12,x+2,y,0],[14,x+56,y,1],[12,x+59,y,1],[1,x+22,y+d,0],[2,x+33,y+d,0],[5,x+44,y+d,1]);L.pools.push({x0:x+6,x1:x+55,bot:y+d,lo:y+.7,hi:y+.4});L.boat={x0:x+14.5,x1:x+47.5,y};foe(x+3,y,'pilgrim');foe(x+59,y,'pilgrim');foe(x+57,y,'berg');foe(x+28,y+d,'eel');foe(x+40,y+d,'eel');x+=w},
     dray(){const w=17;room(x,y,w,13);L.cart={x:x+9,y};L.cats.push({x:x+9,y,f:10,shy:1});L.set.push([4,x+3,y,0],[12,x+14,y,0]);x+=w},
+    // ---- the temple's own, for js/temple.js. L.set holds its props, L.home where the famous nine lie down, L.keep the spots no other cat may take
+    gate8(){const w=26;room(x,y,w,16);L.set.push([14,x+4,y,0],[1,x+8,y,0],[1,x+17,y,0]);L.deuce={x:x+12,y,r:2.6};L.hole={x:x+21,y,r:3};L.keep=[L.deuce,L.hole];L.home={};L.dead=[];ledge(x+12,y-5,5);ledge(x+18,y-9,5);cat(x+20,y-9);x+=w},
+    court8(){const w=40;room(x,y,w,17);L.set.push([1,x+2,y,0],[0,x+8,y,0],[1,x+15,y,0],[3,x+20,y,0],[1,x+26,y,0],[5,x+31,y,0],[11,x+36,y,0],[1,x+38,y,0]);ledge(x+10,y-5,5);ledge(x+24,y-6,6);ledge(x+30,y-10,6);cat(x+33,y-10);
+      L.home.louis={x:x+8,y,up:21,p:'sleep',r:5};L.home.sansa={x:x+13,y,f:0};L.home.izzy={x:x+17,y};L.home.maple={x:x+24,y,f:1};L.deuce2={x:x+34,y};L.master={x:x+26,y,r:0};L.dead.push([x+4,y,0],[x+13,y,1],[x+30,y,1]);L.cats.unshift({x:x+34,y,f:8,shy:1,dawn:1});cats++;x+=w},
+    nave8(){const w=30;room(x,y,w,16);L.set.push([5,x+4,y,0],[1,x+8,y,0],[11,x+18,y,0],[1,x+22,y,0],[5,x+26,y,0]);L.priest={x:x+13,y,r:2.4};L.keep.push(L.priest);ledge(x+5,y-5,5);ledge(x+14,y-9,7);ledge(x+9,y-8,3);cat(x+17,y-9);L.home.abby={x:x+20,y};L.home.jerry={x:x+7,y:y-5};L.dead.push([x+9,y,0],[x+21,y,1]);x+=w},
+    kitchen8(){const w=22;room(x,y,w,10);L.set.push([1,x+3,y,0],[10,x+9,y,0],[9,x+16,y,0],[11,x+20,y,0]);ledge(x+12,y-5,6);cat(x+15,y-5);L.home.freddy={x:x+13,y};L.home.tom={x:x+5,y,f:1};L.dead.push([x+14,y,0]);x+=w},
+    throne8(){const w=32;room(x,y,w,17);L.set.push([5,x+3,y,0],[11,x+7,y,0],[1,x+10,y,0],[1,x+22,y,0],[11,x+25,y,0],[5,x+28,y,0]);L.throne={x:x+16,y,r:3.2};L.keep.push(L.throne);ledge(x+2,y-5,5);ledge(x+8,y-9,5);ledge(x+22,y-6,5);cat(x+10,y-9);L.home.meow={x:x+13,y,f:1};L.home.muffin={x:x+24,y};for(const k in L.home)L.keep.push(L.home[k]);x+=w},
+    steps8(){L.split=x;L.seal={gates:[[x,y-8,12]]};L.marks=[x+7];for(let i=0;i<3;i++){y+=4;room(x,y,5,12);x+=5}L.set.push([17,x-3,y,1])},
+    crypt8(){const w=26;room(x,y,w,13);L.set.push([6,x+3,y,0],[6,x+9,y,0],[7,x+14,y,0],[6,x+19,y,0],[6,x+24,y,0]);ledge(x+6,y-5,6);ledge(x+15,y-6,6);urn(x+8,y-5);urn(x+18,y-6);L.marks.push(x+15);foe(x+6,y,'shabti');foe(x+11,y,'shabti');foe(x+12,y,'shabti');foe(x+17,y,'shabti');foe(x+22,y,'embalm');foe(x+16,y-7,'aunt');x+=w},
+    drapes8(){const w=26;room(x,y,w,14);carve(x+4,y,18,5);fill(x+4,y+4,18,1,4);fill(x+8,y,2,5);fill(x+13,y-1,2,6);fill(x+18,y,2,5);L.set.push([15,x+6,y-7,0],[15,x+12,y-7,1],[15,x+20,y-7,0],[17,x+24,y,1]);L.marks.push(x+22);foe(x+11,y-5,'aunt');foe(x+19,y-6,'aunt');foe(x+24,y,'shabti');x+=w},
+    jars8(){const w=21;room(x,y,w,9);L.set.push([9,x+4,y,0],[8,x+11,y,0],[9,x+17,y,1]);foe(x+9,y,'embalm');foe(x+13,y,'shabti');foe(x+15,y,'shabti');foe(x+18,y,'embalm');urn(x+2,y);x+=w},
   };
-  const sanctum=()=>{room(x,y,10,10);L.sanctums.push({x:x+4,y});L.decor.push([2,x+8,y]);x+=10};
+  const lamp=(X,Y)=>V&&V.temple?L.set.push([1,X,Y,0]):L.decor.push([2,X,Y]);
+  const sanctum=()=>{room(x,y,10,10);L.sanctums.push({x:x+4,y});lamp(x+8,y);x+=10};
   const dig=k=>{let last='';for(let i=0;i<k&&x<(boss?212:250);i++){const o=['hall','pit','pillars','gallery','mover','vault'].filter(q=>(q!=='vault'||y<48)&&(q!=='mover'||depth>1)),v=(y>27?['up']:[]).concat(y<44?['down']:[],y>30&&depth>1?['climb']:[],y<38?['fall']:[]);
       let q=odds(.36)&&v.length?pick(v):pick(o);if(q===last)q=pick(o);if(depth>1&&i===(k>>1)&&(L.ambush.length===0||depth>6))q='ambush';last=q;P[q]()}};
   // ---- the depth itself
-  carve(3,y-11,11,11);L.sanctums.push({x:5,y});L.decor.push([2,11,y]);
-  if(V)L.decor.push([5,14,y]);else if(depth>=1)L.relics.push({id:'spatter',x:13,y,f:14});if(!V&&depth>=2)L.relics.push({id:'gas',x:15,y,f:13,ped:1});if(!V&&depth>=4)L.relics.push({id:'weight',x:17,y,f:13});  // whatever he missed is waiting at the door
+  carve(3,y-11,11,11);L.sanctums.push({x:5,y});lamp(11,y);
+  if(V&&V.temple);else if(V)L.decor.push([5,14,y]);else if(depth>=1)L.relics.push({id:'spatter',x:13,y,f:14});if(!V&&depth>=2)L.relics.push({id:'gas',x:15,y,f:13,ped:1});if(!V&&depth>=4)L.relics.push({id:'weight',x:17,y,f:13});  // whatever he missed is waiting at the door
   room(x,y,6,11);x+=6;
   const k=5+Math.min(3,depth>>2),half=p=>{if(p)for(const q of p){P[q]();if(V.dark&&odds(.5))L.decor.push([2,x-2,y])}else dig(k)};half(V&&V.plan1);
   if(!L.cats.length)P.gallery();
   if(!V&&depth%2===0&&depth<=10)L.vials.push({x:x+2,y,id:depth/2-1});
   L.inscription={x,y};sanctum();half(V&&V.plan2);
-  if(boss){while(y<24)P.down();sanctum();const w=V&&V.square||36;carve(x,y-6,2,6);x+=2;carve(x,y-18,w,18);if(boss!=='frank'){ledge(x+6,y-4,5);ledge(x+w-11,y-4,5)}if(V)for(const q of w>40?[3,15,28,40]:[3,12,23,32])L.decor.push([2,x+q,y]);fill(x+w,y-6,1,6,6);carve(x+w+1,y-8,1,8);
+  if(boss){while(y<24)P.down();sanctum();const w=V&&V.square||36;carve(x,y-6,2,6);x+=2;carve(x,y-18,w,18);if(boss!=='frank'){ledge(x+6,y-4,5);ledge(x+w-11,y-4,5)}if(V)for(const q of w>40?[3,15,28,40]:V.temple?[1,11,26,36]:[3,12,23,32])lamp(x+q,y);fill(x+w,y-6,1,6,6);carve(x+w+1,y-8,1,8);
     L.arenas.deep={x0:x,x1:x+w-1,y,gates:[[x-1,y-6,6],[x+w,y-6,6]],trigger:x+8};x+=w+2}
   // the way down
   room(x,y,14,11);carve(x+6,y,5,LH-y);L.exit=V?null:{x0:x+6,x1:x+11,y};L.decor.push([2,x+3,y]);L.w=x+16;if(depth===1&&!V)L.hints.push({r:[x-6,y-12,x+5,y+1],touch:'The way down. Step in.',key:'The way down. Step in.'});
@@ -90,12 +102,12 @@ const Descent={
   paint(){const im=IMG[LEVEL.look.back],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);if(LEVEL.look.wash){g.globalCompositeOperation='color';g.fillStyle=LEVEL.look.wash;g.fillRect(0,0,c.width,c.height)}if(LEVEL.look.dim){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(5,3,10,${LEVEL.look.dim})`;g.fillRect(0,0,c.width,c.height)}IMG.deep=c},
   arrive(){const s=G.save,d=s.depth;UI.card(`Depth ${d}`,LEVEL.name,LEVEL.rule);const rule=()=>LEVEL.rule&&after(70,()=>UI.read(LEVEL.rule));if(s.told>=d)return rule();after(150,()=>{s.told=d;Save.write();const t=TALES[d]||(d%3===0?null:d%2?Bark.deal('road'):null);if(t)UI.talk(t,rule);else rule()})},
   check(){const p=G.hero,s=G.save,A=LEVEL.arenas.deep,e=LEVEL.exit;
-    const own={3:Vespers,4:Pass,5:Arena,6:City,7:Lagoon}[LEVEL.id];if(own&&own.check())return;
+    const own={3:Vespers,4:Pass,5:Arena,6:City,7:Lagoon,8:Temple}[LEVEL.id];if(own&&own.check())return;
     if(e&&p.x>e.x0*T&&p.x<e.x1*T&&p.y>(e.y+3)*T)return this.next();
     if(A&&!this.beaten&&p.x>A.trigger*T&&p.x<A.x1*T&&p.ground)return(own||this).boss(A);
     for(const a of LEVEL.ambush)if(!a.done&&p.ground&&p.x>a.trigger*T&&p.x<a.x1*T-60&&Math.abs(p.y-a.y*T)<14*T){a.wave=0;G.arena=a;setGates(a,1);G.shots.length=0;Snd.play('stone');Snd.buzz(.8,.12);UI.shout('Occupied');this.wave(a);return}
     const i=LEVEL.inscription;if(!i.read&&Math.abs(p.x-i.x*T)<40&&Math.abs(p.y-i.y*T)<80){i.read=1;const w=LEVEL.carved?LEVEL.carved[LEVEL.id===4?0:1]:Bark.inscription(s.depth);UI.tell(w,'Carved in the wall: “'+w+'”')}},
-  wave(a){for(const e of crowd(a.waves[a.wave])){const f=makeFoe(e);f.st=e[0]==='bat'||e[0]==='choir'?'fly':e[0]==='gargoyle'?'wake':'walk';f.t=0;f.amb=1;G.foes.push(f);for(let i=0;i<5;i++)gas(f.x+rnd(-10,10),f.y-rnd(0,30),.8)}Snd.play('tele')},
+  wave(a){for(const e of crowd(a.waves[a.wave])){const f=makeFoe(e);f.st=e[0]==='bat'||e[0]==='choir'||e[0]==='aunt'?'fly':e[0]==='gargoyle'?'wake':'walk';f.t=0;f.amb=1;G.foes.push(f);for(let i=0;i<5;i++)gas(f.x+rnd(-10,10),f.y-rnd(0,30),.8)}Snd.play('tele')},
   step(){const a=G.arena;if(!a||!a.waves||G.hero.dead)return;if(G.foes.some(f=>f.amb&&!f.dead))return;a.wave++;if(a.wave<a.waves.length)return this.wave(a);
     a.done=1;setGates(a,0);G.arena=null;Snd.play('stone');UI.shout('Vacant');const p=G.hero;for(const d of[-1,0,1])G.items.push({k:d?'heart':'bile',x:clamp(p.x+d*30,a.x0*T+30,a.x1*T-20),y:p.y-60,vy:-2,t:0})},
   // ---- the brothers

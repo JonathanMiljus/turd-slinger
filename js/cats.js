@@ -6,6 +6,7 @@ const kit=(sheet,L)=>L.map(([n,v,l,k],i)=>({n,v,s:sheet,sit:i,own:6+i,sleep:12+i
 const CATS={
   1:kit('cats1',[['Pepper','q7','He started it.'],['Ginger','q8','She has some thoughts about his hat.'],['Smokey','q9','He was not lost.'],['Misty','q10','She was on her way somewhere.'],['Pumpkin','q11','He agreed to come.'],['Angel','q12','The urn was already broken.']]),
   3:kit('cats3',[['Cleo','q13','She has let the staff go.'],['Jinx','q14','It was not his fault. It never is.'],['Biscuit','q15','He is still working on the carpet.'],['Bandit','q16','Check your pockets.'],['Fluffy','q17','Nobody calls him that twice.'],['Patches','q18','He was there. He will tell you.']]),
+  8:kit('cats8',[['Midnight','q63','He was the only one who stayed awake.'],['Juniper','q64','She has been washing since Tuesday.'],['Smudge','q65','Whatever was in the jar, he has seen to it.'],['Buster','q66','He came for one night. He has moved in.'],['Willow','q67','She was a goddess once. She is waiting for somebody to notice.'],['Clover','q68','She counted them all twice. There were a lot of them.']]),
   7:kit('cats7',[['Skipper','q57','He came for the fish. He stayed for the fish.'],['Pearl','q58','It touched her foot. She has written to somebody.'],['Ruby','q59','She was here before the pipes.'],['Percy','q60','He has crossed nine times. He has not enjoyed one.'],['Mabel','q61','She will be carried, thank you.'],['Hazel','q62','It came out when he stopped.']]),
   6:kit('cats6',[['Max','q51','He owned that street.'],['Magic','q52','Nobody saw her arrive. She would like that noted.'],['Sooty','q53','He was in the chimney. He was in it first.'],['Daisy','q54','She is only a little on fire.'],['Simon','q55','He slept through most of it.'],['Gus','q56','He will not be leaving without the fish.']]),
   5:kit('cats5',[['Rocky','q45','He says you should see the other door.'],['Luna','q46','She saw all of it. She will not say what.'],['Oreo','q47','He was carried there. He did not notice.'],['Duchess','q48','She was not taken. She was escorted.'],['Felix','q49','He went in after it.'],['Penny','q50','She has a question. It can wait.']]),
@@ -33,10 +34,11 @@ CATS[2]=[IZZY,MAPLE,SANSA,FREDDY,LOUIS,ABBY,TOM,JERRY,MUFFIN,plain('Socks','q21'
   plain('Cinnamon','q31','stray2',10,'She was asleep on the throne.'),plain('Cookie','q32','stray3',11,'Somebody had been feeding her.'),plain('Buttons','q33','stray0',12,'He had one of theirs.'),plain('Olive','q34','stray1',13,'She was not hiding. She was waiting.'),plain('Chester','q35','stray2',14,'He outranks most of them.'),plain('Tinker','q36','stray3',15,'He opened the lock himself.')];
 // four recordings between sixteen strays: each has a voice of its own because each is pitched its own way, and stays that way
 CATS[2].slice(9).forEach((c,i)=>c.r=[1,.9,1.1,.84,1.2,1.12,.92,1.18,.86,1.08,.8,.94,1.14,.82,1.24,1.06][i]);
+CATS[8].forEach((c,i)=>{c.m=['stray0','stray1','stray2','stray3','stray1','stray2'][i];c.r=[.6,1.4,.78,.56,1.5,1.7][i]});
 CATS[7].forEach((c,i)=>{c.m=['stray2','stray3','stray1','stray0','stray2','stray1'][i];c.r=[.7,1.3,1.02,.74,.9,1.62][i]});
 CATS[6].forEach((c,i)=>{c.m=['stray3','stray1','stray0','stray2','stray3','stray1'][i];c.r=[.66,1.34,.64,1.42,1.4,.66][i]});
 CATS[5].forEach((c,i)=>{c.m=['stray0','stray2','stray3','stray1','stray0','stray2'][i];c.r=[.7,1.32,.74,.72,1.36,.76][i]});
-for(const c of Object.values(CATS).flat())c.black=['Pepper','Jinx','Shadow','Oscar','Olive'].includes(c.n);
+for(const c of Object.values(CATS).flat())c.black=['Pepper','Jinx','Shadow','Oscar','Olive','Midnight'].includes(c.n);
 const Cat={
   // some depths hold only one cat. Louis never comes without his sister
   alone:()=>LEVEL.id===2&&LEVEL.cats.length<2,

@@ -8,7 +8,7 @@ const loadImage=(n,tries=4)=>new Promise((ok,no)=>{let k=0,done=0;const go=()=>{
 const loadImages=async(list,step,ask)=>{for(;;){const r=await Promise.all(list.filter(n=>!IMG[n]).map(n=>loadImage(n).then(()=>{step();return 1},()=>0)));if(r.every(Boolean))return;await ask()}};
 
 // ---- sprites
-const ATLAS2=new Set(['countess','vesper','stride','shamble','stomp']),ATLAS3=new Set(['snowman','frost','herd','calico']),ATLAS4=new Set(['trio','royal','sansa','freddy','strays','snow2','cats4','walks','mix','cats1','cats3','izzy','maple','gaps','scat','scene']),ATLAS5=new Set(['wolf','gladius','cats5','ring']),ATLAS6=new Set(['foot','cityfoe','people','cats6','town']),ATLAS7=new Set(['creature','overflow','lagfoe','cats7','lag']),atlasOf=s=>IMG[ATLAS7.has(s)?'atlas7':ATLAS6.has(s)?'atlas6':ATLAS5.has(s)?'atlas5':ATLAS4.has(s)?'atlas4':ATLAS3.has(s)?'atlas3':ATLAS2.has(s)?'atlas2':'atlas'];
+const ATLAS2=new Set(['countess','vesper','stride','shamble','stomp']),ATLAS3=new Set(['snowman','frost','herd','calico']),ATLAS4=new Set(['trio','royal','sansa','freddy','strays','snow2','cats4','walks','mix','cats1','cats3','izzy','maple','gaps','scat','scene']),ATLAS5=new Set(['wolf','gladius','cats5','ring']),ATLAS6=new Set(['foot','cityfoe','people','cats6','town']),ATLAS7=new Set(['creature','overflow','lagfoe','cats7','lag']),ATLAS8=new Set(['mummie','tombfoe','folk','cats8','tem']),atlasOf=s=>IMG[ATLAS8.has(s)?'atlas8':ATLAS7.has(s)?'atlas7':ATLAS6.has(s)?'atlas6':ATLAS5.has(s)?'atlas5':ATLAS4.has(s)?'atlas4':ATLAS3.has(s)?'atlas3':ATLAS2.has(s)?'atlas2':'atlas'];
 const tmp=document.createElement('canvas');tmp.width=tmp.height=420;const tx=tmp.getContext('2d');
 function spr(g,sheet,i,x,y,o={}){ // x,y = feet; o: flip, a(lpha), s(cale), rot, flash, soil(0..1), mid (y is the centre), add
   const f=FRAMES[sheet][i],[sx,sy,sw,sh,ax]=f,k=(o.s||1)/ATLAS_SCALE;let im=atlasOf(sheet),ox=sx,oy=sy;if(!im)return; // a later chapter's pictures may still be on their way
@@ -21,7 +21,7 @@ function spr(g,sheet,i,x,y,o={}){ // x,y = feet; o: flip, a(lpha), s(cale), rot,
 const frameSize=(s,i)=>({w:FRAMES[s][i][2]/ATLAS_SCALE,h:FRAMES[s][i][3]/ATLAS_SCALE});
 
 // ---- tiles. Colours per area: wash over the stone, lit edge, moss, ledge edge. The descent brings its own as LEVEL.look.
-const PAL={road:['rgba(30,34,86,.28)','#8fa4cf','#2f4a2c','#a9bde6'],sewer:['rgba(24,60,22,.34)','#7d9a5c','#31401f','#9cbb74'],lab:['rgba(74,14,40,.36)','#b08a62','#3a2024','#d0a56e']},pal=z=>PAL[z]||LEVEL.look.pal;
+const PAL={road:['rgba(30,34,86,.28)','#8fa4cf','#2f4a2c','#a9bde6'],sewer:['rgba(24,60,22,.34)','#7d9a5c','#31401f','#9cbb74'],lab:['rgba(74,14,40,.36)','#b08a62','#3a2024','#d0a56e']},pal=z=>z==='lab'&&LEVEL.look&&LEVEL.look.pal2||PAL[z]||LEVEL.look.pal; // pal2 and look.low: a level with a second place in it (Chapter VIII)
 const tile=(i,j)=>i<0||i>=LW?1:j<0?0:j>=LH?1:map[j*LW+i], hard=t=>t===1||t===3||t===6;
 const chunks=new Map(),CH=12;
 function chunk(ci,cj){const key=ci+','+cj;let c=chunks.get(key);if(c){chunks.delete(key);chunks.set(key,c);return c}
@@ -151,7 +151,7 @@ function drawBack(g){const c=G.cam,V=G.view,z=G.zoneMix;
     const f=g.createLinearGradient(0,VH*.45,0,VH);f.addColorStop(0,'rgba(70,84,150,0)');f.addColorStop(1,'rgba(58,70,132,.5)');g.fillStyle=f;g.fillRect(0,0,V,VH)}
   if(z.sewer>0){g.globalAlpha=z.sewer;tiled(g,IMG.sewer,330,c.x*.4,-34+clamp((40*T-c.y)*.12,-26,34));g.globalAlpha=1}
   if(z.deep>0&&IMG.deep)tiled(g,IMG.deep,330,c.x*.38,-34+clamp((34*T-c.y)*.1,-26,34));
-  if(z.lab>0){g.globalAlpha=z.lab;tiled(g,IMG.lab,340,c.x*.35,-36+clamp((14*T-c.y)*.08,-34,34));g.globalAlpha=1}}
+  if(z.lab>0){g.globalAlpha=z.lab;tiled(g,LEVEL.look&&LEVEL.look.low?IMG[LEVEL.look.low]:IMG.lab,340,c.x*.35,-36+clamp((14*T-c.y)*.08,-34,34));g.globalAlpha=1}}
 function drawTiles(g){const c=G.cam,S=CH*T,a=Math.floor(c.x/S),b=Math.floor(c.y/S);
   for(let j=b;j*S<c.y+VH;j++)for(let i=a;i*S<c.x+G.view;i++){if(i<0||j<0)continue;const k=chunk(i,j);if(k)g.drawImage(k,i*S,j*S,S+.25,S+.25)}
   // living tiles: holy water and gates

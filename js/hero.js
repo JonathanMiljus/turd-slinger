@@ -11,7 +11,7 @@ function heroStep(){const p=G.hero,s=G.save;
   if(p.inv)p.inv--;if(p.hurt)p.hurt--;if(p.cool)p.cool--;if(p.castCool)p.castCool--;if(p.cast)p.cast--;if(p.dashCd)p.dashCd--;if(p.kneel)p.kneel--;
   p.bile=Math.min(Gift.tank(),p.bile+CFG.bileRegen);
   if(free&&In.hit('spell')){const L=spells();if(L.length>2){chosen();p.spell=p.spell%(L.length-1)+1;p.act=L[p.spell].id;Snd.play('ui');float(p.x,p.y-56,L[p.spell].names[form(L[p.spell].id)])}}
-  if(free&&p.rage>=SUPER_COST&&!G.sup&&In.hit('reckon')){if(p.rage>=100)return reckon();superStart()}
+  if(free&&p.rage>=SUPER_COST&&!G.sup&&!(LEVEL.temple&&Temple.mute>0)&&In.hit('reckon')){if(p.rage>=100)return reckon();superStart()}
   // run
   const slow=Math.abs(ix)<.6&&Math.abs(ix)>.3,tgt=p.hurt>12?p.vx:Math.abs(ix)>.3?sgn(ix)*(slow?CFG.walk:CFG.run):0; // a light push of the stick is a slow, deliberate walk
   if(!p.dash){if(Math.abs(ix)>.3&&!p.hurt){if(p.face!==sgn(ix)&&p.ground&&Math.abs(p.vx)>1.5){p.skid=9;Snd.play('skid');footfall(p.x+p.face*9,p.y,-p.face,6,1.2)}p.face=sgn(ix)}const a=!tgt?CFG.friction:tgt*p.vx<0?CFG.turn:CFG.accel;p.vx+=clamp(tgt-p.vx,-a,a)}
@@ -53,6 +53,7 @@ const onLedge=p=>{const j=Math.floor((p.y+1)/T);let l=0;for(const i of[Math.floo
 // nothing solid between here and there
 const sees=(x,y,tx,ty)=>{const d=Math.hypot(tx-x,ty-y),n=Math.ceil(d/9);for(let i=1;i<n;i++)if(solidAt(x+(tx-x)*i/n,y+(ty-y)*i/n))return false;return true};
 function sling(ix,iy,s){const p=G.hero;
+  if(LEVEL.temple&&Temple.mute>0){p.cool=20;p.castCool=20;p.cast=8;part({c:'rgba(190,190,205,.5)',r:2,x:p.x+p.face*16,y:p.y-30,vx:p.face*.5,vy:-.3,life:20,puff:1});return} // she is not speaking to him, and neither is anything else
   if(p.bile<s.cost){p.castCool=22;Snd.fart('s',.22,1.5);if(!p.warn||G.t-p.warn>60){p.warn=G.t;float(p.x,p.y-56,'Not enough bile','#c8ff7a')}return} // dry: a small sad one
   Ledger.sling({sling:1+form(s.id),spatter:5+2*form(s.id),weight:60}[s.id]);p.bile-=s.cost;p.act=s.id;p.cool=Math.min(s.every,16);if(s.cost)p.castCool=s.every;p.cast=16;
   let ax=Math.abs(ix)>.3?sgn(ix):0,ay=iy<-.45?-1:(iy>.45&&!p.ground?1:0);if(!ax&&!ay)ax=p.face;if(ay&&Math.abs(ix)<.42)ax=0;

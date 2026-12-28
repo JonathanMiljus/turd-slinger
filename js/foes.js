@@ -3,6 +3,7 @@ const KIND={
   thrall:{w:18,h:42,hp:16,dmg:10,soilMax:34},bat:{w:22,h:18,hp:6,dmg:8,soilMax:12,fly:1},
   skeleton:{w:16,h:42,hp:20,dmg:10,soilMax:40},
   choir:{w:18,h:46,hp:16,dmg:9,soilMax:30,fly:1,thru:1},attendant:{w:20,h:42,hp:22,dmg:10,soilMax:44},gargoyle:{w:28,h:40,hp:40,dmg:14,soilMax:55},
+  shabti:{w:16,h:32,hp:13,dmg:9,soilMax:26},embalm:{w:18,h:50,hp:30,dmg:11,soilMax:50},aunt:{w:24,h:44,hp:24,dmg:8,soilMax:40,fly:1,thru:1},
   pilgrim:{w:18,h:46,hp:24,dmg:10,soilMax:44},eel:{w:24,h:26,hp:26,dmg:12,soilMax:44},berg:{w:46,h:52,hp:84,dmg:13,soilMax:110},worm:{w:18,h:12,hp:8,dmg:7,soilMax:18},
   flat:{w:20,h:44,hp:18,dmg:10,soilMax:36},flea:{w:26,h:22,hp:12,dmg:9,soilMax:22},lampman:{w:18,h:50,hp:30,dmg:11,soilMax:50},
   netman:{w:18,h:46,hp:26,dmg:11,soilMax:46},bearer:{w:24,h:50,hp:38,dmg:12,soilMax:56},lion:{w:36,h:28,hp:18,dmg:11,soilMax:34},
@@ -71,6 +72,19 @@ const AI={
     if(f.st==='coil'){f.vx=0;if(f.t===13){const far=!near(f,p,74,60);f.face=sgn(p.x-f.x);f.vy=far?-3.7:-3;f.vx=f.face*(far?1.5:2.7);f.st=far?'hop':'lunge';f.t=0;Snd.play(far?'jump':'throw')}return}
     if(f.st==='hop'||f.st==='lunge'){if(f.ground&&f.t>4){f.st='walk';f.t=0;f.vx=0;for(let i=0;i<3;i++)part({c:'#e9f3ff',r:rnd(.8,1.8),x:f.x+rnd(-7,7),y:f.y,vx:rnd(-1,1),vy:-rnd(.3,1.2),g:.08,life:16})}return}
     f.vx*=.7;if(f.t>(f.foul?52:26)&&f.ground){f.st='coil';f.t=0}},
+  // the household under the temple. The small ones do the chores: they stand like ornaments until somebody walks in with dirty boots
+  shabti(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){f.vx=0;if(near(f,p,112,70)){f.st='walk';f.t=0;Snd.tap('china')}return}
+    if(f.st==='wind'){f.vx=0;if(f.t<14)f.face=sgn(p.x-f.x);if(f.t===22){Snd.play('step');Snd.tap('china');const d=(p.x-f.x)*f.face;if(d>-6&&d<36&&p.y>f.y-30&&p.y<f.y+16)hurtHero(f.dmg,f.x)}if(f.t>42){f.st='walk';f.t=0}return}
+    f.face=sgn(p.x-f.x);const d=Math.abs(p.x-f.x);let v=d>26?f.face*.95:0;if(v&&f.ground&&edgeAhead(f))v=0;f.vx+=clamp(v-f.vx,-.12,.12);if(f.t>38&&near(f,p,36,34)&&!f.foul){f.st='wind';f.t=0}},
+  // he goes in through the nose. A very long reach, at the height of a face
+  embalm(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){f.vx=0;if(near(f,p,230,100)){f.st='walk';f.t=30}return}
+    if(f.st==='wind'){f.vx=0;if(f.t<24)f.face=sgn(p.x-f.x);if(f.t===30){Snd.play('throw');f.vx=f.face*2.2}if(f.t>=30&&f.t<40){const d=(p.x-f.x)*f.face;if(d>0&&d<84&&p.y>f.y-28&&p.y-p.h<f.y-28)hurtHero(13,f.x)}if(f.t>66){f.st='walk';f.t=0}return}
+    f.face=sgn(p.x-f.x);const d=Math.abs(p.x-f.x);let v=d>74?f.face*.66:d<44?-f.face*.5:0;if(v){const s=f.face;f.face=sgn(v);if(f.ground&&edgeAhead(f))v=0;f.face=s}f.vx+=clamp(v-f.vx,-.1,.1);if(f.t>62&&near(f,p,96,46)&&!f.foul){f.st='wind';f.t=0}},
+  // she only wants to see how big he has got
+  aunt(f,p){if(f.st==='wait'){f.vx=f.vy=0;if(near(f,p,190,130)){f.st='fly';f.t=0}return}
+    if(f.st==='coil'){f.vx*=.86;f.vy*=.86;if(f.t<16)f.face=sgn(p.x-f.x);if(f.t>26){f.st='lunge';f.t=0;const d=Math.hypot(p.x-f.x,p.y-6-f.y)||1;f.vx=(p.x-f.x)/d*3.3;f.vy=(p.y-6-f.y)/d*3.3;Snd.play('throw')}return}
+    if(f.st==='lunge'){f.vx*=.97;f.vy*=.97;if(f.t>30){f.st='fly';f.t=0}return}
+    f.face=sgn(p.x-f.x);if(f.foul){f.vx*=.9;f.vy=f.vy*.9+.02;return}const tx=p.x-f.face*62,ty=p.y-12+Math.sin(f.t*.06+f.hx)*12;f.vx=clamp(f.vx+clamp((tx-f.x)*.004,-.07,.07),-1.4,1.4);f.vy=clamp(f.vy+clamp((ty-f.y)*.006,-.08,.08),-1.1,1.1);if(f.t>84&&near(f,p,104,70)){f.st='coil';f.t=0}},
   // the drowned. He came for the crossing three hundred years ago and brought his flute
   pilgrim(f,p){f.vy=Math.min(f.vy+.3,6);if(f.st==='wait'){f.vx=0;if(near(f,p,220,110)){f.st='walk';f.t=30}return}
     if(f.st==='wind'){f.vx=0;if(f.t===2)Snd.tone(620,590,.4,{type:'sine',v:.09});if(f.t<20)f.face=sgn(p.x-f.x);if(f.t===26){Snd.play('throw');f.vx=f.face*2.4;const d=(p.x-f.x)*f.face;if(d>-8&&d<50&&p.y>f.y-46&&p.y<f.y+20)hurtHero(12,f.x);splash(f.x+f.face*26,f.y-4,5,.7)}if(f.t>54){f.st='walk';f.t=0}return}
@@ -128,9 +142,10 @@ function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(
   if(f.k==='breathless')i=f.st==='wind'?(f.t<26?4:5):Math.abs(f.vx)>.12?Math.floor(f.anim||0)%4:0;if(f.k==='snowling')i=f.dead?10:{coil:7,hop:8,lunge:9}[f.st]??6;
   const ring={netman:0,bearer:6,lion:12}[f.k];if(ring!=null){const m=Math.abs(f.vx)>.14&&!f.dead;i=ring+(f.st==='wind'?(f.t<(f.k==='bearer'?28:26)?4:5):f.st==='coil'?4:f.st==='lunge'?5:m?1+Math.floor((f.anim||0)/2)%3:0)}
   if(f.k==='flat')i=f.st==='wait'?0:f.st==='rise'?(f.t<11?1:2):f.st==='coil'?4:f.st==='lunge'?5:2+(Math.abs(f.vx)>.12?Math.floor((f.anim||0)/3)%2:0);if(f.k==='flea')i=6+(f.st==='coil'?1:f.st==='lunge'||f.st==='hop'?(f.vy<-1?2:3):f.t<6?4:f.t>24?5:0);if(f.k==='lampman')i=12+(f.st==='wind'?(f.t<28?4:5):Math.abs(f.vx)>.14&&!f.dead?1+Math.floor((f.anim||0)/2)%3:0);
-  let off=0;if(f.k==='pilgrim')i=f.st==='wind'?(f.t<26?4:5):Math.abs(f.vx)>.14&&!f.dead?1+Math.floor((f.anim||0)/2)%3:0;if(f.k==='berg')i=12+(f.dead?5:f.st==='wind'?(f.t<40?3:4):Math.abs(f.vx)>.1?1+Math.floor((f.anim||0)/3)%2:0);
+  let off=0;if(f.k==='shabti')i=f.dead?5:f.st==='wind'?(f.t<22?3:4):Math.abs(f.vx)>.14?1+Math.floor((f.anim||0)/3)%2:0;if(f.k==='embalm')i=6+(f.dead?5:f.st==='wind'?(f.t<30?3:4):Math.abs(f.vx)>.12?1+Math.floor((f.anim||0)/3)%2:0);if(f.k==='aunt'){i=12+(f.dead?5:f.foul?4:f.st==='coil'?2:f.st==='lunge'?3:Math.abs(f.vx)>.7?1:0);off=8*-f.face;if(!f.dead)o.sy=1+Math.sin(G.t*.08+f.hx)*.02}
+  if(f.k==='pilgrim')i=f.st==='wind'?(f.t<26?4:5):Math.abs(f.vx)>.14&&!f.dead?1+Math.floor((f.anim||0)/2)%3:0;if(f.k==='berg')i=12+(f.dead?5:f.st==='wind'?(f.t<40?3:4):Math.abs(f.vx)>.1?1+Math.floor((f.anim||0)/3)%2:0);
   if(f.k==='eel'){i=6+(f.dead?4:{coil:1,lunge:f.t<11?2:3,limp:4}[f.st]??0);off=(i===8?36:i===9?38:i===7?-2:4)*f.face}
-  let sheet=i!=null&&(f.k==='pilgrim'||f.k==='berg'||f.k==='eel')?'lagfoe':f.k==='flat'||f.k==='flea'||f.k==='lampman'?'cityfoe':ring!=null?'gladius':f.k==='breathless'||f.k==='snowling'?'frost':f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
+  let sheet=f.k==='shabti'||f.k==='embalm'||f.k==='aunt'?'tombfoe':i!=null&&(f.k==='pilgrim'||f.k==='berg'||f.k==='eel')?'lagfoe':f.k==='flat'||f.k==='flea'||f.k==='lampman'?'cityfoe':ring!=null?'gladius':f.k==='breathless'||f.k==='snowling'?'frost':f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
   let x=f.x+off,y=f.y+1;if(f.st==='wake'||f.st==='coil')x+=Math.sin(G.t*2)*1.4;
   if(f.dead){o.flash=null;x+=dying(f,o,Math.min(1,f.dead/(POP[f.k]||1)),g)}
   if(o.mid)y-=9;spr(g,sheet,i,x,y,o);drawFlies(g,f)}

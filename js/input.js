@@ -5,6 +5,7 @@ const In={x:0,y:0,fire:false,held:{},edge:{},touch:matchMedia('(pointer:coarse)'
   tick(){for(const k in this.edge)if(this.edge[k]>0)this.edge[k]--;this.pad();
     const h=this.held;let x=(h.right?1:0)-(h.left?1:0),y=(h.down?1:0)-(h.up?1:0);
     if(this.stick){x=this.stick.x;y=this.stick.y}if(this.gp&&(this.gp.x||this.gp.y)){x=this.gp.x;y=this.gp.y}
+    if(G.guilt>0&&!G.cut)x=-x; // Mummie's Guilt Trip
     this.x=x;this.y=y;this.fire=!!h.fire||!!this.gpFire;this.cast=!!h.cast||!!this.gpCast},
   // Forget every thumb and key. A phone does not always say that a thumb was lifted while a menu or a scene covered the controls, so anything that opens or closes one calls this.
   drops:[],clear(){for(const f of this.drops)f();this.held={};this.edge={};this.stick=null},

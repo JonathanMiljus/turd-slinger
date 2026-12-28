@@ -26,7 +26,7 @@ const Pass={
   // everyone he has saved so far, in every chapter on this device, walks behind him
   fresh(){const c=Save.load(3)||Save.load(2)||Save.load(1),n=ch=>Save.load(ch)||{},s=Object.assign(Save.fresh(),{ch:4,spatter:1,gas:1,weight:1,strays:0,ruined:0,heard:0,mid:0,rider:0});for(const q of SPELLS)s.xp[q.id]=Math.max(EVOLVE[1],c&&c.xp[q.id]||0);
     s.vials=(1<<Math.max(3,c?Math.min(5,bits(c.vials)):3))-1;s.herd=901+bits((n(1).cats|0)&63)+(n(2).strays|0)+bits(n(3).cats|0);return s},
-  count:(s=G.save)=>s.herd+bits(s.cats),
+  count:(s=G.save)=>s.ch===8&&s.dawn?s.cats&1:s.herd+bits(s.cats), // the morning after there is one, if he has waited for it
   start(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.duck(1);this.load();reset();Descent.beaten=0;G.fade=40;Snd.music(tune('stage'));Save.write();
     if(s.heard)UI.card('Chapter IV',LEVEL.name);else opening(V4.open,()=>{s.heard=1;Save.write();UI.card('Chapter IV',LEVEL.name)})},
   load(){const d=digDepth(PASS.seed,PASS.depth,PASS);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(G.save.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});Descent.paint();G.curtain=0},
@@ -53,9 +53,9 @@ const Pass={
       if(!d)continue;c.ice-=d;this.shards(c.x,y,4+d);gas(c.x,y,.6);if(c.ice<=0){c.ice=0;c.t=0;c.mad=70;c.freed=1;this.shards(c.x,y,18);Snd.meow(Cat.of(c.i).m);Snd.play('stone');float(c.x,c.y-34,'Alive and furious','#bfe6ff')}}G.shots=G.shots.filter(b=>!b.dead);for(const c of G.items)if(c.mad)c.mad--},
   // the kitten under the cart. It comes out for a man who has stopped.
   kitten(){const k=G.items.find(q=>q.come&&!q.gone),c=G.items.find(q=>q.shy),p=G.hero;this.calm=0;if(k&&Math.abs(p.x-k.x)<200)k.x+=sgn(p.x-k.x)*.7;if(!c||c.gone)return;const near=Math.abs(p.x-c.x)<62&&Math.abs(p.y-c.y)<26&&!G.arena;
-    if(near&&!c.told){c.told=1;UI.tell('A kitten, under the cart. It will not come out for a man in a hurry. Let go of everything.')}
+    if(near&&!c.told){c.told=1;if(!LEVEL.temple)UI.tell('A kitten, under the cart. It will not come out for a man in a hurry. Let go of everything.')}
     const busy=In.fire||In.cast||Math.abs(In.x)>.3||Math.abs(In.y)>.3||Math.abs(p.vx)>.3||!p.ground||p.dash||p.cast;
-    if(!near||busy){if(c.calm>40&&near){UI.tell('It goes back in.');Snd.tone(900,500,.12,{type:'triangle',v:.1})}c.calm=0;return}
+    if(!near||busy){if(c.calm>40&&near&&!LEVEL.temple){UI.tell('It goes back in.');Snd.tone(900,500,.12,{type:'triangle',v:.1})}c.calm=0;return}
     c.calm=(c.calm||0)+1;this.calm=1;p.face=sgn(c.x-p.x)||1;if(c.calm>40)p.kneel=3;if(c.calm===60)Snd.duck(.35,.6);
     if(c.calm>=HOLD){c.shy=0;c.come=1;Snd.duck(1,.8);Bark.say([[S,'There you are.','story_slinger_a_7']]);Snd.play('bell')}},
   // the cold gets to him when he stands about. His own filth is the warmest thing on the mountain.
@@ -79,11 +79,11 @@ const Pass={
   sick(){if(G.arena)return;const k=Math.random()*2|0;after(70,()=>{if(!G.arena&&LEVEL.snow){this.gag=52;this.gagk=k;Snd.meow('m_gag'+k)}})},
   // SCATMAN, though nobody has said so yet. He salutes, turns, and is gone
   draw(g){const r=LEVEL.rider,k=this.gone||0;if(r&&k<130&&(!G.save.rider||k||this.riding)){const x=r.x*T+8+Math.max(0,k-8)*2.7,a=1-clamp((k-70)/60,0,1),i=k>8?2+(k>>2)%4:k||Show.is('hat')?1:0;spr(g,'scat',i,x,r.y*T+2-(k>8?Math.abs(Math.sin(k*.2))*3:0),{a});if(k<9)glow(g,x-2,r.y*T-44,16,'rgba(255,205,90,.8)',.45+Math.sin(G.t*.09)*.15)}
-    const c=LEVEL.cart;if(c&&!LEVEL.lag&&!LEVEL.city){const w=LEVEL.ring&&IMG.atlas7;spr(g,w?'lag':'herd',w?7:16,c.x*T+8,c.y*T+3,{s:w?1.15:1.25})}
+    const c=LEVEL.cart;if(c&&!LEVEL.lag&&!LEVEL.city&&!LEVEL.temple){const w=LEVEL.ring&&IMG.atlas7;spr(g,w?'lag':'herd',w?7:16,c.x*T+8,c.y*T+3,{s:w?1.15:1.25})}
     const z=LEVEL.still||[];for(const q of z){const X=q.x*T,Y=q.y*T,W=q.w*T,H=q.h*T;if(X>G.cam.x+G.view||X+W<G.cam.x)continue;const s=g.createLinearGradient(X,0,X+W,0);s.addColorStop(0,'rgba(190,226,255,0)');s.addColorStop(.5,'rgba(190,226,255,.17)');s.addColorStop(1,'rgba(190,226,255,0)');g.fillStyle=s;g.fillRect(X,Y,W,H);
       for(let i=0;i<16;i++){g.fillStyle='rgba(235,247,255,.75)';g.fillRect(X+(i*53%97)/97*W,Y+(i*71%89)/89*H,1.4,1.4)}} // the snow hangs there and does not fall
     const m=LEVEL.smear;if(m)for(let x=Math.max(m.x0*T,G.cam.x-10);x<Math.min(m.x1*T,G.cam.x+G.view+10);x+=5){const h=2.4+Math.sin(x*.21)*1.2;g.fillStyle='#3a210b';g.fillRect(x,m.y*T-h,5,h+1);g.fillStyle='rgba(190,140,60,.35)';g.fillRect(x,m.y*T-h,5,1)}
-    if(G.arena)this.dim=Math.max(0,(this.dim??1)-.06);else this.dim=Math.min(1,(this.dim??1)+.05);if(this.dim>0)for(let i=this.line.length-1;i>=0;i--){const f=this.line[i],q=i===HERD.length?LITTLE:HERD[i];if(i===HERD.length&&!G.save.done&&LEVEL.id===4||LEVEL.ring&&i>Arena.left())continue;let x=f.x,run=f.go>0,flip=f.face>0;
+    if(G.arena)this.dim=Math.max(0,(this.dim??1)-.06);else this.dim=Math.min(1,(this.dim??1)+.05);if(this.dim>0)for(let i=this.line.length-1;i>=0;i--){const f=this.line[i],q=i===HERD.length?LITTLE:HERD[i];if(i===HERD.length&&!G.save.done&&LEVEL.id===4||LEVEL.ring&&i>Arena.left()||LEVEL.temple&&Temple.home())continue;let x=f.x,run=f.go>0,flip=f.face>0;
       if(i&&Show.is('wander')){const d=i%2?1:-1;this.off=(this.off||0)+(i===1?1:0);x+=d*Math.min(this.off,170)*(.35+i%4*.22);run=true;flip=d>0}else if(i===1&&this.off)this.off=Math.max(0,this.off-6);
       if(Math.abs(x-G.cam.x-G.view/2)>G.view/2+30)continue;const o={flip,a:this.dim},n=Math.floor(f.a+i+(Show.is('wander')?G.t*.16:0));
       if(!i){if(this.gag&&!run)spr(g,'mix',this.gagk?8:this.gag>26?9:8,x,f.y+1,o);else if(this.yowl>0&&!run){this.yowl--;spr(g,'mix',6,x,f.y+1,o)}else spr(g,'calico',run?Math.floor(f.a)%6:f.t<70?7:f.t<300?8:f.t<520?9:10,x,f.y+1,o)}
@@ -93,6 +93,7 @@ const Pass={
       else if(q.c.idle)spr(g,q.c.s,f.t>1500?q.c.sleep:q.c.idle[Math.floor(f.t/160)%q.c.idle.length],x,f.y+1,{...o,sy:1+Math.sin(f.t*.07)*.02});else Cat.draw(g,q.c,f.t>1100?'sleep':f.t%600>420?'own':'sit',x,f.y+1,{...o,sy:1+Math.sin(f.t*.07)*.02})}},
   // a cat that is not simply sitting there
   cat(g,u){const c=Cat.of(u.i),L=G.hero.x>u.x;if(u.ice>0){const[sh,i]=[['herd',12],['herd',13],['herd',14],['herd',14],['mix',0],['mix',1]][u.i];spr(g,sh,i,u.x,u.y+1,{flip:L,flash:u.ice<3?'rgba(255,255,255,.18)':null});glow(g,u.x,u.y-14,26,'rgba(130,200,255,.6)',.3+Math.sin(u.t*.05)*.08);return true}
+    if(LEVEL.temple&&u.i===0){const k=clamp((u.calm||0)/HOLD,0,1);if(u.shy&&k>0){g.strokeStyle='rgba(255,224,138,.8)';g.lineWidth=1.6;g.beginPath();g.arc(u.x+22,u.y-46,6,-1.57,-1.57+6.283*k);g.stroke()}return true} // drawn by Temple.after(), behind a leg
     if(u.shy){const k=clamp((u.calm||0)/HOLD,0,1);g.fillStyle='rgba(4,3,8,.85)';g.beginPath();g.ellipse(u.x,u.y-5,17,6,0,0,7);g.fill();if(k>.35)Cat.draw(g,c,'own',u.x-14*sgn(u.x-G.hero.x)*(k-.35),u.y+1,{flip:L,a:Math.min(1,(k-.35)*3)});else if((G.t+31)%170>7){g.fillStyle='rgba(200,255,120,.95)';g.fillRect(u.x-3.2,u.y-7,1.8,1.6);g.fillRect(u.x+1.4,u.y-7,1.8,1.6)}
       if(k>0){g.strokeStyle='rgba(255,224,138,.8)';g.lineWidth=1.6;g.beginPath();g.arc(u.x,u.y-46,6,-1.57,-1.57+6.283*k);g.stroke()}return true}
     if(u.mad){Cat.draw(g,c,'own',u.x+Math.sin(G.t*2.3)*1.6,u.y+1,{flip:L});return true}

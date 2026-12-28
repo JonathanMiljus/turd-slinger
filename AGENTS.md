@@ -86,7 +86,7 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 - Chapter I sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.
 
 ## Backlog
-0. The whole story, ten levels, with casting and build order, is Jonathan's doc: https://claude.ai/artifact/LbUxMpFgqUYBvLmXamJy2K (private to him). Levels I to VII are out. Next in it: Level VIII, His Day.
+0. The whole story, ten levels, with casting and build order, is Jonathan's doc: https://claude.ai/artifact/LbUxMpFgqUYBvLmXamJy2K (private to him). Levels I to VIII are out. Next in it: Level IX, The House of Retention.
 1. Hard was softened December 26 (`dmg` 1.5 to 1.35). Test bots now win 4 to 7 of 8 against Dracenstein, and still lose at depth 24.
 2. New enemies and a new boss for the descent. Below depth 12 the Countess's household joins the four common enemies and the brothers.
 
@@ -100,10 +100,15 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 - **Chapter VI is js/city.js** (`CITY`, `V6`, `City`, `Ally`, `makeBigfoot`), with art from tools/build_city.py in atlas6. Songs are borrowed in `tune()` until Jonathan makes its own.
 - `Ally` is SCATMAN at his side. Nothing hurts him, he never blocks the way, and from this chapter on he walks with the Slinger, so later chapters should reuse him.
 - **Chapter VII is js/lagoon.js** (`LAGOON`, `V7`, `Lagoon`, `Gift`, `makeCreature`), with art from tools/build_lagoon.py in atlas7. `Lagoon` runs the tide, swimming, breath, the boat and the undertow. Its songs are borrowed in `tune()` until Jonathan makes its own.
+- **Chapter VIII is js/temple.js** (`TEMPLE`, `V8`, `Temple`, `makeMummie`), with art from tools/build_temple.py in atlas8. It is one level in two places: the temple at sunset, where nothing attacks, and the tombs past `LEVEL.split`. `look.low` and `look.pal2` give the second place its own back wall and colours. After the boss the save gets `dawn:1` and the temple loads again, empty, with no music.
+- At dawn the herd count is 0 until the black cat (Midnight) comes out, then 1. That is the story, not a bug. Later chapters start from one cat.
+- Her tricks: `G.guilt` swaps left and right (js/input.js), `Temple.mute` takes the magic away and `Snd.still()` takes the sound away, `Temple.hold` is the paper wrap, and `Temple.inside()` is true in an open coffin, the only shelter from her whirl.
+- `Snd.air(file, volume)` is a quiet loop under a place (the cats purring, the wind at dawn). Call it every step it is wanted. It ends by itself.
+- Chapter I has no `LEVEL.look`. Check for it before reading from it.
 - `Gift` holds what the dead popes leave behind: the belt (from Chapter VI on), the last breath (from VII on) and the bigger tank (after the tomb in VII).
 - Kittens marked `shy` hide under a cart in Chapters IV to VII and come out when the player lets go of everything.
-- Chapters V, VI and VII load their pictures after the title page (`EXTRA` and `more()` in js/main.js). A test must wait for `!more(5).length&&!more(6).length&&!more(7).length` before it calls `start()`.
+- Chapters V to VIII load their pictures after the title page (`EXTRA` and `more()` in js/main.js). A test must wait for `!more(5).length&&!more(6).length&&!more(7).length&&!more(8).length` before it calls `start()`.
 - One-off recorded sounds go through `Snd.clip(file, volume)`.
-- Save codes: Chapter VI is 16 characters and Chapter VII is 17. Taken lengths are 3, 9, 10, 12, 13, 14, 15, 16 and 17. Never change an old one.
+- Save codes: Chapter VI is 16 characters and Chapter VII is 17 and Chapter VIII is 18. Taken lengths are 3, 9, 10 and 12 to 18. Never change an old one.
 - The Dookmeister's voice is ElevenLabs "Eldrin", `LvmvHEBEmMJBJw9UuhwO`, `eleven_v4`, "[ancient, slow, immensely dignified, a prophet speaking]".
 - A picture sheet at medium quality with no reference picture costs 102 credits and looks as good as high (352).
