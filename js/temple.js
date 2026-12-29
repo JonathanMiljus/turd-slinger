@@ -29,6 +29,7 @@ const V8={
 };
 const paper=(x,y,n=6,v=1)=>{for(let i=0;i<n;i++)part({c:['#f1ece2','#d9d0c2','#fffaf0'][i%3],r:rnd(1.4,3.4),x:x+rnd(-10,10)*v,y:y+rnd(-8,8)*v,vx:rnd(-1.8,1.8)*v,vy:-rnd(.2,2.2)*v,g:.035,life:rnd(30,60)|0,sq:1,vr:rnd(-.2,.2)})};
 const shards8=(x,y,n)=>{for(let i=0;i<n;i++)part({c:['#2f8f8d','#57bcb4','#d2a04a'][i%3],r:rnd(1.2,3),x:x+rnd(-7,7),y:y-rnd(0,24),vx:rnd(-2.4,2.4),vy:-rnd(1,3.6),g:.2,life:rnd(20,40)|0,sq:1});Snd.tap('china')};
+const FORMS=[[-1,190,0],[8,56,0],[2,46,0],[3,22,0],[2,18,0],[4,34,0],[2,16,0],[5,30,0],[2,24,1],[6,30,1],[2,26,1],[4,34,1],[2,18,0],[5,30,0],[2,40,0],[8,60,0],[-1,106,0]]; // Deuce Lee's morning: picture, how long, which way
 const Temple={
   mute:0,hold:0,
   fresh(){const c=[7,6,5,4,3,2,1].map(n=>Save.load(n)).find(Boolean),p=Save.load(7)||Save.load(6)||Save.load(5)||Save.load(4),s=Object.assign(Save.fresh(),{ch:8,spatter:1,gas:1,weight:1,strays:0,ruined:0,heard:0,home:0,mid:0,dawn:0});for(const q of SPELLS)s.xp[q.id]=Math.max(EVOLVE[1],c&&c.xp[q.id]||0);
@@ -64,7 +65,7 @@ const Temple={
   says(k,gap=700,from=V8.play){if(G.cut||Bark.cur||Bark.q.length||G.t-this.told<gap)return false;this.told=G.t;const L=from[k],l=L.length>1?Bark.bag('tem'+k,L):L[0];Bark.say([[l[0],l[1],SAYS[l[0]+'|'+l[1]]]]);return true},
 
   // ---- every tick
-  step(){const p=G.hero,s=G.save;if(this.dusk&&this.dusk<60)this.dusk++;if(p.dead){if(this.mute||G.guilt)this.calm();return}Pass.herd();if(!this.home()){Pass.mother();Pass.loud();Pass.mutter()}if(s.dawn?this.counted:0)Pass.kitten();Ally.step();
+  step(){const p=G.hero,s=G.save;if(this.dusk&&this.dusk<60)this.dusk++;if(p.dead){if(this.mute||G.guilt)this.calm();Ally.land();return}Pass.herd();if(!this.home()){Pass.mother();Pass.loud();Pass.mutter()}if(s.dawn?this.counted:0)Pass.kitten();Ally.step();
     if(G.guilt>0&&!G.cut){G.guilt--;if(G.t%7===0)part({c:'#ff9ec8',r:rnd(1,2.2),x:p.x+rnd(-12,12),y:p.y-rnd(44,60),vy:-.4,life:26});if(!G.guilt){document.body.classList.remove('guilt');float(p.x,p.y-58,'Never mind','#ffd0e4')}}
     if(this.mute>0&&!G.cut&&!--this.mute)Snd.still(0);this.bind();this.fall();
     if(!s.dawn&&!G.arena&&p.x>LEVEL.split*T){const W=LEVEL.marks;if(this.said<W.length&&p.x>W[this.said]*T&&!G.cut&&!Bark.cur&&!Bark.q.length){const l=V8.walls[this.said++][0];this.told=G.t;Snd.tone(58,44,1.2,{type:'sine',v:.2});Bark.say([[l[0],l[1],SAYS[l[0]+'|'+l[1]]]]);if(this.said===2)after(300,()=>this.says('walls',0))}
@@ -87,19 +88,22 @@ const Temple={
     // the people
     const T8=LEVEL.throne;if(on(T8.x*T)){const cut=Show.is('teach')?1:Show.is('pale')?2:0;spr(g,'folk',d?5:cut,T8.x*T+8,T8.y*T+2,{sy:d?1:1+Math.sin(t*.04)*.006})}
     const q=LEVEL.priest;if(!d&&on(q.x*T))spr(g,'folk',Show.is('heart')?13:12,q.x*T+8,q.y*T+1,{sy:1+Math.sin(t*.05)*.01});
-    if(!d){const u=LEVEL.deuce;if(on(u.x*T))spr(g,'folk',Show.is('stance')?7:Show.is('bow')?8:6,u.x*T+8,u.y*T+1,{sy:1+Math.sin(t*.045)*.008,flip:G.hero.x>u.x*T+8});if(Show.is('sworn')){const X=G.hero.x+(G.hero.x>c.x+V-120?-64:64);spr(g,'folk',G.cut.i>17?8:6,X,G.hero.y+1,{flip:X<G.hero.x})}}
+    if(!d){const u=LEVEL.deuce;if(on(u.x*T)){const[i,o]=this.guard(t);spr(g,'deuce',i,u.x*T+8,u.y*T+1,{sy:1+Math.sin(t*.045)*.006,flip:Math.abs(G.hero.x-u.x*T-8)<150?G.hero.x>u.x*T+8:o})}if(Show.is('sworn')){const X=G.hero.x+(G.hero.x>LEVEL.throne.x*T+8?1:-1)*66,a=G.cut.age;spr(g,'deuce',G.cut.lines[G.cut.i][0]==='deuce'?8:(a>>5)&1,X,G.hero.y+1,{flip:X<G.hero.x,sy:1+Math.sin(t*.045)*.006})}}
     if(!d)this.guests(g,on);else this.after(g,on);
     if(G.arena&&LEVEL.coffins)for(const x of LEVEL.coffins){const X=x*T+8,Y=G.arena.y*T+2,f=G.boss,hot=f&&/whirl|world/.test(f.st);spr(g,'tem',7,X,Y,{s:1.04});if(hot)glow(g,X,Y-40,44,'rgba(255,224,138,.9)',.35+Math.sin(t*.25)*.15)}
     for(const r of this.rolls){const k=clamp(r.t/r.warn,0,1);if(r.t<r.warn)shade(g,r.x,r.y,k,16);const y=r.t<r.warn?r.y-300*(1-k*k)-9:r.y-9;g.save();g.translate(r.x,y);g.rotate(r.r+r.t*.2);g.globalAlpha=r.t>r.warn?1-(r.t-r.warn)/22:1;g.fillStyle='#efe9dd';g.beginPath();g.arc(0,0,10,0,7);g.fill();g.strokeStyle='#b9ad9a';g.lineWidth=1.2;for(const w of[7.6,5.2]){g.beginPath();g.arc(0,0,w,0,7);g.stroke()}g.fillStyle='#3a2a22';g.beginPath();g.arc(0,0,3,0,7);g.fill();g.restore();if(r.t<r.warn){g.strokeStyle='rgba(240,234,220,.7)';g.lineWidth=5;g.beginPath();g.moveTo(r.x+8,y);g.quadraticCurveTo(r.x+14+Math.sin(r.t*.3)*6,y-24,r.x+6,y-54);g.stroke()}}
     Pass.draw(g);Ally.draw(g);
     if(this.hold){const p=G.hero;for(let i=0;i<6;i++){g.strokeStyle=i&1?'#d9d0c2':'#f4efe4';g.lineWidth=5.4;g.beginPath();g.moveTo(p.x-11,p.y-5-i*6);g.quadraticCurveTo(p.x,p.y-1-i*6+Math.sin(t*.5+i),p.x+11,p.y-7-i*6);g.stroke()}}},
+  // Deuce Lee. With nobody near he goes through his forms. When somebody comes he folds his arms and waits
+  guard(t){const c=G.cut,me=c&&c.lines[c.i]&&c.lines[c.i][0]==='deuce',br=(t>>5)&1;if(Show.is('stance'))return[(t%90)>70?3:2,0];if(Show.is('bow'))return[8,0];if(Show.is('guard')&&me)return[11,0];if(Show.is('guard')||Math.abs(G.hero.x-LEVEL.deuce.x*T-8)<150)return[br,0];
+    let k=t%780;for(const[i,n,f]of FORMS){if(k<n)return[i<0?br:i,f];k-=n}return[br,0]},
   // everybody who found a place to lie down
   guests(g,on){const t=G.t,H=this.home();for(const n of this.crowd)if(on(n.x,30)&&(H||n.x>LEVEL.deuce.x*T+90)){const a=t+n.o,p=n.p===0&&a%900>760?6:n.p;spr(g,n.s,n.i+p,n.x,n.y+1,{flip:n.f,s:n.k,sy:1+Math.sin(a*.05)*.022})}
     if(!H)return;for(const k in LEVEL.home){const q=LEVEL.home[k],X=q.x*T+8,Y=q.y*T+1-(q.up||0);if(!on(X,40))continue;if(k==='meow'){spr(g,'calico',t%900<520?7:9,X,Y,{flip:true});continue}const C={louis:LOUIS,freddy:FREDDY,abby:ABBY,sansa:SANSA,izzy:IZZY,maple:MAPLE,tom:TOM,jerry:JERRY,muffin:MUFFIN}[k];Cat.draw(g,C,q.p==='sleep'?'sleep':(t+q.x*40)%520>380?'own':'sit',X,Y,{flip:!!q.f,sy:1+Math.sin((t+q.x*9)*.06)*.02})}},
   // and nobody
   after(g,on){const t=G.t,m=LEVEL.master,u=LEVEL.deuce2,p=G.hero;for(const[x,y,f]of LEVEL.dead)if(on(x*T))spr(g,'folk',17,x*T+8,y*T+3,{flip:!!f});
     if(on(m.x*T)){spr(g,'folk',Show.is('closed')||this.fly||G.cut&&G.cut.lines===V8.razor?4:3,m.x*T+8,m.y*T+3,{sy:this.fly?1:1+Math.sin(t*.03)*.008})}
-    if(on(u.x*T)){const c=G.save.cats&1,k=G.items.find(q=>q.i===0&&q.k==='cat'),a=k?clamp((k.calm||0)/HOLD,0,1):0;if(!c&&(this.counted||Show.is('peek')))spr(g,'cats8',a>.5||k&&k.come?0:6,k&&k.come?k.x:u.x*T+22+a*8,u.y*T+1,{flip:true,s:1.02});spr(g,'folk',!this.counted&&!G.cut?10:9,u.x*T+8,u.y*T+1,{flip:p.x>u.x*T+8,sy:1+Math.sin(t*.05)*.012})}
+    if(on(u.x*T)){const c=G.save.cats&1,k=G.items.find(q=>q.i===0&&q.k==='cat'),a=k?clamp((k.calm||0)/HOLD,0,1):0;if(!c&&(this.counted||Show.is('peek')))spr(g,'cats8',a>.5||k&&k.come?0:6,k&&k.come?k.x:u.x*T+22+a*8,u.y*T+1,{flip:true,s:1.02});const near=Math.abs(p.x-u.x*T-8)<150,l=G.cut&&G.cut.lines===V8.count&&G.cut.lines[G.cut.i];spr(g,'deuce',l?l[0]!=='deuce'?14:G.cut.i>1?15:14:this.counted?t%640>560?15:14:near?13:12,u.x*T+8,u.y*T+1,{flip:p.x>u.x*T+8,sy:1+Math.sin(t*.05)*.01})}
     if(this.fly){const a=t*.05,X=p.x+26+Math.cos(a)*18,Y=p.y-34+Math.sin(a*2.3)*9;this.fly++;const land=this.fly>150;spr(g,'fx',12+(land?0:(t>>1)%2),land?m.x*T-12:X,land?m.y*T-30:Y,{mid:1,s:1.2})}},
   over(g){Pass.curtain(g);const V=G.view,c=G.cut;if(this.mute>0){g.fillStyle='rgba(24,20,40,.34)';g.fillRect(0,0,V,VH)}
     const f=G.boss;if(f&&f.st==='world'){g.fillStyle=`rgba(12,4,16,${Math.min(.5,f.t*.012)})`;g.fillRect(0,0,V,VH)}
@@ -141,14 +145,14 @@ function makeMummie(x,y){const A=G.arena,floor=y,L=Temple,f={k:'mummie',name:'MU
       // she has noticed that he brought somebody
       case'corner':if(a===8){Bark.clear();L.told=G.t;Bark.say(V8.boss.corner.map(l=>[l[0],l[1],SAYS[l[0]+'|'+l[1]]]))}if(a===120){Ally.st='corner';Ally.t=0}if(a>170){f.harmless=0;after(420,()=>{if(G.boss===f&&Ally.st==='corner')L.says('here',200)});next()}return;
       // I Brought You Into This World, and she finishes the sentence
-      case'world':{f.harmless=1;const cx=(A.x0+A.x1+1)/2*T;f.x+=clamp(cx-f.x,-3,3);f.y+=((floor-34+Math.sin(a*.05)*5)-f.y)*.06;if(a===6){Bark.clear();L.told=-9e3;line('world')}if(a===170){L.told=-9e3;L.says('more',0)}if(a>40&&a<262&&a%Math.round(17*k)===0)L.roll(a%34<17?clamp(p.x+p.vx*20,A.x0*T+16,A.x1*T):rnd(A.x0*T+20,A.x1*T),48);
+      case'world':{f.harmless=1;const cx=(A.x0+A.x1+1)/2*T;f.x+=clamp(cx-f.x,-3,3);f.y+=((floor-36+Math.sin(a*.07)*9)-f.y)*.08;if(a===6){Bark.clear();L.told=-9e3;line('world')}if(a===170){L.told=-9e3;L.says('more',0)}if(a>40&&a<262&&a%Math.round(17*k)===0)L.roll(a%34<17?clamp(p.x+p.vx*20,A.x0*T+16,A.x1*T):rnd(A.x0*T+20,A.x1*T),48);
           if(a===270){UI.say('Get into a coffin.');L.told=-9e3;line('out')}if(a>270&&a<396&&a%3===0)paper(cx+rnd(-260,260),floor-rnd(0,150),2,1.4);if(a===396){G.shake=20;Snd.play('boom');Snd.play('roar');freeze(10);if(!L.inside())hurtHero(34,f.x);for(let i=0;i<60;i++)paper(rnd(A.x0*T,A.x1*T),floor-rnd(0,130),1,1.6)}if(a>396)f.y+=(floor-f.y)*.12;if(a>440){f.y=floor;f.harmless=0;f.open=1.9;go('spent')}return}
       case'spent':if(a>230){f.open=0;f.phase=2;go('stand')}return;
       case'sick':if(a%18===0)gas(f.x+f.face*12,f.y-60,.7);if(a>104&&!f.foul||a>180)go('stand');return;
     }};
   f.draw=g=>{const a=f.t,k=q(),t=G.t;let i={stand:a%200>150?1:0,rest:0,glide:2+(a>>4)%2,lash:a<32*k?9:8,guilt:a<44*k?5:4,face:a<38*k?9:3,bind:7,fine:6,huff:11,whirl:a<54*k?7:12+(a>>2)%2,dizzy:15,corner:4,world:14,spent:15,sick:11,sit:16}[f.st];
     if(f.st==='sit')i=G.cut&&G.cut.show==='tuck'?17:G.cut||a>90?16:15;if(Show.is('martyr'))i=5;if(f.st==='lash'&&a<32*k)i=0;if(f.st==='fine'&&f.hush)i=10;
-    const tell=/lash|face|whirl/.test(f.st)&&a<34*k,o={flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.5)':tell&&t%8<4?'rgba(255,60,60,.3)':null,soil:f.st==='sit'?0:f.soil/f.soilMax,sy:1+Math.sin(t*.05)*.008},x=f.x+(tell?Math.sin(t*1.7)*1.2:0),y=f.y+2+(f.st==='glide'?Math.sin(t*.12)*1.4:0);
+    const tell=/lash|face|whirl/.test(f.st)&&a<34*k,o={flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.5)':tell&&t%8<4?'rgba(255,60,60,.3)':null,soil:f.st==='sit'?0:f.soil/f.soilMax,sy:1+Math.sin(t*(f.st==='world'?.16:.05))*(f.st==='world'?.022:.008),rot:f.st==='world'?Math.sin(t*.045)*.035:0},x=f.x+(tell?Math.sin(t*1.7)*1.2:0),y=f.y+2+(f.st==='glide'?Math.sin(t*.12)*1.4:0);
     if(f.ring){g.save();g.strokeStyle='rgba(255,150,200,.8)';g.lineWidth=5;g.globalAlpha=.75;g.beginPath();g.ellipse(f.x,f.y-60,f.ring,f.ring/.9,0,0,7);g.stroke();g.lineWidth=13;g.globalAlpha=.22;g.stroke();g.restore()}
     if(f.st==='whirl'&&a>=54*k){for(let j=0;j<7;j++){const w=26+j*7,yy=f.y-4-j*17;g.strokeStyle=j&1?'rgba(217,208,194,.85)':'rgba(246,241,230,.9)';g.lineWidth=7;g.beginPath();g.ellipse(f.x+Math.sin(t*.22+j)*5,yy,w,6,0,t*.32+j,t*.32+j+4.2);g.stroke()}}
     if(f.st==='world'){const cl=clamp((a-270)/126,0,1);glow(g,f.x,f.y-60,110,'rgba(255,120,60,.8)',.4+cl*.4)}

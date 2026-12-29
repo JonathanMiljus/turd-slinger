@@ -104,6 +104,9 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 - At dawn the herd count is 0 until the black cat (Midnight) comes out, then 1. That is the story, not a bug. Later chapters start from one cat.
 - Her tricks: `G.guilt` swaps left and right (js/input.js), `Temple.mute` takes the magic away and `Snd.still()` takes the sound away, `Temple.hold` is the paper wrap, and `Temple.inside()` is true in an open coffin, the only shelter from her whirl.
 - `Snd.air(file, volume)` is a quiet loop under a place (the cats purring, the wind at dawn). Call it every step it is wanted. It ends by itself.
+- SCATMAN (`Ally` in js/city.js) falls like anybody else: `land()` is his gravity and `under()` says whether there is a floor. He used to hang in the air when the player stopped after a jump. `python3 tools/check_air.py` fails if he does it again. Run it after any change to him or to `Pass.herd()`.
+- Deuce Lee has his own sheet (`deuce` in atlas8), drawn from Jonathan's painting. `FORMS` in js/temple.js is the order of his kung fu when nobody is near.
+- A reference picture triples the price of an ElevenLabs image (102 becomes about 330). Use `estimate_only` first.
 - Chapter I has no `LEVEL.look`. Check for it before reading from it.
 - `Gift` holds what the dead popes leave behind: the belt (from Chapter VI on), the last breath (from VII on) and the bigger tank (after the tomb in VII).
 - Kittens marked `shy` hide under a cart in Chapters IV to VII and come out when the player lets go of everything.

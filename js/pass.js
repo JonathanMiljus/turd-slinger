@@ -68,7 +68,7 @@ const Pass={
   // ---- the line behind him. The first one is Mr. Meow Meow. No harm can come to any of them.
   herd(){const p=G.hero,L=this.trail,l=L[L.length-1];if(!l||Math.hypot(p.x-l[0],p.y-l[1])>2.4){L.push([p.x,p.y]);this.moved=G.t;if(L.length>190)L.shift()}
     const on=G.t-this.moved<8;this.line.forEach((f,i)=>{f.t++;const q=L[L.length-1-(9+i*8)];let vx=0;
-      if(on&&q){const dx=q[0]-f.x,dy=q[1]-f.y;vx=dx*.22;f.x+=vx;f.y+=dy*.3}else{const j=Math.floor((f.y+1)/T),t=tile(Math.floor(f.x/T),j);if(!(hard(t)||t===2||t===4||t===5)&&f.y<LH*T)f.y+=3.4;else if(f.y>j*T)f.y=j*T}
+      if(on&&q){const dx=q[0]-f.x,dy=q[1]-f.y;vx=dx*.22;f.x+=vx;f.y+=dy*.3}else{const j=Math.floor((f.y+1)/T),t=tile(Math.floor(f.x/T),j);if((t===4||t===5)&&p.ground&&!p.dead){f.x+=(p.x-f.x)*.1;f.y+=(p.y-6-f.y)*.16}else if(!(hard(t)||t===2||t===4||t===5||G.movers.some(m=>Math.abs(f.x-m.x)<m.w/2&&Math.abs(f.y-m.y)<4))&&f.y<LH*T)f.y+=3.4;else if(f.y>j*T)f.y=j*T}
       const v=Math.abs(vx);if(v>.25){f.face=sgn(vx);f.a+=Math.min(v,3)/26*6;f.go=10;f.t=i*53}else if(f.go)f.go--})},
   // every half minute or so, for no reason, Abby
   loud(){if(this.yell>0)this.yell--;if(G.cut||G.arena||Bark.cur||Snd.vo||this.wash>0||G.t<(this.next??900))return;this.next=G.t+1500+Math.random()*900;Snd.meow('abby',.75);this.yell=170},

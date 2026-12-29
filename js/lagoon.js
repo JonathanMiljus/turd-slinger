@@ -44,7 +44,7 @@ const Lagoon={
   says(k,gap=700,from=V7.play){if(G.cut||Bark.cur||Bark.q.length||G.t-this.told<gap)return;this.told=G.t;const L=from[k],l=L.length>1?Bark.bag('lag'+k,L):L[0];Bark.say([[l[0],l[1],SAYS[l[0]+'|'+l[1]]]])},
 
   // ---- every tick
-  step(){const p=G.hero;this.level();if(p.dead){this.dry();return}Pass.herd();Pass.mother();Pass.loud();Pass.mutter();Pass.kitten();Ally.step();this.swim();this.ferry();this.afloat();this.surge();this.drown();City.tail.call(this);if(Show.is('clear'))this.clear=Math.min(1,this.clear+.012)},
+  step(){const p=G.hero;this.level();if(p.dead){this.dry();Ally.land();return}Pass.herd();Pass.mother();Pass.loud();Pass.mutter();Pass.kitten();Ally.step();this.swim();this.ferry();this.afloat();this.surge();this.drown();City.tail.call(this);if(Show.is('clear'))this.clear=Math.min(1,this.clear+.012)},
   // ---- the water. A pool is {x0,x1,bot,lo,hi} in tiles: lo and hi are where its surface goes. The square has one of its own, which the gatekeeper moves.
   level(){this.flood+=clamp(this.want-this.flood,-.011,.011);const k=clamp(.5+.95*Math.sin(G.t*.0068),0,1);this.k=k;for(const q of LEVEL.pools||[])q.y=(q.lo+(q.hi-q.lo)*k)*T;const a=LEVEL.arenas.deep;if(a)this.sq={x0:a.x0,x1:a.x1,bot:a.y,y:a.y*T-3-this.flood*88};for(const m of G.movers)if(m.raft)m.y=Math.min(a.y*T,this.sq.y-2+Math.sin(G.t*.05+m.x)*1.2)},
   at(x,y){const i=x/T;if(this.sq&&this.flood>.03&&i>=this.sq.x0&&i<this.sq.x1+1)return this.sq.y;const q=(LEVEL.pools||[]).find(q=>i>=q.x0&&i<q.x1+1&&y<=q.bot*T+4);return q&&q.y!=null?q.y:null},

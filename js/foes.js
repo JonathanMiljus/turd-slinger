@@ -81,7 +81,7 @@ const AI={
     if(f.st==='wind'){f.vx=0;if(f.t<24)f.face=sgn(p.x-f.x);if(f.t===30){Snd.play('throw');f.vx=f.face*2.2}if(f.t>=30&&f.t<40){const d=(p.x-f.x)*f.face;if(d>0&&d<84&&p.y>f.y-28&&p.y-p.h<f.y-28)hurtHero(13,f.x)}if(f.t>66){f.st='walk';f.t=0}return}
     f.face=sgn(p.x-f.x);const d=Math.abs(p.x-f.x);let v=d>74?f.face*.66:d<44?-f.face*.5:0;if(v){const s=f.face;f.face=sgn(v);if(f.ground&&edgeAhead(f))v=0;f.face=s}f.vx+=clamp(v-f.vx,-.1,.1);if(f.t>62&&near(f,p,96,46)&&!f.foul){f.st='wind';f.t=0}},
   // she only wants to see how big he has got
-  aunt(f,p){if(f.st==='wait'){f.vx=f.vy=0;if(near(f,p,190,130)){f.st='fly';f.t=0}return}
+  aunt(f,p){if(f.st==='wait'){f.ax??=f.x;f.vx=Math.cos(f.t*.021+f.hx)*.42;f.vy=Math.cos(f.t*.047+f.hx)*.36;f.face=sgn(f.vx)||1;if(near(f,p,190,130)){f.st='fly';f.t=0}return}
     if(f.st==='coil'){f.vx*=.86;f.vy*=.86;if(f.t<16)f.face=sgn(p.x-f.x);if(f.t>26){f.st='lunge';f.t=0;const d=Math.hypot(p.x-f.x,p.y-6-f.y)||1;f.vx=(p.x-f.x)/d*3.3;f.vy=(p.y-6-f.y)/d*3.3;Snd.play('throw')}return}
     if(f.st==='lunge'){f.vx*=.97;f.vy*=.97;if(f.t>30){f.st='fly';f.t=0}return}
     f.face=sgn(p.x-f.x);if(f.foul){f.vx*=.9;f.vy=f.vy*.9+.02;return}const tx=p.x-f.face*62,ty=p.y-12+Math.sin(f.t*.06+f.hx)*12;f.vx=clamp(f.vx+clamp((tx-f.x)*.004,-.07,.07),-1.4,1.4);f.vy=clamp(f.vy+clamp((ty-f.y)*.006,-.08,.08),-1.1,1.1);if(f.t>84&&near(f,p,104,70)){f.st='coil';f.t=0}},
