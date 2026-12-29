@@ -27,7 +27,7 @@ try:
      q=m[1]<.004
      if q and s is None: s=m
      if not q and s is not None:
-      if m[0]-s[0]>(1.5 if s[2] else 2.4): holes.append((s,m)) # the breath after a boss falls is on purpose
+      if m[0]-s[0]>1.5: holes.append((s,m))
       s=None
     if s is not None and M[-1][0]-s[0]>1.5: holes.append((s,M[-1]))
     print(f'CHAPTER {ch}: started at {t0:.0f}s, songs',' > '.join(dict.fromkeys(m[3] for m in M if m[3])),'| ok' if not holes else '','| ended in',M[-1][4])

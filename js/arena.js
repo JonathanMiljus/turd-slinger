@@ -28,8 +28,8 @@ const Arena={
   reset(){Pass.reset();this.rips=[];this.next=G.t+500;this.rat=0;this.warp=0;this.ride=0},
   check(){const s=G.save,p=G.hero;if(p.ground)for(let i=0;i<2;i++){const c=LEVEL.camps[i];if(s.night===i+1&&Math.abs(p.x-c.x*T)<40&&Math.abs(p.y-c.y*T)<30){p.vx=0;UI.talk(i?V5.three:V5.two,()=>{s.night=i+2;Save.write()});return true}}},
   boss(A){Story.enter(A);if(G.save.night<3)G.save.night=3;const f=makeWherewolf((A.x1-7)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);this.rips=[];this.rattle();UI.talk(V5.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);Snd.music(tune('boss'))})},
-  down(){const s=G.save;s.ruined++;G.bolts.length=0;this.rips=[];UI.boss(null);Snd.music(null);Bark.clear();G.hero.inv=9999;for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);
-    after(64,()=>Snd.music(tune('stage')));after(120,()=>{UI.talk(V5.end,()=>{s.done=1;s.night=0;Save.write();Snd.play('bell');G.hero.kneel=9999;after(90,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V5.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
+  down(){const s=G.save;s.ruined++;G.bolts.length=0;this.rips=[];UI.boss(null);Snd.music(tune('stage'));Bark.clear();G.hero.inv=9999;for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);
+    after(120,()=>{UI.talk(V5.end,()=>{s.done=1;s.night=0;Save.write();Snd.play('bell');G.hero.kneel=9999;after(90,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V5.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
 
   // ---- every tick
   step(){const p=G.hero;if(p.dead)return;Pass.herd();Pass.mother();Pass.loud();Pass.mutter();Pass.kitten();this.through();this.prowl();this.ripStep();if(Show.is('rider'))this.ride++;else if(!G.cut)this.ride=0;

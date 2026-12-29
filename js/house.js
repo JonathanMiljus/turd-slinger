@@ -70,9 +70,9 @@ const House={
       if(f&&o.x>f.x-22){o.gone=1;Snd.play('gulp');harm(f,o.hot?64:8,0,0,true);if(o.hot){G.shake=Math.max(G.shake,6);gas(f.x-10,f.y-46,1)}}if(o.t>420)o.gone=1}this.things=this.things.filter(o=>!o.gone)},
 
   boss(A){Story.enter(A);const f=makeConstip((A.x1-3)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V9.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);Snd.music(tune('boss'))})},
-  down(){const s=G.save,f=G.boss,A=LEVEL.arenas.deep;s.ruined++;G.bolts.length=0;G.shots.length=0;this.still=0;this.things=[];this.drops=[];G.hero.held=false;UI.boss(null);Snd.music(null);Bark.clear();G.hero.inv=9999;Ally.st='walk';for(const q of G.foes)if(!q.boss&&!q.dead)killFoe(q);
+  down(){const s=G.save,f=G.boss,A=LEVEL.arenas.deep;s.ruined++;G.bolts.length=0;G.shots.length=0;this.still=0;this.things=[];this.drops=[];G.hero.held=false;UI.boss(null);Snd.music('omen');Bark.clear();G.hero.inv=9999;Ally.st='walk';for(const q of G.foes)if(!q.boss&&!q.dead)killFoe(q);
     const x=clamp(f.x,(A.x0+12)*T,(A.x1-15)*T);this.end={x,t:0,f};
-    after(64,()=>Snd.music('omen'));after(130,()=>{const p=G.hero;p.face=1;UI.talk(V9.knees,()=>{s.done=1;Save.write();G.hero.kneel=0;this.dusk=1;after(100,()=>{Snd.music('victory');UI.results()})})})},
+    after(130,()=>{const p=G.hero;p.face=1;UI.talk(V9.knees,()=>{s.done=1;Save.write();G.hero.kneel=0;this.dusk=1;after(100,()=>{Snd.music('victory');UI.results()})})})},
 
   // ---- the picture
   tear(g,q,i){const X=q.x*T+8,Y=q.y*T,near=G.near===i;glow(g,X,Y-40,70,'rgba(140,255,80,.8)',(near?.7:.42)+Math.sin(G.t*.09)*.08);spr(g,'ring',2+(G.t>>4)%2,X,Y+4,{});if(G.t%16===0)gas(X+rnd(-8,8),Y-rnd(10,50),.4);if(!i)spr(g,'wolf',Show.is('wolf')&&G.cut.i>2?15:16,X+66,Y+2,{sy:1+Math.sin(G.t*.05)*.012})},

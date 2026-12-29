@@ -45,8 +45,8 @@ const MUSIC={
   descent:{file:'descent.mp3',vol:.62,start:.5921,end:128.1801},   // Suno TS_05_Descent_Stage. Chapter II only
   descentboss:{file:'descentboss.mp3',vol:.62,start:10.9018,end:88.1745}, // Suno TS_06_Descent_Boss. Chapter II only
   vespers:{file:'vespers.mp3',vol:.66,start:28.5954,end:139.9010}, // Suno TS_04_Vespers_Stage: gothic harpsichord metal. Chapter III only
-  bubastis:{file:'title.mp3',vol:.62},                             // the title theme, softer: the gentlest song there is, until Jonathan makes one for the temple
-  mourn:{file:'title.mp3',vol:.3},                                 // the same, hardly there: the morning after, in the empty temple
+  bubastis:{file:'title.mp3',vol:.62,start:.05,end:46.2},                             // the title theme, softer: the gentlest song there is, until Jonathan makes one for the temple
+  mourn:{file:'title.mp3',vol:.34,start:.05,end:46.2},                                 // the same, hardly there: the morning after, in the empty temple
   inferno:{file:'inferno.mp3',vol:.6,start:24.4042,end:144.4591},               // Jonathan's "Per me si va ne la città dolente" (Suno, July 2025), the gate of Dante's Hell. The longer take: the House of Retention
   constipator:{file:'constipator.mp3',vol:.64,start:1.8344,end:182.5172},      // the same words, his remastered take: the Constipator
   victory:{file:'victory.mp3',vol:.7,once:true,then:'bubastis'},
