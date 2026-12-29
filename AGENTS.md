@@ -86,7 +86,7 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 - Chapter I sprites: put raw sheets in a folder and run `python3 tools/build_assets.py RAW_DIR`. Grids and sizes are at the top of that file.
 
 ## Backlog
-0. The whole story, ten levels, with casting and build order, is Jonathan's doc: https://claude.ai/artifact/LbUxMpFgqUYBvLmXamJy2K (private to him). Levels I to VIII are out. Next in it: Level IX, The House of Retention.
+0. The whole story, ten levels, with casting and build order, is Jonathan's doc: https://claude.ai/artifact/LbUxMpFgqUYBvLmXamJy2K (private to him). Levels I to IX are out. Next in it: Level X, the last one, which goes back beneath the aqueduct.
 1. Hard was softened December 26 (`dmg` 1.5 to 1.35). Test bots now win 4 to 7 of 8 against Dracenstein, and still lose at depth 24.
 2. New enemies and a new boss for the descent. Below depth 12 the Countess's household joins the four common enemies and the brothers.
 
@@ -110,8 +110,13 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 - Chapter I has no `LEVEL.look`. Check for it before reading from it.
 - `Gift` holds what the dead popes leave behind: the belt (from Chapter VI on), the last breath (from VII on) and the bigger tank (after the tomb in VII).
 - Kittens marked `shy` hide under a cart in Chapters IV to VII and come out when the player lets go of everything.
-- Chapters V to VIII load their pictures after the title page (`EXTRA` and `more()` in js/main.js). A test must wait for `!more(5).length&&!more(6).length&&!more(7).length&&!more(8).length` before it calls `start()`.
+- **Chapter IX is js/house.js** (`HOUSE`, `V9`, `House`, `makeConstip`), with art from tools/build_house.py in atlas9. The hall is above `LEVEL.split`, the cellar of jars below it. Everything in it takes what it is given until it cannot: `House.fed()` counts what lands in a box, `House.feed()` fills a door. Sealed doors are `LEVEL.holds` (gate tiles that are not drawn as bars), closets with cats in them are `LEVEL.closets`, jars are `LEVEL.jars`. New pieces for the digger end in 9 (js/descent.js). It has no outhouses: `House.tear()` is drawn at each save point.
+- The Constipator's bar fills instead of emptying (`f.fills`). He heals when nobody hits him. At 32 percent he gets up (`V9.hesit`), and at the brim only a super attack finishes him, or twelve seconds of patience. SCATMAN and Midnight walk along; nobody else does, because Frankula and Dracenstein have the thousand cats.
+- The Stopper sets `G.hero.cork`: the chosen spell stays in, then `G.hero.big` makes the next one three times as strong.
+- The Constipator has two speaker names: `voice` ("A voice") before he is seen, `constip` after. One recording serves both, see the end of js/house.js.
+- After the ending the save keeps `herd`, the number of cats from Chapter VIII, for Level X.
+- Chapters V to IX load their pictures after the title page (`EXTRA` and `more()` in js/main.js). A test must wait for `!more(5).length&&` ... `&&!more(9).length` before it calls `start()`.
 - One-off recorded sounds go through `Snd.clip(file, volume)`.
-- Save codes: Chapter VI is 16 characters and Chapter VII is 17 and Chapter VIII is 18. Taken lengths are 3, 9, 10 and 12 to 18. Never change an old one.
+- Save codes: Chapter VI is 16 characters and Chapter VII is 17 and Chapter VIII is 18 and Chapter IX is 19. Taken lengths are 3, 9, 10 and 12 to 19. Never change an old one.
 - The Dookmeister's voice is ElevenLabs "Eldrin", `LvmvHEBEmMJBJw9UuhwO`, `eleven_v4`, "[ancient, slow, immensely dignified, a prophet speaking]".
 - A picture sheet at medium quality with no reference picture costs 102 credits and looks as good as high (352).

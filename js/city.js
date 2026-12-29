@@ -81,7 +81,7 @@ const Ally={
     if(this.st==='cut'){this.y+=(this.base-this.y)*.4;if(this.t===9){Snd.play('throw');for(const f of G.foes)if(!f.dead&&!f.ghost&&!f.boss&&(f.x-this.x)*this.face>-16&&(f.x-this.x)*this.face<62&&Math.abs(f.y-this.y)<44)harm(f,16,12,this.face)}if(this.t>30){this.st='walk';this.cd=95}return}
     if(this.st==='cast'){this.land();if(this.t===18&&this.mark){this.fire.push({x:this.x+this.face*14,y:this.y-46,t:0,f:this.mark});Snd.play('orb')}if(this.t>44){this.st='walk';this.cd=230}return}
     if(!G.cut&&!this.cd&&this.stood){const b=G.boss;if(b&&!b.ghost&&b.hp>0&&b.st!=='asleep'){this.mark=b;this.face=sgn(b.x-this.x);this.st='cast';this.t=0;return}
-      const fl=this.floor(this.x,this.y),f=fl!=null&&G.foes.find(f=>!f.dead&&!f.ghost&&!f.boss&&!f.fly&&f.st!=='wait'&&Math.abs(f.x-this.x)<150&&Math.abs(f.y-fl)<26);if(f){this.base=fl;this.mark=f;this.st='go';this.t=0;if(Math.random()<.35)(LEVEL.temple?Temple:LEVEL.lag?Lagoon:City).says('near',1300);return}}
+      const fl=this.floor(this.x,this.y),f=fl!=null&&G.foes.find(f=>!f.dead&&!f.ghost&&!f.boss&&!f.fly&&f.st!=='wait'&&Math.abs(f.x-this.x)<150&&Math.abs(f.y-fl)<26);if(f){this.base=fl;this.mark=f;this.st='go';this.t=0;if(Math.random()<.35)(LEVEL.house?House:LEVEL.temple?Temple:LEVEL.lag?Lagoon:City).says('near',1300);return}}
     // otherwise he keeps to the path his friend has just walked
     const L=Pass.trail,go=G.t-Pass.moved<8;let n=L.length-10;while(n>0&&n>L.length-70&&Math.hypot(L[n][0]-p.x,L[n][1]-p.y)<44)n--;n=Math.max(0,n);
     // his friend has stopped: he comes to the last place on the path with a floor under it, and never waits in the air

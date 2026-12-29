@@ -1,9 +1,9 @@
-"""Who hangs in the air? Walks Levels V to VIII with a jumpy bot that often stops, and lists everybody who stays off the ground without moving.
+"""Who hangs in the air? Walks Levels V to IX with a jumpy bot that often stops, and lists everybody who stays off the ground without moving.
 Fliers and swimmers are listed too: read the names. SCATMAN must never be in the list. Run: python3 tools/check_air.py [levels]"""
 import subprocess,sys,time,os
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen([sys.executable,'-m','http.server','8366','-d',os.path.dirname(os.path.dirname(os.path.abspath(__file__)))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.7)
-J="""([ch,mins])=>{const A={5:()=>Arena.fresh(),6:()=>City.fresh(),7:()=>Lagoon.fresh(),8:()=>Temple.fresh()};G.manual=1;
+J="""([ch,mins])=>{const A={5:()=>Arena.fresh(),6:()=>City.fresh(),7:()=>Lagoon.fresh(),8:()=>Temple.fresh(),9:()=>House.fresh()};G.manual=1;
  const sup=(x,y)=>{if(G.movers.some(m=>Math.abs(x-m.x)<m.w/2+8&&Math.abs(y-m.y)<8))return true;for(let d=-6;d<=9;d+=3)for(const u of[-8,0,8]){const t=tile(Math.floor((x+u)/16),Math.floor((y+d)/16));if(hard(t)||t===2)return true}return false};
  const S={},out={};const see=(n,x,y,o)=>{const q=S[n]||(S[n]={y,k:0});if(Math.abs(q.y-y)<.6&&!sup(x,y)&&!(o&&o.water)){q.k++;if(q.k>20){const w=out[n]||(out[n]={ticks:0,ex:[]});w.ticks++;if(w.ex.length<4&&q.k===21)w.ex.push([Math.round(x/16),(y/16).toFixed(1),o&&o.st,G.t])}}else q.k=0;q.y=y};
  let R=7;const r=()=>(R=(R*16807)%2147483647)/2147483647;Bark.say=()=>{};
@@ -18,9 +18,9 @@ J="""([ch,mins])=>{const A={5:()=>Arena.fresh(),6:()=>City.fresh(),7:()=>Lagoon.
  return [out,t,Math.round(G.hero.x/16),!!G.boss]}"""
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:8366/');g.wait_for_selector('#loading.ready',timeout=60000);g.click('#loading');g.wait_for_selector('#loading',state='hidden');g.wait_for_function('!more(5).length&&!more(6).length&&!more(7).length&&!more(8).length')
+  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:8366/');g.wait_for_selector('#loading.ready',timeout=60000);g.click('#loading');g.wait_for_selector('#loading',state='hidden');g.wait_for_function('!more(5).length&&!more(6).length&&!more(7).length&&!more(8).length&&!more(9).length')
   bad=0
-  for ch in map(int,sys.argv[1:] or [5,6,7,8]):
+  for ch in map(int,sys.argv[1:] or [5,6,7,8,9]):
    r=g.evaluate(J,[ch,3]);print('== chapter',ch,r[1:]);[print('  ',k,v) for k,v in r[0].items()];bad+=sum(k.startswith('SCATMAN') for k in r[0])
   print('BAD: SCATMAN hangs in the air' if bad else 'ok, SCATMAN always lands');bad and sys.exit(1)
 finally: srv.kill()

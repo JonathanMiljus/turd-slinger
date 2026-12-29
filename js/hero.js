@@ -54,6 +54,7 @@ const onLedge=p=>{const j=Math.floor((p.y+1)/T);let l=0;for(const i of[Math.floo
 const sees=(x,y,tx,ty)=>{const d=Math.hypot(tx-x,ty-y),n=Math.ceil(d/9);for(let i=1;i<n;i++)if(solidAt(x+(tx-x)*i/n,y+(ty-y)*i/n))return false;return true};
 function sling(ix,iy,s){const p=G.hero;
   if(LEVEL.temple&&Temple.mute>0){p.cool=20;p.castCool=20;p.cast=8;part({c:'rgba(190,190,205,.5)',r:2,x:p.x+p.face*16,y:p.y-30,vx:p.face*.5,vy:-.3,life:20,puff:1});return} // she is not speaking to him, and neither is anything else
+  if(p.cork>0&&s.cost){p.castCool=20;p.cast=6;Snd.tone(150,90,.09,{type:'square',v:.1});if(!p.warn||G.t-p.warn>40){p.warn=G.t;float(p.x,p.y-56,'STOPPED','#e0a060')}return} // see the Stopper in js/foes.js
   if(p.bile<s.cost){p.castCool=22;Snd.fart('s',.22,1.5);if(!p.warn||G.t-p.warn>60){p.warn=G.t;float(p.x,p.y-56,'Not enough bile','#c8ff7a')}return} // dry: a small sad one
   Ledger.sling({sling:1+form(s.id),spatter:5+2*form(s.id),weight:60}[s.id]);p.bile-=s.cost;p.act=s.id;p.cool=Math.min(s.every,16);if(s.cost)p.castCool=s.every;p.cast=16;
   let ax=Math.abs(ix)>.3?sgn(ix):0,ay=iy<-.45?-1:(iy>.45&&!p.ground?1:0);if(!ax&&!ay)ax=p.face;if(ay&&Math.abs(ix)<.42)ax=0;
@@ -61,10 +62,11 @@ function sling(ix,iy,s){const p=G.hero;
   // gentle aim help
   let best=9,ba=null;for(const f of G.foes){if(f.dead||f.ghost)continue;const ex=f.x-ox,ey=f.y-f.h*.55-oy,d=Math.hypot(ex,ey);if(d>265)continue;const a=Math.abs(Math.atan2(dx*ey-dy*ex,dx*ex+dy*ey)),c=a+d/900;if(a<.42&&c<best&&sees(ox,oy,ox+ex,oy+ey)){best=c;ba=[ex/d,ey/d]}}
   if(ba&&s.id!=='weight'){dx=ba[0];dy=ba[1]}
-  const lv=form(s.id);
+  const lv=form(s.id),had=G.shots.length;
   if(s.id==='sling'){const a0=Math.atan2(dy,dx);for(const o of[[0],[-.075,.075],[0,-.13,.13]][lv]){const a=a0+o;G.shots.push({k:'sling',lv,x:ox,y:oy,vx:Math.cos(a)*7.2+p.vx*.25,vy:Math.sin(a)*7.2,g:lv>1?.01:.035,r:6+lv*2,dmg:lv?3:4,soil:lv?7:9,life:70,s:1+lv*.12,pierce:lv>1?1:0,home:lv>1})}Snd.play('sling');G.puff=(G.puff||0)+1;Snd.fart('s',G.puff%3?.34:.6)}
   if(s.id==='spatter'){for(let i=-2-lv;i<=2+lv;i++){const a=Math.atan2(dy,dx)+i*(.15-lv*.012),v=rnd(5,6.6+lv*.5);G.shots.push({k:'spatter',lv,x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.6,g:.17,r:5,dmg:4,soil:15,life:46,s:.65})}Snd.play('spatter');Snd.fart('w',.72);p.vx-=p.face*.8}
   if(s.id==='weight'){G.shots.push({k:'weight',lv,x:ox,y:oy,vx:dx*4.6+p.vx*.3,vy:dy*5.4-(dy<0?1.5:1.7),g:.15,r:11,dmg:30,soil:36,life:130});Snd.play('weight');Snd.fart('h',.9);p.vx-=p.face*1.6;G.shake=Math.max(G.shake,3)}
+  if(p.big&&s.cost){p.big=0;for(const b of G.shots.slice(had)){b.dmg*=3;b.soil*=2;b.r*=1.7;b.s=(b.s||1)*1.8;b.vx*=1.15}G.shake=Math.max(G.shake,12);Snd.play('boom');Snd.fart('h',1,.6);float(p.x,p.y-60,'THREE HUNDRED YEARS','#ffe08a')}
   part({sheet:'fx',i:7,x:ox,y:oy,life:12,s:s.id==='weight'?1.1:.62,mid:1,fade:1,add:1,vr:.12});part({sheet:'fx',i:4,x:ox+dx*8,y:oy+dy*8,life:7,s:1.05,rot:rnd(0,6),mid:1});
   for(let i=0;i<(s.id==='sling'?6:16);i++)part({c:i%2?DUNG[i%4]:BILE[i%3],r:rnd(1,2.8),x:ox,y:oy,vx:dx*rnd(1,6)+rnd(-1.3,1.3),vy:dy*rnd(1,6)+rnd(-1.8,.8),g:.2,life:rnd(14,32),[i%2?'chunk':'drop']:1});if(s.id!=='sling')gas(ox,oy,.8);
 }

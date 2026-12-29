@@ -1,7 +1,7 @@
 // How each of them comes apart. Every kind has its own way: a few ticks of warning in the body (POP), then burst() sends out its own pieces.
 // Pieces (G.gibs) fly, bounce, lie for about a second and sink away, so the path is always clear again. GORE_F and GORE_S come from tools/build_gore.py.
 G.gibs=[];G.gush=[];
-const POP={thrall:9,bat:1,skeleton:12,gargoyle:15,choir:17,attendant:8,breathless:16,snowling:7,netman:10,bearer:12,lion:9,flat:8,flea:6,lampman:14,pilgrim:10,eel:9,berg:18,worm:2,shabti:6,embalm:11,aunt:15};
+const POP={thrall:9,bat:1,skeleton:12,gargoyle:15,choir:17,attendant:8,breathless:16,snowling:7,netman:10,bearer:12,lion:9,flat:8,flea:6,lampman:14,pilgrim:10,eel:9,berg:18,worm:2,shabti:6,embalm:11,aunt:15,footman:14,stopper:11,guest:9};
 const WATER=['#9fd0e8','#5f9fc4','#e6f7ff'],DUST=['#d9d2b8','#a89f82','#efe9d4'];
 const wet=(x,y,n,C,v=4.4,up=5.4)=>{for(let i=0;i<n;i++)part({c:C[i%C.length],r:rnd(.5,1.7),x,y,vx:rnd(-v,v),vy:rnd(-up,.6),g:.24,life:rnd(22,46),drop:1})};
 const blood=(x,y,n,v,up)=>{if(Opt.gore)wet(x,y,n,['#7d0a16','#b81626','#4d050d'],v,up)};
@@ -27,7 +27,7 @@ function drawGibs(g){for(const q of G.gibs){if(!onScreen(q,50))continue;const[sx
     if(q.flame&&q.t<26)glow(g,q.x,q.y-8,24,'rgba(255,190,90,.8)',.7*(1-q.t/26));if(q.flame&&q.t>=26&&q.t<90&&q.t%6===0)part({c:'rgba(170,165,185,.5)',r:rnd(1,2),x:q.x,y:q.y-8,vy:-.7,vx:rnd(-.2,.2),life:26,puff:1})}}
 // what the body does between the last blow and the burst. k runs 0 to 1. Changes the drawing options o and returns extra x.
 function dying(f,o,k,g){const w=Math.sin(G.t*2.1);
-  if(f.k==='lampman'||f.k==='aunt'){o.sy=1-k*.8;o.sx=1+k*.3;return w*.6}if(f.k==='netman'||f.k==='lion'||f.k==='flat'||f.k==='flea'||f.k==='eel'||f.k==='berg'||f.k==='embalm'){o.sx=1+k*.4+w*.04;o.sy=1+k*.12;o.flash=k>.6?'rgba(190,20,30,.35)':null;return w*2*k}if(f.k==='bearer')return w*(1+k*2.4);
+  if(f.k==='lampman'||f.k==='aunt'){o.sy=1-k*.8;o.sx=1+k*.3;return w*.6}if(f.k==='netman'||f.k==='lion'||f.k==='flat'||f.k==='flea'||f.k==='eel'||f.k==='berg'||f.k==='embalm'||f.k==='footman'||f.k==='stopper'||f.k==='guest'){o.sx=1+k*.4+w*.04;o.sy=1+k*.12;o.flash=k>.6?'rgba(190,20,30,.35)':null;return w*2*k}if(f.k==='bearer')return w*(1+k*2.4);
   if(f.k==='thrall'){o.sx=1+k*.55+w*.04;o.sy=1+k*.16;o.flash=k>.6?'rgba(190,20,30,.35)':null;return w*2*k}             // he swells
   if(f.k==='attendant'){o.sx=1+k*.4;o.sy=1+k*.1;o.flash='rgba(150,215,255,.3)';return w*2*k}                                 // so does she, with bathwater
   if(f.k==='skeleton'){o.sy=1;return w*(1+k*2.4)}                                                                             // he rattles
@@ -37,7 +37,7 @@ function dying(f,o,k,g){const w=Math.sin(G.t*2.1);
   if(f.k==='snowling'){o.sy=1-k*.5;o.sx=1+k*.35;return w}
   return 0}
 // the burst. d: which way the blow pushed. f.over: a blow far bigger than was needed, so everything goes further.
-function burst(f){const d=f.vx?sgn(f.vx):sgn(f.x-G.hero.x),o=f.over?1.25:1,x=f.x,y=f.y-f.h*.55,R=['#7d0a16','#b81626','#5a3714'],k={netman:'thrall',lion:'thrall',bearer:'skeleton',flat:'thrall',flea:'thrall',lampman:'choir',pilgrim:'breathless',eel:'thrall',berg:'thrall',worm:'bat',shabti:'none',embalm:'thrall',aunt:'choir'}[f.k]||f.k,full=Opt.gore,orb=Math.round((ORBS[f.k]||14)*(f.elite?1.5:1)*(f.foul?2:1)),v=(a,b)=>(d*rnd(.4,1.6)+a)*o,u=(a,b)=>-rnd(a,b)*Math.sqrt(o);Snd.die(k);orbs(x,y,orb); // what he was holding comes out with everything else
+function burst(f){const d=f.vx?sgn(f.vx):sgn(f.x-G.hero.x),o=f.over?1.25:1,x=f.x,y=f.y-f.h*.55,R=['#7d0a16','#b81626','#5a3714'],k={netman:'thrall',lion:'thrall',bearer:'skeleton',flat:'thrall',flea:'thrall',lampman:'choir',pilgrim:'breathless',eel:'thrall',berg:'thrall',worm:'bat',shabti:'none',embalm:'thrall',aunt:'choir',footman:'attendant',stopper:'thrall',guest:'skeleton'}[f.k]||f.k,full=Opt.gore,orb=Math.round((ORBS[f.k]||14)*(f.elite?1.5:1)*(f.foul?2:1)),v=(a,b)=>(d*rnd(.4,1.6)+a)*o,u=(a,b)=>-rnd(a,b)*Math.sqrt(o);Snd.die(k);orbs(x,y,orb); // what he was holding comes out with everything else
   if(k==='thrall'){slop(x,y,18);blood(x,y,46,5*o,6*o);flower(x,y,.34*o);G.shake=Math.max(G.shake,3.5);
     if(full){gib('zhead',x,y-14,v(.4),u(5.4,7),{bleed:R,b:.45,roll:1,tick:'wet'});gib('ztorso',x,y-3,v(-.6),u(2.8,4.4),{bleed:R,b:.18,tick:'wet'});for(const s of[-1,1]){gib('zarm',x+s*8,y-4,v(s*1.9),u(3.4,5.6),{bleed:R,tick:'wet'});gib('zleg',x+s*4,y+10,v(s*1.4),u(2,3.8),{bleed:R,b:.24})}
       gib('heart',x,y,v(-.3),u(5,7.4),{beat:1,b:.5});gib('eye',x,y-12,v(1),u(6,8),{b:.68,roll:1});gib('muck',x,y,v(-1),u(3,5),{b:.1})}else gib('muck',x,y,v(0),u(3,5),{b:.1});

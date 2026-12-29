@@ -1248,5 +1248,230 @@
 "All of them.",
 "I counted."
 ]
+},
+{
+"take": "nar_9",
+"who": "narrator",
+"cuts": [
+6.85,
+12.09,
+16.4,
+20.78,
+25.52,
+31.98,
+36.45,
+41.87,
+46.29,
+53.54,
+55.61,
+59.09,
+60.13,
+65.5,
+68.56,
+72.48,
+76.5,
+81.89,
+86.06,
+91.83
+],
+"lines": [
+"The House of Retention. No windows. No drains. No outhouses.",
+"He has followed a small bell for three days. It has led him here.",
+"The door opens inward. It has never opened the other way.",
+"Wherewolf has found a way in. He will not use it himself.",
+"The cat disapproves of him. There is only the one left to do it.",
+"There is no outhouse in this house. There is a tear where one would be. Somebody is talking in it.",
+"Every jar on these shelves is something somebody kept to himself.",
+"The guests have been waiting for three hundred years. Nobody has told them what for.",
+"A very large bed, made up neatly. It is still warm.",
+"The Constipator. Once, the Master of the Throne Below. The first student ever to refuse release.",
+"The Slinger lowers his hand.",
+"Midnight sits down in front of the door, and looks at it.",
+"He gets up.",
+"He is on his knees. One page falls out of his sleeve, folded very neatly.",
+"There is no line on it. There is only a name.",
+"The Slinger opens the ledger, and writes him back in by hand.",
+"Something knocks, once. Then the wall is not there.",
+"He swallows him whole, and three hundred years of everybody’s worst day with him.",
+"They leave through the wall. Nothing has ever left this house before.",
+"Every door in the house swings open. The guests get up, one at a time, and go home.",
+"Far down the road, a small silver bell."
+]
+},
+{
+"take": "slinger_nine",
+"who": "slinger",
+"cuts": [
+1.96,
+3.41,
+4.62,
+6.21,
+7.4,
+8.56,
+9.92,
+11.32,
+12.76,
+13.92,
+15.37,
+16.69,
+17.6,
+18.53,
+19.41,
+20.31,
+21.03
+],
+"lines": [
+"There’s always a drain.",
+"You’re dead.",
+"One.",
+"That was his dog.",
+"Hold this.",
+"Have another.",
+"You look full.",
+"They’d want to go out.",
+"You tore it out.",
+"It’s one day.",
+"Everybody gets one.",
+"I know that road.",
+"-",
+"-",
+"-",
+"-",
+"-",
+"-"
+]
+},
+{
+"take": "scatman_nine",
+"who": "scatman",
+"cuts": [
+1.97,
+6.72,
+8.55,
+11.49,
+13.71,
+15.58,
+17.27,
+20.1,
+24.23,
+25.27,
+27.89
+],
+"lines": [
+"I count no windows.",
+"A house with no outhouse. I have fought better men than this.",
+"Do not sit down.",
+"They keep whatever you give them. Keep giving.",
+"That one will put a stopper in you.",
+"He is full. Stand back.",
+"He is about to give it back.",
+"Do not let him rest. He makes it smaller.",
+"I held a city for three hundred years. I know that look.",
+"He is getting up.",
+"The guests are harmless. Do not hurry them.",
+"Nobody has ever thanked me for coming in."
+]
+},
+{
+"take": "constip_nine",
+"who": "constip",
+"cuts": [
+2.79,
+5.2,
+8.27,
+9.59,
+11.89,
+14.04,
+16.2,
+18.45,
+19.73,
+21.57,
+27.79,
+29.07,
+30.61,
+33.07,
+37.0,
+40.29,
+42.49,
+44.31
+],
+"lines": [
+"Come in. Everybody may come in.",
+"Nobody has to leave.",
+"You are the one who came after me.",
+"Sit down.",
+"I do not get up.",
+"Thank you. I will keep that.",
+"You are very generous.",
+"There is always room.",
+"Be still.",
+"You may have it back.",
+"Nothing leaves this house. So nothing in it dies. Think of the cats.",
+"Patience.",
+"That is enough.",
+"I must ask you to leave.",
+"One morning I opened the book, and the name was mine.",
+"So I took out the page. And I got up.",
+"I cannot put it down.",
+"Will it be a long day?",
+"Not yet."
+]
+},
+{
+"take": "dook_nine",
+"who": "dook",
+"cuts": [
+4.89,
+6.86,
+8.75,
+11.17,
+17.98,
+21.71,
+29.0,
+34.52,
+38.88
+],
+"lines": [
+"My son. Can you hear me? I believe I am in a pipe.",
+"It has not been a problem.",
+"How many are with you?",
+"Then he did not get them all.",
+"He was the best student I ever had. I told him so every day. That was my mistake.",
+"My mother is here. She has noticed my posture.",
+"He asked me what becomes of a man who never lets go. I said that I did not know. He went to find out.",
+"Nothing shall be withheld forever. It was always his least favorite line.",
+"You are wearing my medallion, my son. It is heavier than it looks.",
+"They are going back to where it started."
+]
+},
+{
+"take": "frankula_nine",
+"who": "frankula",
+"cuts": [
+1.8,
+5.29,
+9.2
+],
+"lines": [
+"Was he good, brother?",
+"Hello, magician. We cannot stay.",
+"Dracenstein, my stomach is purring.",
+"I am holding it, brother."
+]
+},
+{
+"take": "dracenstein_nine",
+"who": "dracenstein",
+"cuts": [
+2.83,
+4.14,
+6.45
+],
+"lines": [
+"You taught me to hold things, Master.",
+"Bitter.",
+"Then hold it, Frankula.",
+"I am nearly whole, magician. It is very quiet in here."
+]
 }
 ]
