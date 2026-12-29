@@ -71,9 +71,14 @@ const City={
 
 // ---- SCATMAN. He walks between him and the cats, goes for whatever comes close, and comes back. Nothing hurts him, and he is never in the way.
 const Ally={
-  reset(){Object.assign(this,{x:G.hero.x-26,y:G.hero.y,face:1,st:'walk',t:0,cd:60,a:0,go:0,vy:0,stood:true,mark:null,fire:[]})},
+  reset(){Object.assign(this,{x:G.hero.x-26,y:G.hero.y,face:1,st:'walk',t:0,cd:60,a:0,go:0,vy:0,stood:true,mark:null,fire:[],v:0,ph:0,run:0,air:0,hit:0,up:0,base:G.hero.y})},
   floor(x,y){const m=G.movers.find(m=>m.boat&&Math.abs(x-m.x)<m.w/2&&y<m.y+34&&y>m.y-60);if(m)return m.y;for(let j=Math.floor((y-20)/T);j<Math.floor(y/T)+4;j++){const t=tile(Math.floor(x/T),j);if(hard(t)||t===2)return j*T}return null},
-  step(){const p=G.hero;this.t++;if(this.cd)this.cd--;for(const b of this.fire){b.t++;const f=b.f;if(!f||f.dead||f.ghost){b.gone=1;continue}const dx=f.x-b.x,dy=f.y-f.h*.5-b.y,d=Math.hypot(dx,dy);b.x+=dx/d*4.6;b.y+=dy/d*4.6;if(b.t%2===0)part({c:b.t%4?'#c79bff':'#7a3fd0',r:rnd(1,2.4),x:b.x,y:b.y,vx:rnd(-.4,.4),vy:rnd(-.6,.2),life:18});if(d<30+f.w*.3||b.t>150){b.gone=1;harm(f,20,8);flower(b.x,b.y,.2);Snd.play('splat')}}this.fire=this.fire.filter(b=>!b.gone);
+  // his legs follow the ground he really covers: a walk, a run when he is late, a leap when there is no floor under him, and a landing. A boat that carries him is not walking
+  step(){const x=this.x,y=this.y;this.act();const b=G.movers.find(m=>m.boat&&Math.abs(this.x-m.x)<m.w/2&&Math.abs(this.y-m.y)<12),dx=this.x-x-(b&&b.dx||0),dy=this.y-y,far=Math.abs(dx)>40||Math.abs(dy)>60;if(far)return;
+    this.v+=(Math.abs(dx)-this.v)*.3;this.up+=(dy-this.up)*.4;this.run=this.v>(this.run?1.3:1.75)?1:0;this.ph+=Math.abs(dx)/(this.run?15:8.8);if(this.v<.22)this.ph=.4;
+    const off=!b&&(this.st==='walk'||this.st==='go')&&!this.under(this.x,this.y);if(off){this.air++;this.leap=this.air<4?0:this.up<-1.7?13:Math.max(this.leap||0,this.up<-1?13:this.up<1.1?14:15)}else{if(this.air>9)this.hit=9;this.air=0;if(this.hit)this.hit--}},
+  pose(){if(this.air>3)return this.leap||14;if(this.hit&&this.v<1.4)return 16;if(this.v<.22)return -1;return(this.run?6:0)+Math.floor(this.ph)%6},
+  act(){const p=G.hero;this.t++;if(this.cd)this.cd--;for(const b of this.fire){b.t++;const f=b.f;if(!f||f.dead||f.ghost){b.gone=1;continue}const dx=f.x-b.x,dy=f.y-f.h*.5-b.y,d=Math.hypot(dx,dy);b.x+=dx/d*4.6;b.y+=dy/d*4.6;if(b.t%2===0)part({c:b.t%4?'#c79bff':'#7a3fd0',r:rnd(1,2.4),x:b.x,y:b.y,vx:rnd(-.4,.4),vy:rnd(-.6,.2),life:18});if(d<30+f.w*.3||b.t>150){b.gone=1;harm(f,20,8);flower(b.x,b.y,.2);Snd.play('splat')}}this.fire=this.fire.filter(b=>!b.gone);
     if(G.cut&&Show.is('by')){const x=p.x+(p.x>G.cam.x+G.view-110?-52:52);if(Math.abs(x-this.x)>3){this.face=sgn(x-this.x);this.x+=clamp((x-this.x)*.12,-2.4,2.4);this.go=8;this.a+=.12}else{this.face=sgn(p.x-this.x);if(this.go)this.go--}this.y=this.floor(this.x,p.y)??p.y;this.st='walk';return}
     if(this.st==='corner'){const a=G.arena,b=G.boss;if(!a||!b||b.hp<=0){this.st='walk';return}const x=a.x0*T+22,d=x-this.x;this.y=a.y*T;if(Math.abs(d)>3){this.x+=clamp(d,-2.6,2.6);this.face=sgn(d);this.go=8;this.a+=.18}else{this.face=-1;if(this.go)this.go--}return} // she told him to
     if(this.st==='chain'){if(!G.boss||!/hop|trip/.test(G.boss.st)){this.st='walk';this.t=0}return}
@@ -86,14 +91,17 @@ const Ally={
     const L=Pass.trail,go=G.t-Pass.moved<8;let n=L.length-10;while(n>0&&n>L.length-70&&Math.hypot(L[n][0]-p.x,L[n][1]-p.y)<44)n--;n=Math.max(0,n);
     // his friend has stopped: he comes to the last place on the path with a floor under it, and never waits in the air
     if(!go)while(n<L.length-1&&!this.under(L[n][0],L[n][1]))n++;const q=L[n];if(!q){this.land();return}const dx=q[0]-this.x,dy=q[1]-this.y;
-    if(Math.abs(dx)>260||Math.abs(dy)>120){if(this.under(q[0],q[1])){this.x=q[0];this.y=q[1];this.vy=0}return}
+    if(Math.abs(dx)>260||Math.abs(dy)>120){if(this.under(q[0],q[1])){this.x=q[0];this.y=q[1];this.vy=0}else this.land();return}
     if(Math.abs(dx)>14||go&&Math.abs(dy)>10||!go&&dy<-10&&this.under(q[0],q[1])){this.x+=clamp(dx*.16,-3.4,3.4);if(Math.abs(dx)>4)this.face=sgn(dx);this.go=8;this.a+=Math.min(.24,.06+Math.abs(dx)*.012);if(go||dy<-10){this.y+=dy*.28;this.vy=0;this.stood=this.under(this.x,this.y)}else this.land()}else{if(this.go)this.go--;this.land()}},
   under(x,y){const f=this.floor(x,y);return f!=null&&Math.abs(f-y)<7},
   // he falls like anybody else
   land(){const f=this.floor(this.x,this.y);this.vy=Math.min((this.vy||0)+.34,7);if(f!=null&&this.y+this.vy>=f){this.y=this.y>f+8?this.y+(f-this.y)*.4:f;this.vy=0;this.stood=true}else if(f==null&&this.y>LH*T){this.x=G.hero.x;this.y=G.hero.y}else{this.y+=this.vy;this.stood=false}},
   draw(g){for(const b of this.fire){glow(g,b.x,b.y,30,'rgba(170,90,255,.9)',.7);spr(g,'fx',0,b.x,b.y,{mid:1,s:1.1,rot:b.t*.3})}
     if(this.st==='chain'&&G.boss){const f=G.boss,x0=this.x+this.face*14,y0=this.y-30,x1=f.x-f.face*62,y1=f.y-84,n=Math.max(4,Math.round(Math.hypot(x1-x0,y1-y0)/20));for(let i=0;i<=n;i++){const k=i/n;spr(g,'town',i&1?16:15,x0+(x1-x0)*k,y0+(y1-y0)*k+Math.sin(k*3.14)*(f.st==='trip'?2:16),{mid:1,s:.82,rot:Math.atan2(y1-y0,x1-x0)+1.57})}}
-    const i=this.st==='cut'?this.t<9?8:9:this.st==='cast'?7:this.st==='chain'?8:this.st==='walk'&&!this.stood?13:this.go||this.st==='go'?12+Math.floor(this.a*6)%6:6;spr(g,'scat',i,this.x+(this.st==='chain'?Math.sin(G.t*1.6)*1.2:0),this.y+1,{flip:this.face>0,s:.92});if(this.st==='cast')glow(g,this.x+this.face*12,this.y-60,24,'rgba(170,90,255,.9)',.6)}};
+    const st=this.st,t=this.t,F=this.face>0,y=this.y+1,q=st==='walk'||st==='go'||st==='corner'?this.pose():st==='cut'&&t>21?12:-1;
+    if(q>=0)spr(g,'scat2',q,this.x+(st==='cut'?this.face*5:0),y,{flip:F,s:.88});
+    else{const i=st==='cut'?t<9?8:9:st==='cast'?7:st==='chain'?8:6,k=st==='cut'?t<9?1+t*.004:1-Math.max(0,4-(t-9))*.02:1+Math.sin(G.t*(st==='cast'?.16:.05))*(st==='cast'?.02:.012); // 9 is drawn the other way round
+      spr(g,'scat',i,this.x+(st==='chain'?Math.sin(G.t*1.6)*1.2:st==='cut'?this.face*(t<9?-t*.5:7):0),y,{flip:i===9?!F:F,s:.92,sy:k})}if(this.st==='cast')glow(g,this.x+this.face*12,this.y-60,24,'rgba(170,90,255,.9)',.6)}};
 
 // ---- Big Foot, the Sole Survivor. It does not know he is there. It is looking for a leg.
 function makeBigfoot(x,y){const A=G.arena,f={k:'bigfoot',name:'BIG FOOT, THE SOLE SURVIVOR',boss:1,x,y,w:150,h:104,vx:0,vy:0,face:-1,hp:3800,max:3800,dmg:12,soil:0,soilMax:640,foul:0,flash:0,t:0,st:'stand',ground:true,anim:0,seq:0,phase:1,harmless:0,nail:0,open:0,n:0},floor=y;

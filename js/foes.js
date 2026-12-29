@@ -148,6 +148,9 @@ const AI={
     const tx=p.x-f.face*92,ty=p.y-74;f.vx+=clamp((tx-f.x)*.004,-.08,.08);f.vy+=clamp((ty-f.y)*.006,-.1,.1);f.vx=clamp(f.vx,-1.7,1.7);f.vy=clamp(f.vy,-1.7,1.7);
     if(f.t>96&&near(f,p,170,130)){f.st='swoop';f.t=0;f.vx=f.face*3.3;f.vy=2.4;Snd.play('throw')}},
 };
+// Walkers with a standing picture and one step: [standing, step], or two of each. The step falls, he comes up over the leg, and he rocks to the other side for the next one, so left and right can be told apart
+const GAIT={netman:[0,1],bearer:[6,7],lampman:[12,13],flat:[2,3],pilgrim:[0,1],berg:[12,13],shabti:[0,1],embalm:[6,7],footman:[0,1],stopper:[6,7],breathless:[2,1,0,3]};
+function gait(f,o){const u=(f.anim||0)%6,h=u%3,side=u<3?1:-1,up=Math.sin(h/3*Math.PI);o.rot=(o.rot||0)+side*(1-up*.4)*(f.k==='breathless'?.05:.035);o.sy=(o.sy||1)*(.985+up*.03);const w=GAIT[f.k];return w[(h<1.75?1:0)+(u<3?0:w.length-2)]}
 function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(g,f);return}
   if(!onScreen(f,60))return;const a=f.t,o={flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.75)':null,soil:f.soil/f.soilMax,s:f.s||1};let i;const tell=!f.dead&&(f.st==='coil'||f.st==='wind'&&f.t<24||f.st==='sing'&&f.t<26);if(tell&&!o.flash&&G.t%8<4)o.flash='rgba(255,60,60,.38)';if(f.elite&&!f.dead)glow(g,f.x,f.y-f.h/2,f.h*.8,'rgba(255,190,60,.7)',.3+Math.sin(G.t*.1)*.08);
   if(f.k==='worm'){drawWorm(g,f);drawFlies(g,f);return}
@@ -164,6 +167,7 @@ function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(
   if(f.k==='pilgrim')i=f.st==='wind'?(f.t<26?4:5):Math.abs(f.vx)>.14&&!f.dead?1+Math.floor((f.anim||0)/2)%3:0;if(f.k==='berg')i=12+(f.dead?5:f.st==='wind'?(f.t<40?3:4):Math.abs(f.vx)>.1?1+Math.floor((f.anim||0)/3)%2:0);
   if(f.k==='eel'){i=6+(f.dead?4:{coil:1,lunge:f.t<11?2:3,limp:4}[f.st]??0);off=(i===8?36:i===9?38:i===7?-2:4)*f.face}
   let sheet=f.k==='footman'||f.k==='stopper'||f.k==='guest'?'butler':f.k==='shabti'||f.k==='embalm'||f.k==='aunt'?'tombfoe':i!=null&&(f.k==='pilgrim'||f.k==='berg'||f.k==='eel')?'lagfoe':f.k==='flat'||f.k==='flea'||f.k==='lampman'?'cityfoe':ring!=null?'gladius':f.k==='breathless'||f.k==='snowling'?'frost':f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
+  const walks=GAIT[f.k]&&!f.dead&&f.ground!==false&&Math.abs(f.vx)>.12&&(f.st==='walk'||f.st==null)&&(f.k!=='footman'||f.hp/f.max>=.67);if(walks)i=gait(f,o);
   let x=f.x+off+x9,y=f.y+1;if(f.st==='wake'||f.st==='coil')x+=Math.sin(G.t*2)*1.4;
   if(f.dead){o.flash=null;x+=dying(f,o,Math.min(1,f.dead/(POP[f.k]||1)),g)}
   if(o.mid)y-=9;spr(g,sheet,i,x,y,o);drawFlies(g,f)}

@@ -49,10 +49,15 @@ const MUSIC={
   mourn:{file:'title.mp3',vol:.34,start:.05,end:46.2},                                 // the same, hardly there: the morning after, in the empty temple
   inferno:{file:'inferno.mp3',vol:.6,start:24.4042,end:144.4591},               // Jonathan's "Per me si va ne la città dolente" (Suno, July 2025), the gate of Dante's Hell. The longer take: the House of Retention
   constipator:{file:'constipator.mp3',vol:.64,start:1.8344,end:182.5172},      // the same words, his remastered take: the Constipator
+  mourning:{file:'mourning.mp3',vol:.72,start:11.5751,end:122.1199},     // his "Mourning Palace" (Suno, July 2025): the same Dante again, raw black metal. The take that is loud from the first second
+  mourning2:{file:'mourning2.mp3',vol:.72,start:27.4228,end:114.5009},   // the take that starts slowly and builds
   victory:{file:'victory.mp3',vol:.7,once:true,then:'bubastis'},
 };
 // Which song plays where. Chapter I: Suno stage, the brothers' own theme for Frankula, first stage theme after him, Suno boss for Dracenstein. Every chapter has songs of its own: the Descent has its own stage and boss, with the first boss theme every sixth depth.
-const tune=(kind,s=G.save)=>s.ch===9?(kind==='boss'?'constipator':'inferno'):s.ch===8?(kind==='boss'?'countess':s.mid?'dread':'bubastis'):s.ch===7?(kind==='boss'?'descentboss':'dread'):s.ch===6?(kind==='boss'?'boss':'dusk'):s.ch===5?(kind==='boss'?'boss2':'stage2'):s.ch===4?(kind==='boss'?'snowman':'pass'):s.ch===3?(kind==='boss'?'countess':s.cp?'dread':'vespers'):s.ch===2?(kind==='boss'?(s.depth%6?'descentboss':'boss2'):'descent'):kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage';
+const base=(kind,s=G.save)=>s.ch===9?(kind==='boss'?'constipator':'inferno'):s.ch===8?(kind==='boss'?'countess':s.mid?'dread':'bubastis'):s.ch===7?(kind==='boss'?'mourning':'dread'):s.ch===6?(kind==='boss'?'mourning2':'dusk'):s.ch===5?(kind==='boss'?'mourning':'stage2'):s.ch===4?(kind==='boss'?'snowman':'pass'):s.ch===3?(kind==='boss'?'countess':s.cp?'dread':'vespers'):s.ch===2?(kind==='boss'?(s.depth%6?'descentboss':'boss2'):'descent'):kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage';
+// Every level has a second record: Jonathan's four Dante songs. Snd.watch() turns it over after two minutes on the road, and back again after two more
+const SIDE={1:'mourning2',2:'mourning',3:'inferno',4:'mourning2',5:'inferno',6:'inferno',7:'mourning2',8:'mourning',9:'mourning'},turn=(id,s=G.save)=>Snd.flip&&SIDE[s.ch||1]||id;
+const tune=(kind,s=G.save)=>kind==='boss'||s.ch===8&&!s.mid?base(kind,s):turn(base(kind,s),s);
 // The version is the ?v= number in index.html, and version.json must say the same. A page a phone has kept too long sees a newer one there and reloads itself, but never in the middle of a game.
 const VER=+(((document.currentScript||{}).src||'').match(/v=(\d+)/)||[])[1]||0;
 async function newer(){if(!VER||!/github\.io$/.test(location.hostname))return;try{const v=(await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;if(v>VER&&sessionStorage.getItem('turdslinger.tried')!=v&&!/play|ready|pause|results/.test(G.mode)&&document.getElementById('codes').hidden){sessionStorage.setItem('turdslinger.tried',v);location.replace('./?v='+v)}}catch(e){}}

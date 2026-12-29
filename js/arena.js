@@ -56,7 +56,7 @@ const Arena={
     for(const c of LEVEL.camps.concat({x:13,y:LEVEL.sanctums[0].y})){const X=c.x*T+8,Y=c.y*T;if(Math.abs(X-G.cam.x-G.view/2)>G.view/2+90)continue;spr(g,'ring',7,X,Y+2,{sy:1+Math.sin(G.t*.31)*.03});glow(g,X,Y-14,80,'rgba(255,160,60,.75)',.42+Math.sin(G.t*.17+c.x)*.06);if(G.t%11===0)part({c:'#ffb35a',r:.9,x:X+rnd(-7,7),y:Y-22,vx:rnd(-.2,.2),vy:-rnd(.5,1.1),life:34})}
     for(const[a]of this.ends())if(Math.abs(a[0]*T-G.cam.x-G.view/2)<G.view/2+70)this.drawRip(g,a[0]*T+8,a[1]*T-4,2+(G.t>>3)%2,false);
     Pass.draw(g);
-    const p=G.hero;if(this.ride&&p){const k=Math.min(1,this.ride/76),x=p.x+(p.x>(LEVEL.w-20)*T?-1:1)*(210-k*140);spr(g,'scat',k<1?12+(this.ride>>3)%6:6,x,p.y+2,{})}
+    const p=G.hero;if(this.ride&&p){const k=Math.min(1,this.ride/76),x=p.x+(p.x>(LEVEL.w-20)*T?-1:1)*(210-k*140);spr(g,k<1?'scat2':'scat',k<1?Math.floor(k*140/8.8)%6:6,x,p.y+2,{s:k<1?.88:.92})}
     if(Show.is('follow')){const t=G.cut.age,x=p.x-210+Math.min(t,240)*.3;spr(g,'wolf',17,x,p.y+1,{flip:true,sy:1+Math.sin(t*.12)*.015})}
     for(const r of this.rips){if(r.head)continue;const n=r.t-r.warn,i=n>=0&&n<r.hold&&!r.shut?4:r.t<9||n>r.hold+7?0:r.t<20||n>=r.hold?1:2+(r.t>>2)%2;this.drawRip(g,r.x+(n>=0&&n<r.hold?Math.sin(n*2)*1.5:0),r.y,i,r.face>0)}},
   over(g){Pass.curtain(g);const c=G.cut;if(!c||!c.show)return;const q={statue:[12,1.7],fire:[7,2.6],embers:[8,2.6],collar:[11,3],bowl:[16,2.4],gate:[9,1.35],gateopen:[10,1.35],heap:[6,1.7]}[c.show],dog=c.show==='dog';if(!q&&!dog)return;
