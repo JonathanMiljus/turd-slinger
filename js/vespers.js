@@ -15,7 +15,7 @@ const Vespers={
   start(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.duck(1);this.load();reset();Descent.beaten=0;G.fade=40;Snd.music(this.song());Save.write();
     if(s.heard)UI.card('Chapter III',LEVEL.name);else opening(V3.open,()=>{s.heard=1;Save.write();UI.card('Chapter III',LEVEL.name)})},
   load(){const d=digDepth(VESPERS.seed,VESPERS.depth,VESPERS);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(G.save.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});Descent.paint();G.storm=500;G.light=0;G.snuffed=0},
-  song:()=>turn(G.save.cp||G.save.mid?LEVEL.music2:LEVEL.music),
+  song:()=>tune('stage'),
   check(){const s=G.save,p=G.hero;if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V3.mid,()=>Snd.music(this.song()));return true}},
   boss(A){Story.enter(A);G.snuffed=0;const f=makeCountess((A.x1-8)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V3.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);Snd.music(LEVEL.bossMusic)})},
   down(){const s=G.save;s.ruined++;G.bolts.length=0;UI.boss(null);Snd.music('dusk');Bark.clear();G.hero.inv=9999;G.snuffed=0;for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);

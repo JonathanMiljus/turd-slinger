@@ -54,7 +54,7 @@ const Temple={
     if(s.mid&&G.near===2&&p.ground&&once('mid')){UI.talk(V8.mid);return true}},
   boss(A){Story.enter(A);const f=makeMummie((A.x1-9)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V8.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);Snd.music(tune('boss'))})},
   calm(){this.mute=0;this.hold=0;this.rolls=[];G.guilt=0;document.body.classList.remove('guilt');Snd.still(0)},
-  down(){const s=G.save;s.ruined++;G.bolts.length=0;this.calm();UI.boss(null);Snd.music('bubastis');Bark.clear();G.hero.inv=9999;Ally.st='walk';for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);
+  down(){const s=G.save;s.ruined++;G.bolts.length=0;this.calm();UI.boss(null);Snd.music('temple');Bark.clear();G.hero.inv=9999;Ally.st='walk';for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);
     after(130,()=>{UI.talk(V8.end,()=>{G.hero.kneel=0;this.dusk=1;after(70,()=>{s.dawn=1;s.cp=1;s.huts=3;G.lastCp=1;Save.write();this.load();reset();this.dusk=0;G.fade=110;this.wake()})})})},
   // ---- the morning after
   wake(){const p=G.hero;p.face=-1;this.dusk=0;Snd.music('mourn');after(70,()=>UI.talk(V8.dawn))},

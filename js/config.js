@@ -37,7 +37,7 @@ const MUSIC={
   dread:{file:'dread.mp3',vol:.62,start:7.86,end:177.1587},        // same video, Symphonic Dread
   countess:{file:'countess.mp3',vol:.62,start:23.4057,end:91.2457},
   boss:{file:'boss.mp3',vol:.62,start:10.3213,end:99.5493},
-  boss2:{file:'boss_first.mp3',vol:.62,start:23.0226,end:78.7233},   // the first boss theme
+  boss2:{file:'boss_first.mp3',vol:.62,start:23.0226,end:78.7233},   // the first boss theme (ElevenLabs). Level II, every sixth depth
   omen:{file:'omen.mp3',vol:.8,once:true},                          // Jonathan's Parce Mundo (Suno). The hush before the drop plays under the scene where the brothers are first met...
   brothers:{file:'brothers.mp3',vol:.66,start:24.0443,end:137.2357}, // ...and the drop is the fight. This is their theme.
   pass:{file:'pass.mp3',vol:.62,start:26.8190,end:119.4110},       // his Autumn Doom, from the witches video
@@ -45,19 +45,25 @@ const MUSIC={
   descent:{file:'descent.mp3',vol:.62,start:.5921,end:128.1801},   // Suno TS_05_Descent_Stage. Chapter II only
   descentboss:{file:'descentboss.mp3',vol:.62,start:10.9018,end:88.1745}, // Suno TS_06_Descent_Boss. Chapter II only
   vespers:{file:'vespers.mp3',vol:.66,start:28.5954,end:139.9010}, // Suno TS_04_Vespers_Stage: gothic harpsichord metal. Chapter III only
-  bubastis:{file:'title.mp3',vol:.62,start:.05,end:46.2},                             // the title theme, softer: the gentlest song there is, until Jonathan makes one for the temple
-  mourn:{file:'title.mp3',vol:.34,start:.05,end:46.2},                                 // the same, hardly there: the morning after, in the empty temple
-  inferno:{file:'inferno.mp3',vol:.6,start:24.4042,end:144.4591},               // Jonathan's "Per me si va ne la città dolente" (Suno, July 2025), the gate of Dante's Hell. The longer take: the House of Retention
+  bubastis:{file:'title.mp3',vol:.62,start:.05,end:46.2},                             // the title theme, softer: the gentlest song there is, under the results of every level
+  mourn:{file:'temple.mp3',vol:.22,start:5.0968,end:176.1932},                                 // the same, hardly there: the morning after, in the empty temple
+  inferno:{file:'inferno.mp3',vol:.6,start:24.4042,end:144.4591},               // Level IX. Jonathan's "Per me si va ne la città dolente" (Suno, July 2025), the gate of Dante's Hell. The longer take: the House of Retention
   constipator:{file:'constipator.mp3',vol:.64,start:1.8344,end:182.5172},      // the same words, his remastered take: the Constipator
-  mourning:{file:'mourning.mp3',vol:.72,start:11.5751,end:122.1199},     // his "Mourning Palace" (Suno, July 2025): the same Dante again, raw black metal. The take that is loud from the first second
-  mourning2:{file:'mourning2.mp3',vol:.72,start:27.4228,end:114.5009},   // the take that starts slowly and builds
+  mourning:{file:'mourning.mp3',vol:.72,start:11.5751,end:122.1199},     // Level VI, the fight: his "Mourning Palace" (Suno, July 2025): the same Dante again, raw black metal. The take that is loud from the first second
+  mourning2:{file:'mourning2.mp3',vol:.72,start:27.4228,end:114.5009},   // Level VI, the streets: the take that starts slowly and builds
+  arena:{file:'arena.mp3',vol:.62,start:17.7749,end:146.8312},             // TS_07_Arena_Stage. Level V
+  wherewolf:{file:'wherewolf.mp3',vol:.62,start:28.5722,end:142.7976},     // TS_08_Arena_Boss
+  lagoon:{file:'lagoon.mp3',vol:.62,start:0.5921,end:168.6499},           // TS_09_Lagoon_Stage. Level VII
+  creature:{file:'creature.mp3',vol:.62,start:26.4591,end:124.7556},       // TS_10_Lagoon_Boss
+  temple:{file:'temple.mp3',vol:.42,start:5.0968,end:176.1932},           // TS_11_Temple_Sunset. Level VIII: the temple, where nothing attacks
+  tombs:{file:'tombs.mp3',vol:.62,start:25.6232,end:115.2232},             // TS_12_Tombs_Stage: the tombs under it
+  mummie:{file:'mummie.mp3',vol:.62,start:15.8012,end:152.3712},           // TS_13_Mummie_Boss
   victory:{file:'victory.mp3',vol:.7,once:true,then:'bubastis'},
 };
-// Which song plays where. Chapter I: Suno stage, the brothers' own theme for Frankula, first stage theme after him, Suno boss for Dracenstein. Every chapter has songs of its own: the Descent has its own stage and boss, with the first boss theme every sixth depth.
-const base=(kind,s=G.save)=>s.ch===9?(kind==='boss'?'constipator':'inferno'):s.ch===8?(kind==='boss'?'countess':s.mid?'dread':'bubastis'):s.ch===7?(kind==='boss'?'mourning':'dread'):s.ch===6?(kind==='boss'?'mourning2':'dusk'):s.ch===5?(kind==='boss'?'mourning':'stage2'):s.ch===4?(kind==='boss'?'snowman':'pass'):s.ch===3?(kind==='boss'?'countess':s.cp?'dread':'vespers'):s.ch===2?(kind==='boss'?(s.depth%6?'descentboss':'boss2'):'descent'):kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage';
-// Every level has a second record: Jonathan's four Dante songs. Snd.watch() turns it over after two minutes on the road, and back again after two more
-const SIDE={1:'mourning2',2:'mourning',3:'inferno',4:'mourning2',5:'inferno',6:'inferno',7:'mourning2',8:'mourning',9:'mourning'},turn=(id,s=G.save)=>Snd.flip&&SIDE[s.ch||1]||id;
-const tune=(kind,s=G.save)=>kind==='boss'||s.ch===8&&!s.mid?base(kind,s):turn(base(kind,s),s);
+// Which song plays where. Every level has its own songs and no song belongs to two levels (Jonathan, December 29: "I want everything to have its own thing"). Only the brothers' theme, the title and the victory may return.
+// Level I: Suno stage, the brothers' own theme for Frankula, first stage theme after him, Suno boss for Dracenstein
+const TUNES={2:['descent','descentboss'],3:['vespers','countess','dread'],4:['pass','snowman'],5:['arena','wherewolf'],6:['mourning2','mourning'],7:['lagoon','creature'],8:['temple','mummie','tombs'],9:['inferno','constipator']}; // [road, fight, second half of the road]
+const tune=(kind,s=G.save)=>{const t=TUNES[s.ch];return!t?kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage':kind==='boss'?s.ch===2&&s.depth%6===0?'boss2':t[1]:t[2]&&(s.ch===3?s.cp||s.mid:s.mid)?t[2]:t[0]};
 // The version is the ?v= number in index.html, and version.json must say the same. A page a phone has kept too long sees a newer one there and reloads itself, but never in the middle of a game.
 const VER=+(((document.currentScript||{}).src||'').match(/v=(\d+)/)||[])[1]||0;
 async function newer(){if(!VER||!/github\.io$/.test(location.hostname))return;try{const v=(await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;if(v>VER&&sessionStorage.getItem('turdslinger.tried')!=v&&!/play|ready|pause|results/.test(G.mode)&&document.getElementById('codes').hidden){sessionStorage.setItem('turdslinger.tried',v);location.replace('./?v='+v)}}catch(e){}}
