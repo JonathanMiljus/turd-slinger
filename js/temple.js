@@ -34,7 +34,7 @@ const Temple={
   mute:0,hold:0,
   fresh(){const c=[7,6,5,4,3,2,1].map(n=>Save.load(n)).find(Boolean),p=Save.load(7)||Save.load(6)||Save.load(5)||Save.load(4),s=Object.assign(Save.fresh(),{ch:8,spatter:1,gas:1,weight:1,strays:0,ruined:0,heard:0,home:0,mid:0,dawn:0});for(const q of SPELLS)s.xp[q.id]=Math.max(EVOLVE[1],c&&c.xp[q.id]||0);
     s.vials=(1<<Math.max(4,c?Math.min(5,bits(c.vials)):4))-1;s.herd=p?p.herd+bits(p.cats):1019;return s},
-  song(){const s=G.save;return s.dawn?null:tune('stage')},
+  song(){const s=G.save;return s.dawn?'mourn':tune('stage')},
   start(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.duck(1);this.load();reset();Descent.beaten=0;G.fade=40;Snd.music(this.song());Save.write();
     if(s.dawn)return this.wake();if(s.heard)UI.card('Chapter VIII',LEVEL.name);else opening(V8.open,()=>{s.heard=1;Save.write();UI.card('Chapter VIII',LEVEL.name)})},
   load(){const s=G.save,d=digDepth(TEMPLE.seed,TEMPLE.depth,{...TEMPLE,look:{...TEMPLE.look,...(s.dawn?{back:'dawn',pal:['rgba(70,66,92,.40)','#a9a3b4','#332f40','#c4bfcc']}:{})}});useLevel(d.def,d.tiles);const x=LEVEL.split*T,a=LEVEL.arenas.deep;LEVEL.coffins=[a.x0+5,a.x0+19,a.x0+33];LEVEL.set.push([13,a.x0+14,a.y,0],[8,a.x0+30,a.y,0]);LEVEL.zone=X=>X<x?'deep':'lab';
@@ -55,9 +55,9 @@ const Temple={
   boss(A){Story.enter(A);const f=makeMummie((A.x1-9)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V8.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);Snd.music(tune('boss'))})},
   calm(){this.mute=0;this.hold=0;this.rolls=[];G.guilt=0;document.body.classList.remove('guilt');Snd.still(0)},
   down(){const s=G.save;s.ruined++;G.bolts.length=0;this.calm();UI.boss(null);Snd.music(null);Bark.clear();G.hero.inv=9999;Ally.st='walk';for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);
-    after(130,()=>UI.talk(V8.end,()=>{G.hero.kneel=0;this.dusk=1;after(70,()=>{s.dawn=1;s.cp=1;s.huts=3;G.lastCp=1;Save.write();this.load();reset();Snd.music(null);this.dusk=0;G.fade=110;this.wake()})}))},
+    after(64,()=>Snd.music('bubastis'));after(130,()=>{UI.talk(V8.end,()=>{G.hero.kneel=0;this.dusk=1;after(70,()=>{s.dawn=1;s.cp=1;s.huts=3;G.lastCp=1;Save.write();this.load();reset();this.dusk=0;G.fade=110;this.wake()})})})},
   // ---- the morning after
-  wake(){const p=G.hero;p.face=-1;this.dusk=0;Snd.music(null);after(70,()=>UI.talk(V8.dawn))},
+  wake(){const p=G.hero;p.face=-1;this.dusk=0;Snd.music('mourn');after(70,()=>UI.talk(V8.dawn))},
   morning(at,once,stop){const s=G.save,p=G.hero;if(this.ended)return true;
     if(!this.counted&&at(LEVEL.deuce2,58)){stop(LEVEL.deuce2.x);UI.talk(V8.count,()=>{this.counted=1;if(s.cats&1)return;after(30,()=>UI.say('It will not come to a man in a hurry. Let go of everything.'))});return true}
     if(this.counted&&s.cats&1&&at(LEVEL.master,56)){this.ended=1;stop(LEVEL.master.x);p.kneel=9999;UI.talk(V8.master,()=>{p.kneel=9999;this.fly=1;Snd.still(1);after(330,()=>{Snd.still(0);this.fly=0;UI.talk(V8.razor,()=>{s.done=1;Save.write();p.kneel=9999;this.dusk=1;after(110,()=>{UI.results()})})})});return true}

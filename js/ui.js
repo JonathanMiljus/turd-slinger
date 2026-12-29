@@ -84,6 +84,8 @@ function wire(){
   sk.addEventListener('pointerup',()=>{if(off())UI.skip()});for(const e of['pointercancel','pointerleave'])sk.addEventListener(e,off);sk.addEventListener('contextmenu',e=>e.preventDefault());sk.addEventListener('click',e=>{if(e.detail===0)UI.skip()});
   try{UI.heard=new Set(JSON.parse(localStorage.getItem('turdslinger.heard')||'[]'))}catch(e){}
   el('pausebtn').addEventListener('click',()=>UI.pause());
+  // a call, a timer or another app can leave a phone's sound switched off. The next touch switches it on again
+  for(const e of['touchend','pointerup','keydown'])addEventListener(e,()=>{const c=Snd.ctx;if(c&&c.state!=='running'&&c.state!=='closed'&&!document.hidden)c.resume().catch(()=>{})},{passive:true,capture:true});
   addEventListener('pageshow',()=>In.clear());document.addEventListener('visibilitychange',()=>{In.clear();if(document.hidden){if((G.mode==='play'||G.mode==='ready')&&!G.cut){UI.pause()}if(Snd.ctx)Snd.ctx.suspend()}else if(Snd.ctx)Snd.ctx.resume()});
   addEventListener('pointerdown',()=>Snd.ctx&&Snd.ctx.state!=='running'&&Snd.ctx.resume());
 }

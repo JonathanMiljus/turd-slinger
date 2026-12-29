@@ -38,7 +38,7 @@ const MUSIC={
   countess:{file:'countess.mp3',vol:.62,start:23.4057,end:91.2457},
   boss:{file:'boss.mp3',vol:.62,start:10.3213,end:99.5493},
   boss2:{file:'boss_first.mp3',vol:.62,start:23.0226,end:78.7233},   // the first boss theme
-  omen:{file:'omen.mp3',vol:.8,once:true},                         // Jonathan's Parce Mundo (Suno). The hush before the drop plays under the scene where the brothers are first met...
+  omen:{file:'omen.mp3',vol:.8,once:true},                          // Jonathan's Parce Mundo (Suno). The hush before the drop plays under the scene where the brothers are first met...
   brothers:{file:'brothers.mp3',vol:.66,start:24.0443,end:137.2357}, // ...and the drop is the fight. This is their theme.
   pass:{file:'pass.mp3',vol:.62,start:26.8190,end:119.4110},       // his Autumn Doom, from the witches video
   snowman:{file:'snowman.mp3',vol:.64,start:29.9421,end:98.5276},
@@ -46,10 +46,13 @@ const MUSIC={
   descentboss:{file:'descentboss.mp3',vol:.62,start:10.9018,end:88.1745}, // Suno TS_06_Descent_Boss. Chapter II only
   vespers:{file:'vespers.mp3',vol:.66,start:28.5954,end:139.9010}, // Suno TS_04_Vespers_Stage: gothic harpsichord metal. Chapter III only
   bubastis:{file:'title.mp3',vol:.62},                             // the title theme, softer: the gentlest song there is, until Jonathan makes one for the temple
-  victory:{file:'victory.mp3',vol:.7,once:true},
+  mourn:{file:'title.mp3',vol:.3},                                 // the same, hardly there: the morning after, in the empty temple
+  inferno:{file:'inferno.mp3',vol:.6,start:24.4042,end:144.4591},               // Jonathan's "Per me si va ne la città dolente" (Suno, July 2025), the gate of Dante's Hell. The longer take: the House of Retention
+  constipator:{file:'constipator.mp3',vol:.64,start:1.8344,end:182.5172},      // the same words, his remastered take: the Constipator
+  victory:{file:'victory.mp3',vol:.7,once:true,then:'bubastis'},
 };
 // Which song plays where. Chapter I: Suno stage, the brothers' own theme for Frankula, first stage theme after him, Suno boss for Dracenstein. Every chapter has songs of its own: the Descent has its own stage and boss, with the first boss theme every sixth depth.
-const tune=(kind,s=G.save)=>s.ch===9?(kind==='boss'?'descentboss':s.mid?'dread':'omen'):s.ch===8?(kind==='boss'?'countess':s.mid?'dread':'bubastis'):s.ch===7?(kind==='boss'?'descentboss':'dread'):s.ch===6?(kind==='boss'?'boss':'dusk'):s.ch===5?(kind==='boss'?'boss2':'stage2'):s.ch===4?(kind==='boss'?'snowman':'pass'):s.ch===3?(kind==='boss'?'countess':s.cp?'dread':'vespers'):s.ch===2?(kind==='boss'?(s.depth%6?'descentboss':'boss2'):'descent'):kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage';
+const tune=(kind,s=G.save)=>s.ch===9?(kind==='boss'?'constipator':'inferno'):s.ch===8?(kind==='boss'?'countess':s.mid?'dread':'bubastis'):s.ch===7?(kind==='boss'?'descentboss':'dread'):s.ch===6?(kind==='boss'?'boss':'dusk'):s.ch===5?(kind==='boss'?'boss2':'stage2'):s.ch===4?(kind==='boss'?'snowman':'pass'):s.ch===3?(kind==='boss'?'countess':s.cp?'dread':'vespers'):s.ch===2?(kind==='boss'?(s.depth%6?'descentboss':'boss2'):'descent'):kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage';
 // The version is the ?v= number in index.html, and version.json must say the same. A page a phone has kept too long sees a newer one there and reloads itself, but never in the middle of a game.
 const VER=+(((document.currentScript||{}).src||'').match(/v=(\d+)/)||[])[1]||0;
 async function newer(){if(!VER||!/github\.io$/.test(location.hostname))return;try{const v=(await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;if(v>VER&&sessionStorage.getItem('turdslinger.tried')!=v&&!/play|ready|pause|results/.test(G.mode)&&document.getElementById('codes').hidden){sessionStorage.setItem('turdslinger.tried',v);location.replace('./?v='+v)}}catch(e){}}

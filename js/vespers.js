@@ -19,7 +19,7 @@ const Vespers={
   check(){const s=G.save,p=G.hero;if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V3.mid,()=>Snd.music(LEVEL.music2));return true}},
   boss(A){Story.enter(A);G.snuffed=0;const f=makeCountess((A.x1-8)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V3.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);Snd.music(LEVEL.bossMusic)})},
   down(){const s=G.save;s.ruined++;G.bolts.length=0;UI.boss(null);Snd.music(null);Bark.clear();G.hero.inv=9999;G.snuffed=0;for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);
-    after(150,()=>{Snd.music('dusk');UI.talk(V3.end,()=>{s.done=1;Save.write();G.items.push({k:'cat7',x:G.hero.x+26,y:G.arena.y*T,t:0});G.hero.kneel=9999;Snd.meow('m_late');Snd.play('bell');after(130,()=>{Snd.music('victory');UI.results()})})})},
+    after(64,()=>Snd.music('dusk'));after(150,()=>{UI.talk(V3.end,()=>{s.done=1;Save.write();G.items.push({k:'cat7',x:G.hero.x+26,y:G.arena.y*T,t:0});G.hero.kneel=9999;Snd.meow('m_late');Snd.play('bell');after(130,()=>{Snd.music('victory');UI.results()})})})},
   // a storm outside the windows: now and then the whole house shows itself
   weather(){if(G.light)G.light--;if(--G.storm<=0&&!G.cut){G.storm=rnd(620,1300);G.light=calm?0:34;after(24,()=>{Snd.hiss(700,40,2.2,{v:.42});Snd.tone(70,24,1.7,{type:'sine',v:.5})})}},
 };

@@ -31,7 +31,7 @@ const City={
   check(){const s=G.save,p=G.hero;if(!s.mid&&G.near===1&&p.ground){s.mid=1;UI.talk(V6.mid,()=>Save.write());return true}},
   boss(A){Story.enter(A);this.feet=[];const f=makeBigfoot((A.x1-8)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V6.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);Snd.music(tune('boss'))})},
   down(){const s=G.save;s.ruined++;G.bolts.length=0;UI.boss(null);Snd.music(null);Bark.clear();G.hero.inv=9999;for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);G.movers=G.movers.filter(m=>!m.link);
-    after(150,()=>{Snd.music(tune('stage'));UI.talk(V6.end,()=>{s.done=1;s.herd+=88;Save.write();Snd.play('bell');G.hero.kneel=9999;after(90,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V6.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
+    after(64,()=>Snd.music(tune('stage')));after(150,()=>{UI.talk(V6.end,()=>{s.done=1;s.herd+=88;Save.write();Snd.play('bell');G.hero.kneel=9999;after(90,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V6.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
   // one of his lines, if nobody else is speaking
   says(k,gap=700){if(G.cut||Bark.cur||Bark.q.length||G.t-this.told<gap)return;this.told=G.t;const L=V6.play[k],l=L.length>1?Bark.bag('city'+k,L):L[0];Bark.say([[M5,l[1],SAYS[M5+'|'+l[1]]]])},
 

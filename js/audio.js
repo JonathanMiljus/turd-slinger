@@ -12,7 +12,9 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
     this.levels();this.mute(this.muted);c.resume();if(this.want)this.music(this.want,true);
   },
   // Everything a scene needs is fetched and unpacked ahead of time, even before the first tap, so nothing arrives late on a phone. Songs keep their small packed form.
-  raw(f){ return this.packed[f]||(this.packed[f]=fetch('assets/'+f).then(r=>{if(!r.ok)throw new Error(f);return r.arrayBuffer()}).catch(e=>{delete this.packed[f];throw e})) },
+  // a download that has stalled is given up and asked for again, instead of being waited for until morning
+  patience(ms){ const a=new AbortController();setTimeout(()=>a.abort(),ms);return a.signal },
+  raw(f){ return this.packed[f]||(this.packed[f]=fetch('assets/'+f,{signal:this.patience(30000)}).then(r=>{if(!r.ok)throw new Error(f);return r.arrayBuffer()}).catch(e=>{delete this.packed[f];throw e})) },
   unpack(b){ const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=this.ctx||(this.off=this.off||new C(2,1,48000));return new Promise((ok,no)=>c.decodeAudioData(b.slice(0),ok,no)) },
   load(f){ return this.buf[f]||(this.buf[f]=this.raw(f).then(b=>{if(!f.startsWith('say/')&&!f.startsWith('vo_')&&!Object.values(MUSIC).some(m=>m.file===f))delete this.packed[f];return this.unpack(b)}).then(b=>{this.here[f]=1;return b}).catch(e=>{delete this.buf[f];return null})) },
   forget(f){ delete this.buf[f];delete this.here[f] },
@@ -20,7 +22,7 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
   async song(id){ const f=MUSIC[id].file;for(let n=0;n<4;n++){if(this.want!==id)return null;let b=null;if(n<2)b=await this.load(f);else try{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,r=await this.raw(f);b=await new Promise((ok,no)=>new C(1,1,24000).decodeAudioData(r.slice(0),ok,no));this.buf[f]=Promise.resolve(b);this.here[f]=1}catch(e){delete this.packed[f]}
       if(b)return b;delete this.packed[f];await new Promise(r=>setTimeout(r,350*(n+1)))}return null },
   // looked at every two seconds: the song that should be playing, is
-  watch(){ if(this.aw&&performance.now()-this.airAt>700)this.calm();if(this.ctx&&this.ctx.state!=='running'&&this.ctx.state!=='closed'&&!document.hidden&&this.want&&this.ctx.resume)this.ctx.resume().catch(()=>{});if(this.ctx&&this.ctx.state==='running'&&this.want&&!this.mus&&!this.fetching&&!document.hidden)this.music(this.want,true) },
+  watch(){ if(this.aw&&performance.now()-this.airAt>700)this.calm();if(this.ctx&&this.ctx.state!=='running'&&this.ctx.state!=='closed'&&!document.hidden&&this.want&&this.ctx.resume)this.ctx.resume().catch(()=>{});if(this.ctx&&this.ctx.state==='running'&&this.want&&(!this.mus||this.mus.id!==this.want)&&!this.fetching&&!document.hidden)this.music(this.want,true) },
   ahead(id){ return this.load(MUSIC[id].file) },
   files:lines=>lines.map(l=>UI.voiceOf(l)).filter(Boolean).map(v=>v.startsWith('vo_')?v+'.mp3':'say/'+v+'.mp3'),
   has(lines){ return !this.ctx||this.muted||this.files(lines).every(f=>this.here[f]) },
@@ -31,17 +33,21 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
   // every spoken line a chapter can need, brought in quietly, four at a time, so no scene waits for its voices
   lines(o,out=[]){ if(Array.isArray(o)&&typeof o[0]==='string'&&typeof o[1]==='string'){const v=UI.voiceOf(o);if(v)out.push(v.startsWith('vo_')?v+'.mp3':'say/'+v+'.mp3')}else if(o&&typeof o==='object')for(const k in o)this.lines(o[k],out);return out },
   async pack(files){ const Q=[...new Set(files)];await Promise.all([0,1,2,3].map(async()=>{while(Q.length)await this.raw(Q.shift()).catch(()=>{})})) },
-  async rest(ch){ for(const n of['title_hero','title_villains','title_descent','title_countess','title_snowman']){const i=new Image();i.src='assets/'+n+'.webp';this.keep.push(i)}await this.prep(ch);await this.load('farts.mp3');await this.load('gore.mp3');await this.load('meows.mp3');const all={1:SCRIPT,2:[TALES,CHATTER],3:V3,4:V4,5:V5,6:V6,7:V7,8:V8,9:V9};await this.pack(this.lines(all[ch]));await this.pack({1:['omen','brothers'],2:['descentboss'],3:['countess','dread'],4:['snowman'],5:['boss2','omen'],6:['boss','omen'],7:['descentboss','omen'],8:['dread','countess'],9:['dread','descentboss']}[ch].map(m=>MUSIC[m].file));if(ch===9)await this.pack(['strain.mp3','whirl.mp3','groan.mp3','burst.mp3','sigh.mp3','jet.mp3','swallow.mp3','belly.mp3']);if(ch===8)await this.pack(['purr.mp3','wind.mp3','lid.mp3','whirl.mp3','wrap.mp3']);await this.pack([...Object.keys(VOICES).map(v=>'say/'+v+'.mp3'),...this.lines(Object.values(all))]);this.ready(['r1',...Object.values(QUIPS).flat().map(q=>q[2])]) },
+  // every song a chapter can ask for, downloaded in the order he will meet them. Called when it starts, whichever door he came in by
+  songs(ch){ return this.pack(({1:['stage','omen','brothers','stage2','boss'],2:['descent','descentboss','boss2'],3:['vespers','dread','countess','dusk'],4:['pass','snowman','omen'],5:['stage2','boss2','omen'],6:['dusk','boss','omen'],7:['dread','descentboss','omen'],8:['bubastis','dread','countess'],9:['inferno','constipator','omen']}[ch]||[]).concat('victory').map(m=>MUSIC[m].file)) },
+  async rest(ch){ for(const n of['title_hero','title_villains','title_descent','title_countess','title_snowman']){const i=new Image();i.src='assets/'+n+'.webp';this.keep.push(i)}await this.prep(ch);await this.load('farts.mp3');await this.load('gore.mp3');await this.load('meows.mp3');const all={1:SCRIPT,2:[TALES,CHATTER],3:V3,4:V4,5:V5,6:V6,7:V7,8:V8,9:V9};await this.pack(this.lines(all[ch]));await this.songs(ch);if(ch===9)await this.pack(['strain.mp3','whirl.mp3','groan.mp3','burst.mp3','sigh.mp3','jet.mp3','swallow.mp3','belly.mp3']);if(ch===8)await this.pack(['purr.mp3','wind.mp3','lid.mp3','whirl.mp3','wrap.mp3']);await this.pack([...Object.keys(VOICES).map(v=>'say/'+v+'.mp3'),...this.lines(Object.values(all))]);this.ready(['r1',...Object.values(QUIPS).flat().map(q=>q[2])]) },
   // nothing at all, for as long as she is not speaking to him
   still(on){ if(this.ctx&&!this.muted&&!!on!==!!this.stilled){this.stilled=on?1:0;this.master.gain.setTargetAtTime(on?0:1,this.ctx.currentTime,on?.12:.3)} },
   levels(){if(!this.ctx)return;const c=this.ctx.currentTime;for(const[n,k]of[['mv','music'],['vv','voice'],['fv','fx']])this[n].gain.setTargetAtTime(Opt[k],c,.03)},
   mute(m){this.muted=m;this.stilled=0;if(this.ctx)this.master.gain.value=m?0:1},
-  async music(id,force){ if(this.want===id&&!force)return;this.want=id;if(!this.ctx)return;
-    const c=this.ctx,old=this.mus;this.mus=null;
-    if(old){old.g.gain.setTargetAtTime(0,c.currentTime,.25);old.s.stop(c.currentTime+1.4);if(!id||MUSIC[old.id].file!==MUSIC[id].file)this.forget(MUSIC[old.id].file)}
-    if(!id)return;const m=MUSIC[id],mine=this.fetching={},b=await this.song(id);if(this.fetching===mine)this.fetching=null;if(!b||this.want!==id||this.mus)return;
+  // The song that is playing plays on until the next one is here. Only music(null) is ever silence, and that is for a breath, not for a scene.
+  async music(id,force){ if(this.want===id&&!force)return;this.want=id;if(!this.ctx)return;const c=this.ctx,mine=this.req={};
+    const drop=()=>{const o=this.mus;this.mus=null;if(!o)return;o.s.onended=null;o.g.gain.setTargetAtTime(0,c.currentTime,.25);o.s.stop(c.currentTime+1.4);if(!id||MUSIC[o.id].file!==MUSIC[id].file)this.forget(MUSIC[o.id].file)};
+    if(!id){this.fetching=null;drop();return}
+    const m=MUSIC[id],on=this.mus;if(on&&!force&&MUSIC[on.id].file===m.file){this.fetching=null;on.id=id;on.g.gain.setTargetAtTime(m.vol,c.currentTime,.4);return} // the same song, only softer or louder
+    this.fetching=mine;const b=await this.song(id);if(this.fetching===mine)this.fetching=null;if(!b||this.want!==id||this.req!==mine)return;drop();
     const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=m.vol;s.connect(g);g.connect(this.mg);
-    if(!m.once){s.loop=true;if(m.end){s.loopStart=m.start;s.loopEnd=m.end}}
+    if(!m.once){s.loop=true;if(m.end){s.loopStart=m.start;s.loopEnd=m.end}}else s.onended=()=>{if(this.want===id)this.music(m.then||id,true)}; // a song with an end is followed by something
     s.start();this.mus={s,g,id};
   },
   duck(v,t=.08){ if(this.ctx)this.mg.gain.setTargetAtTime(v,this.ctx.currentTime,t) },
