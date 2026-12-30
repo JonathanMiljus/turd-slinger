@@ -1473,5 +1473,59 @@
 "Then hold it, Frankula.",
 "I am nearly whole, magician. It is very quiet in here."
 ]
+},
+{
+"take": "scatman_38",
+"who": "scatman",
+"lines": [
+"The Litany of the Order. We sang it before battle.",
+"Nobody could hold it in.",
+"There were nine of us. I was the tenor.",
+"You have not blinked since the temple."
+],
+"cuts": [
+3.95,
+5.87,
+8.7
+]
+},
+{
+"take": "slinger_38",
+"who": "slinger",
+"lines": [
+"What was that.",
+"It had a beat.",
+"Again.",
+"He’s alive. That’s worse for them."
+],
+"cuts": [
+1.5,
+3.3,
+4.65
+]
+},
+{
+"take": "deuce_38",
+"who": "deuce",
+"lines": [
+"He went last. He bit one of them."
+],
+"cuts": []
+},
+{
+"take": "frankula_38",
+"who": "frankula",
+"lines": [
+"That one bites, brother."
+],
+"cuts": []
+},
+{
+"take": "nar_38",
+"who": "narrator",
+"lines": [
+"Somewhere inside Frankula, somebody complains."
+],
+"cuts": []
 }
 ]

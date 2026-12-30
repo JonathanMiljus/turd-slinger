@@ -16,7 +16,7 @@ function crowd(L){const n=Diff().crowd;if(n<0)return L.filter((_,i)=>i%3!==1);re
 function beside([k,x,y]){const fly=KIND[k].fly,open=(X,Y)=>{const t=tile(X,Y);return t===0||t===2};
   for(const o of[2,-2,3,-3]){let ok=true;const X=x+o;for(let i=Math.min(x,X-1);i<=Math.max(x,X+1);i++)for(let j=1;j<4;j++)if(!open(i,y-j))ok=false;
     for(let i=X-1;ok&&!fly&&i<=X+1;i++){const t=tile(i,y);if(!(hard(t)||t===2))ok=false}if(ok)return[k,X,y,0]}return null}
-function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;d/=Diff().hp; // tougher enemies are the same enemies, each blow just counts for less
+function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;d/=Diff().hp;if(LEVEL.house&&!quiet)d*=1.15; // tougher enemies are the same enemies, each blow just counts for less. In Level IX he is angry
   if(f.k==='gargoyle'&&f.st==='wait'){f.st='wake';f.t=0;Snd.play('stone')}
   if(f.k==='bearer'&&shielded(f)){d*=.12;if(G.t-(f.clang||0)>14){f.clang=G.t;Snd.tone(900,420,.09,{type:'square',v:.06});for(let i=0;i<3;i++)part({c:'#ffd98a',r:.9,x:f.x+f.face*14,y:f.y-rnd(16,40),vx:f.face*rnd(1,2.6),vy:-rnd(.4,2),g:.14,life:14})}if(!G.shieldHint&&!G.cut){G.shieldHint=1;UI.say('Nothing gets past that shield. Get behind him, or wait until he swings.')}}
   const m=(f.foul?1.6:1)*(f.open||1);f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5)*(LEVEL.gold||1))}
@@ -29,6 +29,7 @@ function foeStep(){const p=G.hero;
   for(const f of G.foes){f.t++;if(f.flash)f.flash--;
     if(f.dead){f.vx*=.92;f.vy+=.3;if(!f.thru||f.boss)moveBody(f);if(!f.boss&&f.dead===(POP[f.k]||1))burst(f);f.dead++;continue}
     if(f.foul){f.foul--;if(!f.foul)f.soil=0;if(f.t%26===0)part({c:'#5a3714',r:1.6,x:f.x+rnd(-f.w/2,f.w/2),y:f.y-rnd(4,f.h),vy:.4,g:.1,life:24})}else if(f.soil&&f.t%8===0&&G.t-(f.hitT||0)>150)f.soil=Math.max(0,f.soil-1);
+    if(f.sung>0&&!f.boss){f.sung--;f.t--;f.vx*=.6;if(!f.fly&&!f.thru){f.vy=Math.min((f.vy||0)+.3,6);moveBody(f)}continue} // SCATMAN is singing: he can only sway
     if(f.boss){f.step();}
     else{if(Math.abs(f.x-G.cam.x-G.view/2)>G.view/2+150||Math.abs(f.y-G.cam.y-VH/2)>VH/2+120)continue;AI[f.k](f,p);
       let slow=f.foul?.45:1;if(f.ground&&G.puddles.some(q=>Math.abs(q.x-f.x)<20&&Math.abs(q.y-f.y)<4)){slow*=.5;if(!f.foul&&f.t%20===0)f.soil=Math.min(f.soilMax,f.soil+3)}
@@ -168,6 +169,7 @@ function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(
   if(f.k==='eel'){i=6+(f.dead?4:{coil:1,lunge:f.t<11?2:3,limp:4}[f.st]??0);off=(i===8?36:i===9?38:i===7?-2:4)*f.face}
   let sheet=f.k==='footman'||f.k==='stopper'||f.k==='guest'?'butler':f.k==='shabti'||f.k==='embalm'||f.k==='aunt'?'tombfoe':i!=null&&(f.k==='pilgrim'||f.k==='berg'||f.k==='eel')?'lagfoe':f.k==='flat'||f.k==='flea'||f.k==='lampman'?'cityfoe':ring!=null?'gladius':f.k==='breathless'||f.k==='snowling'?'frost':f.k==='choir'||f.k==='attendant'?'vesper':'enemy';if(!f.dead&&f.st==='walk'&&Math.abs(f.vx)>.12&&(f.k==='thrall'||f.k==='skeleton')){sheet='shamble';i=(f.k==='skeleton'?6:0)+Math.floor(f.anim||0)%6}else if(f.k==='thrall'&&f.st==='walk')i=0;
   const walks=GAIT[f.k]&&!f.dead&&f.ground!==false&&Math.abs(f.vx)>.12&&(f.st==='walk'||f.st==null)&&(f.k!=='footman'||f.hp/f.max>=.67);if(walks)i=gait(f,o);
+  if(f.sung>0){o.rot=(o.rot||0)+Math.sin(G.t*.26)*.13;o.sy=(o.sy||1)*(1-Math.abs(Math.cos(G.t*.26))*.05)}
   let x=f.x+off+x9,y=f.y+1;if(f.st==='wake'||f.st==='coil')x+=Math.sin(G.t*2)*1.4;
   if(f.dead){o.flash=null;x+=dying(f,o,Math.min(1,f.dead/(POP[f.k]||1)),g)}
   if(o.mid)y-=9;spr(g,sheet,i,x,y,o);drawFlies(g,f)}

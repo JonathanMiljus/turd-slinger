@@ -69,17 +69,35 @@ const City={
     if(st){for(const[i,d,s]of[[1,-150,.9],[2,-84,1],[1,96,.8],[2,150,1]])spr(g,'town',i,X+d,Y,{s,a:k});const u=t%110,up=u<46?0:u<60?(u-46)*9:u<96?126:Math.max(0,126-(u-96)*22);spr(g,'foot',up?4:u<8?5:0,X,Y+3-up,{s:1.15,a:k});if(u===108){Snd.play('boom');G.shake=10}return}
     spr(g,'town',q[0],X,Y,{s:q[1]*(.95+.05*k),a:k})}};
 
+// ---- the Litany: SCATMAN scats, and nobody who hears it can hold it in. Four phrases in assets/litany.mp3 (his Suno, TS_14_Scatman_Litany): [where it starts, how long, when each beat falls]. The last beat is the one that empties them
+const LITANY=[[.05,2.03,[.1,.28,.6,.8,1.14,1.5]],[2.23,3.43,[.12,.6,.75,.91,1.2,1.43,1.6,2.24,2.45]],[5.81,3.42,[.08,.55,.88,1.46,1.82,2.51,3.07]],[9.38,3.46,[.08,.48,.75,.97,1.19,1.43,1.81,2.35,2.55]]];
+const NOTES=[[[S,'What was that.'],[M5,'The Litany of the Order. We sang it before battle.'],[S,'It had a beat.'],[M5,'Nobody could hold it in.']],[[M5,'There were nine of us. I was the tenor.'],[S,'Again.']]];
+// how angry the Slinger is. He does not raise his voice. k 0 to 1
+const fury=(g,k)=>{const p=G.hero,t=G.t;if(p.dead||k<=0)return;glow(g,p.x,p.y-22,50+k*44,'rgba(255,30,14,.85)',(.3+Math.sin(t*.13)*.07)*k+.08);if(k>=1){glow(g,p.x,p.y-26,34,'rgba(255,120,50,.9)',.5);for(const d of[-1,1])glow(g,p.x+d*2.4+p.face*2,p.y-37,5,'rgba(255,60,30,1)',.9)}if(t%(k>.8?2:6)===0)part({c:t%4?'#7a1210':'#ff4a22',r:rnd(.7,1.8),x:p.x+rnd(-11,11),y:p.y-rnd(4,44),vx:rnd(-.2,.2),vy:-rnd(.5,1.5),life:rnd(16,30)|0})};
 // ---- SCATMAN. He walks between him and the cats, goes for whatever comes close, and comes back. Nothing hurts him, and he is never in the way.
 const Ally={
-  reset(){Object.assign(this,{x:G.hero.x-26,y:G.hero.y,face:1,st:'walk',t:0,cd:60,a:0,go:0,vy:0,stood:true,mark:null,fire:[],v:0,ph:0,run:0,air:0,hit:0,up:0,base:G.hero.y})},
+  reset(){Object.assign(this,{x:G.hero.x-26,y:G.hero.y,face:1,st:'walk',t:0,cd:60,a:0,go:0,vy:0,stood:true,mark:null,fire:[],v:0,ph:0,run:0,air:0,hit:0,up:0,base:G.hero.y,lit:360,rings:[],notes:[],tune:-1,beat:0});Snd.hymn(-1)},
   floor(x,y){const m=G.movers.find(m=>m.boat&&Math.abs(x-m.x)<m.w/2&&y<m.y+34&&y>m.y-60);if(m)return m.y;for(let j=Math.floor((y-20)/T);j<Math.floor(y/T)+4;j++){const t=tile(Math.floor(x/T),j);if(hard(t)||t===2)return j*T}return null},
   // his legs follow the ground he really covers: a walk, a run when he is late, a leap when there is no floor under him, and a landing. A boat that carries him is not walking
   step(){const x=this.x,y=this.y;this.act();const b=G.movers.find(m=>m.boat&&Math.abs(this.x-m.x)<m.w/2&&Math.abs(this.y-m.y)<12),dx=this.x-x-(b&&b.dx||0),dy=this.y-y,far=Math.abs(dx)>40||Math.abs(dy)>60;if(far)return;
     this.v+=(Math.abs(dx)-this.v)*.3;this.up+=(dy-this.up)*.4;this.run=this.v>(this.run?1.3:1.75)?1:0;this.ph+=Math.abs(dx)/(this.run?15:8.8);if(this.v<.22)this.ph=.4;
     const off=!b&&(this.st==='walk'||this.st==='go')&&!this.under(this.x,this.y);if(off){this.air++;this.leap=this.air<4?0:this.up<-1.7?13:Math.max(this.leap||0,this.up<-1?13:this.up<1.1?14:15)}else{if(this.air>9)this.hit=9;this.air=0;if(this.hit)this.hit--}},
   pose(){if(this.air>3)return this.leap||14;if(this.hit&&this.v<1.4)return 16;if(this.v<.22)return -1;return(this.run?6:0)+Math.floor(this.ph)%6},
-  act(){const p=G.hero;this.t++;if(this.cd)this.cd--;for(const b of this.fire){b.t++;const f=b.f;if(!f||f.dead||f.ghost){b.gone=1;continue}const dx=f.x-b.x,dy=f.y-f.h*.5-b.y,d=Math.hypot(dx,dy);b.x+=dx/d*4.6;b.y+=dy/d*4.6;if(b.t%2===0)part({c:b.t%4?'#c79bff':'#7a3fd0',r:rnd(1,2.4),x:b.x,y:b.y,vx:rnd(-.4,.4),vy:rnd(-.6,.2),life:18});if(d<30+f.w*.3||b.t>150){b.gone=1;harm(f,20,8);flower(b.x,b.y,.2);Snd.play('splat')}}this.fire=this.fire.filter(b=>!b.gone);
-    if(G.cut&&Show.is('by')){const x=p.x+(p.x>G.cam.x+G.view-110?-52:52);if(Math.abs(x-this.x)>3){this.face=sgn(x-this.x);this.x+=clamp((x-this.x)*.12,-2.4,2.4);this.go=8;this.a+=.12}else{this.face=sgn(p.x-this.x);if(this.go)this.go--}this.y=this.floor(this.x,p.y)??p.y;this.st='walk';return}
+  // who can hear him
+  crowd(r=215){return G.foes.filter(f=>!f.dead&&!f.ghost&&!f.harmless&&f.st!=='wait'&&f.st!=='asleep'&&Math.abs(f.x-this.x)<r+(f.boss?60:0)&&Math.abs(f.y-this.y)<130)},
+  sing(){const L=LITANY[this.tune],t=this.t/60,n=L[2].length;this.land();
+    while(this.beat<n&&t>=L[2][this.beat]){const last=++this.beat===n;this.rings.push({x:this.x,y:this.y-34,t:0,last});for(let i=0;i<(last?7:2);i++)this.notes.push({x:this.x+rnd(-6,6),y:this.y-58,vx:rnd(-1.7,1.7)+this.face*.5,vy:-rnd(.5,1.5),t:0,k:Math.random()<.4,a:rnd(0,6)});G.shake=Math.max(G.shake,last?8:1.5);
+      for(const f of this.crowd()){f.hitT=G.t;if(f.boss){harm(f,last?26:5,f.soilMax<1e6?f.soilMax*(last?.09:.02):0,0,1);continue}f.sung=last?34:Math.max(f.sung||0,50);harm(f,last?9:2,last?f.soilMax:f.soilMax*.7/n,0,1);if(last){for(let i=0;i<9;i++)part({c:DUNG[i%4],r:rnd(1.2,3.2),x:f.x+rnd(-6,6),y:f.y-rnd(4,14),vx:rnd(-1.6,1.6),vy:-rnd(.2,1.6),g:.16,life:40,drop:1});splat(f.x,f.y,5)}}
+      if(last){Snd.fart('huge',.55);G.hero.rage=Math.min(100,G.hero.rage+6)}}
+    if(t>L[1]+.1){this.st='walk';this.t=0;this.cd=90;this.lit=1380;this.tune=-1;this.after()}},
+  // the first time, somebody has to ask
+  after(){const s=G.save,k=Math.max(...[6,7,8,9].map(c=>c===s.ch?s.sang|0:(Save.load(c)||{}).sang|0));if(k<NOTES.length){s.sang=k;const go=()=>{if(G.cut||G.arena||(s.sang|0)!==k)return;s.sang=k+1;Bark.say(NOTES[k].map(l=>[l[0],l[1],SAYS[l[0]+'|'+l[1]]]))};after(30,go)}},
+  hymn(){this.tune=(this.last=((this.last??Math.random()*4|0)+1)%4);this.st='sing';this.t=0;this.beat=0;Snd.hymn(this.tune)},
+  act(){const p=G.hero;this.t++;if(this.cd)this.cd--;if(this.lit>0&&!G.cut)this.lit--;for(const r of this.rings)r.t++;this.rings=this.rings.filter(r=>r.t<(r.last?44:26));for(const n of this.notes){n.t++;n.x+=n.vx;n.y+=n.vy;n.vy-=.01}this.notes=this.notes.filter(n=>n.t<64);
+    if(this.st==='sing'){if(G.cut||this.tune<0||G.reck){Snd.hymn(-1);this.st='walk';this.tune=-1;this.lit=900}else return this.sing()}
+    if(!G.cut&&this.lit<=0&&this.stood&&(this.st==='walk')&&!G.reck&&!G.sup&&!Snd.vo&&!Bark.cur&&!p.dead&&!(LEVEL.temple&&Temple.mute>0)&&Math.abs(this.x-p.x)<200){const L=this.crowd(180);if(L.length>1||L.some(f=>f.boss)&&G.boss&&G.t%90===0)return this.hymn()}
+    for(const b of this.fire){b.t++;const f=b.f;if(!f||f.dead||f.ghost){b.gone=1;continue}const dx=f.x-b.x,dy=f.y-f.h*.5-b.y,d=Math.hypot(dx,dy);b.x+=dx/d*4.6;b.y+=dy/d*4.6;if(b.t%2===0)part({c:b.t%4?'#c79bff':'#7a3fd0',r:rnd(1,2.4),x:b.x,y:b.y,vx:rnd(-.4,.4),vy:rnd(-.6,.2),life:18});if(d<30+f.w*.3||b.t>150){b.gone=1;harm(f,20,8);flower(b.x,b.y,.2);Snd.play('splat')}}this.fire=this.fire.filter(b=>!b.gone);
+    if(G.cut&&(Show.is('by')||Show.is('rage'))){const x=p.x+(p.x>G.cam.x+G.view-110?-52:52);if(Math.abs(x-this.x)>3){this.face=sgn(x-this.x);this.x+=clamp((x-this.x)*.12,-2.4,2.4);this.go=8;this.a+=.12}else{this.face=sgn(p.x-this.x);if(this.go)this.go--}this.y=this.floor(this.x,p.y)??p.y;this.st='walk';return}
     if(this.st==='corner'){const a=G.arena,b=G.boss;if(!a||!b||b.hp<=0){this.st='walk';return}const x=a.x0*T+22,d=x-this.x;this.y=a.y*T;if(Math.abs(d)>3){this.x+=clamp(d,-2.6,2.6);this.face=sgn(d);this.go=8;this.a+=.18}else{this.face=-1;if(this.go)this.go--}return} // she told him to
     if(this.st==='chain'){if(!G.boss||!/hop|trip/.test(G.boss.st)){this.st='walk';this.t=0}return}
     if(this.st==='go'){const f=this.mark,d=f?f.x-this.x:0;if(!f||f.dead||f.ghost||Math.abs(f.y-this.base)>40||this.t>70){this.st='walk';return}this.face=sgn(d);const nx=this.x+this.face*4.4,fl=this.floor(nx,this.base);if(fl==null||Math.abs(fl-this.base)>18||solidAt(nx+this.face*8,this.y-12)){this.st='walk';this.cd=50;return}this.x=nx;this.base=fl;this.y+=(fl-this.y)*.4;this.a+=.3;this.go=8;if(Math.abs(d)<f.w/2+24){this.st='cut';this.t=0}return}
@@ -96,10 +114,13 @@ const Ally={
   under(x,y){const f=this.floor(x,y);return f!=null&&Math.abs(f-y)<7},
   // he falls like anybody else
   land(){const f=this.floor(this.x,this.y);this.vy=Math.min((this.vy||0)+.34,7);if(f!=null&&this.y+this.vy>=f){this.y=this.y>f+8?this.y+(f-this.y)*.4:f;this.vy=0;this.stood=true}else if(f==null&&this.y>LH*T){this.x=G.hero.x;this.y=G.hero.y}else{this.y+=this.vy;this.stood=false}},
-  draw(g){for(const b of this.fire){glow(g,b.x,b.y,30,'rgba(170,90,255,.9)',.7);spr(g,'fx',0,b.x,b.y,{mid:1,s:1.1,rot:b.t*.3})}
+  music(g){g.save();for(const r of this.rings){const m=r.last?44:26,k=r.t/m,R=(r.last?230:150)*(1-(1-k)**2);g.globalAlpha=(1-k)*(r.last?.9:.55);g.strokeStyle=r.last?'#ffcf5a':'#b98cff';g.lineWidth=(r.last?5:2.4)*(1-k)+.4;g.beginPath();g.ellipse(r.x,r.y,R,R*.5,0,0,7);g.stroke()}
+    for(const n of this.notes){const k=n.t/64;g.globalAlpha=Math.min(1,2.2*(1-k));const x=n.x+Math.sin(n.t*.14+n.a)*4,y=n.y;for(const[c,w]of[['#1a0b22',1.2],[n.t%64>40?'#a8743a':'#ffd76a',0]]){g.fillStyle=g.strokeStyle=c;g.lineWidth=1.5+w*1.4;g.beginPath();g.ellipse(x,y,3.4+w,2.5+w,-.4,0,7);g.fill();g.beginPath();g.moveTo(x+3,y-1);g.lineTo(x+3,y-12);if(n.k){g.lineTo(x+12,y-14);g.lineTo(x+12,y-3)}else g.quadraticCurveTo(x+5,y-8,x+8.5,y-6);g.stroke();if(n.k){g.beginPath();g.ellipse(x+9,y-2.4,3.4+w,2.5+w,-.4,0,7);g.fill()}}}g.restore()},
+  draw(g){this.music(g);for(const b of this.fire){glow(g,b.x,b.y,30,'rgba(170,90,255,.9)',.7);spr(g,'fx',0,b.x,b.y,{mid:1,s:1.1,rot:b.t*.3})}
     if(this.st==='chain'&&G.boss){const f=G.boss,x0=this.x+this.face*14,y0=this.y-30,x1=f.x-f.face*62,y1=f.y-84,n=Math.max(4,Math.round(Math.hypot(x1-x0,y1-y0)/20));for(let i=0;i<=n;i++){const k=i/n;spr(g,'town',i&1?16:15,x0+(x1-x0)*k,y0+(y1-y0)*k+Math.sin(k*3.14)*(f.st==='trip'?2:16),{mid:1,s:.82,rot:Math.atan2(y1-y0,x1-x0)+1.57})}}
     const st=this.st,t=this.t,F=this.face>0,y=this.y+1,q=st==='walk'||st==='go'||st==='corner'?this.pose():st==='cut'&&t>21?12:-1;
     if(q>=0)spr(g,'scat2',q,this.x+(st==='cut'?this.face*5:0),y,{flip:F,s:.88});
+    else if(st==='sing'){const L=LITANY[this.tune]||LITANY[0],b=L[2],u=t/60,l=b.filter(q=>q<=u).pop()??0,d=Math.min(1,(u-l)*6),end=u>=b[b.length-1];glow(g,this.x,this.y-50,54,'rgba(190,130,255,.8)',.35+.4*(1-d));spr(g,'scat',end||this.beat%2===0?7:6,this.x,y,{flip:F,s:.92,sy:(end?1.05:1)-.07*(1-d),sx:1+.05*(1-d),rot:(this.beat&1?1:-1)*.045*(1-d*.6)})}
     else{const i=st==='cut'?t<9?8:9:st==='cast'?7:st==='chain'?8:6,k=st==='cut'?t<9?1+t*.004:1-Math.max(0,4-(t-9))*.02:1+Math.sin(G.t*(st==='cast'?.16:.05))*(st==='cast'?.02:.012); // 9 is drawn the other way round
       spr(g,'scat',i,this.x+(st==='chain'?Math.sin(G.t*1.6)*1.2:st==='cut'?this.face*(t<9?-t*.5:7):0),y,{flip:i===9?!F:F,s:.92,sy:k})}if(this.st==='cast')glow(g,this.x+this.face*12,this.y-60,24,'rgba(170,90,255,.9)',.6)}};
 

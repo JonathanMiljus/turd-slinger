@@ -557,5 +557,16 @@ const SAYS={
 "dracenstein|You taught me to hold things, Master.": "dracenstein_nine_1",
 "dracenstein|Bitter.": "dracenstein_nine_2",
 "dracenstein|Then hold it, Frankula.": "dracenstein_nine_3",
-"dracenstein|I am nearly whole, magician. It is very quiet in here.": "dracenstein_nine_4"
+"dracenstein|I am nearly whole, magician. It is very quiet in here.": "dracenstein_nine_4",
+"scatman|The Litany of the Order. We sang it before battle.": "scatman_38_1",
+"scatman|Nobody could hold it in.": "scatman_38_2",
+"scatman|There were nine of us. I was the tenor.": "scatman_38_3",
+"scatman|You have not blinked since the temple.": "scatman_38_4",
+"slinger|What was that.": "slinger_38_1",
+"slinger|It had a beat.": "slinger_38_2",
+"slinger|Again.": "slinger_38_3",
+"slinger|He’s alive. That’s worse for them.": "slinger_38_4",
+"deuce|He went last. He bit one of them.": "deuce_38_1",
+"frankula|That one bites, brother.": "frankula_38_1",
+"narrator|Somewhere inside Frankula, somebody complains.": "nar_38_1"
 };
