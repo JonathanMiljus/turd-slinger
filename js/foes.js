@@ -10,7 +10,7 @@ const KIND={
   footman:{w:20,h:52,hp:34,dmg:10,soilMax:80},stopper:{w:26,h:44,hp:34,dmg:9,soilMax:56},guest:{w:18,h:46,hp:20,dmg:11,soilMax:40},
   breathless:{w:18,h:42,hp:22,dmg:10,soilMax:44},snowling:{w:18,h:20,hp:9,dmg:8,soilMax:16},
 };
-const makeFoe=([k,x,y,elite])=>{const f={k,x:x*T+8,y:y*T,vx:0,vy:0,face:-1,soil:0,foul:0,flash:0,t:Math.floor(rnd(0,90)),st:'wait',ground:false,...KIND[k],hx:x*T+8,hy:y*T,elite};LEVEL.scale(f,x);f.max=f.hp;return f};
+const makeFoe=([k,x,y,elite])=>{const f={k,x:x*T+8,y:y*T,vx:0,vy:0,face:-1,soil:0,foul:0,flash:0,t:Math.floor(rnd(0,90)),st:'wait',ground:false,...KIND[k],hx:x*T+8,hy:y*T,elite};LEVEL.scale(f,x);f.max=f.hp;return Trouble.give(f,x,y)};
 // the crowd for today's difficulty. Works on the level's own list and never changes it, so friends still share the same halls.
 function crowd(L){const n=Diff().crowd;if(n<0)return L.filter((_,i)=>i%3!==1);return n?L.concat(L.filter((_,i)=>i%2===0).map(beside).filter(Boolean)):L}
 function beside([k,x,y]){const fly=KIND[k].fly,open=(X,Y)=>{const t=tile(X,Y);return t===0||t===2};
@@ -19,20 +19,21 @@ function beside([k,x,y]){const fly=KIND[k].fly,open=(X,Y)=>{const t=tile(X,Y);re
 function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;d/=Diff().hp;if(LEVEL.house&&!quiet)d*=1.15; // tougher enemies are the same enemies, each blow just counts for less. In Level IX he is angry
   if(f.k==='gargoyle'&&f.st==='wait'){f.st='wake';f.t=0;Snd.play('stone')}
   if(f.k==='bearer'&&shielded(f)){d*=.12;if(G.t-(f.clang||0)>14){f.clang=G.t;Snd.tone(900,420,.09,{type:'square',v:.06});for(let i=0;i<3;i++)part({c:'#ffd98a',r:.9,x:f.x+f.face*14,y:f.y-rnd(16,40),vx:f.face*rnd(1,2.6),vy:-rnd(.4,2),g:.14,life:14})}if(!G.shieldHint&&!G.cut){G.shieldHint=1;UI.say('Nothing gets past that shield. Get behind him, or wait until he swings.')}}
-  const m=(f.foul?1.6:1)*(f.open||1);f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5)*(LEVEL.gold||1))}
+  if(!quiet){if(f.boss){if(Clench.tight(f)){d*=Diff().clench;Trouble.dull(f,'stone');if(!G.clenchHint&&!G.cut){G.clenchHint=1;UI.say('He is clenched. Make him miss, or dash through the blow, and he is open.')}}}else{const k=Trouble.soak(f,d,soil);d*=k;if(k<.2)soil*=.25}}
+  const m=(f.foul?1.6:1)*(f.open||(f.bared>G.t?1.5:1))*(f.weak>G.t?1.25:1);f.hp-=d*m;f.flash=4;f.hitT=G.t;if(!quiet){Snd.play('splat');if(!G.reck)G.hero.rage=Math.min(100,G.hero.rage+d*(f.boss?.11:.5)*(LEVEL.gold||1))}
   if(!f.boss&&f.k!=='gargoyle')f.vx+=clamp(vx,-1,1)*.9;
   if(!f.foul){f.soil+=soil;if(f.soil>=f.soilMax){f.soil=f.soilMax;f.foul=f.boss?130:260;Snd.play('full');float(f.x,f.y-f.h-10,'BEFOULED','#c8ff5a');if(f.boss){freeze(9);orbs(f.x,f.y-f.h/2,BOSS_ORBS)}f.onFoul&&f.onFoul()}}
   if(f.hp<=0){f.hp=0;if(f.boss){freeze(16);Ledger.kill(f.k);undone(f)}else f.over=d*m>=20;f.onDeath?f.onDeath():killFoe(f)}}
 // The body gets a moment to know it, then burst() in js/gore.js takes it apart its own way.
-function killFoe(f){freeze(f.k==='gargoyle'?5:3);Ledger.kill(f.k);if(LEVEL.id>1)Descent.ruin(f);if(LEVEL.id>5)Ally.charge(3);f.dead=1;f.t=0;f.vy=0;f.vx=sgn(f.x-G.hero.x)*(f.over?1.4:.6);Snd.play('kill');if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
+function killFoe(f){freeze(f.k==='gargoyle'?5:3);Ledger.kill(f.k);if(LEVEL.id>1)Descent.ruin(f);if(LEVEL.id>5)Ally.charge(3);if(f.foul&&Up.has('p3'))Cloud.put(f.x,f.y,40,200);if(Up.has('e6')&&!G.hero.ground){G.hero.air=0;G.hero.dashCd=0}f.dead=1;f.t=0;f.vy=0;f.vx=sgn(f.x-G.hero.x)*(f.over?1.4:.6);Snd.play('kill');if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
 function foeStep(){const p=G.hero;
   for(const f of G.foes){f.t++;if(f.flash)f.flash--;
     if(f.dead){f.vx*=.92;f.vy+=.3;if(!f.thru||f.boss)moveBody(f);if(!f.boss&&f.dead===(POP[f.k]||1))burst(f);f.dead++;continue}
     if(f.foul){f.foul--;if(!f.foul)f.soil=0;if(f.t%26===0)part({c:'#5a3714',r:1.6,x:f.x+rnd(-f.w/2,f.w/2),y:f.y-rnd(4,f.h),vy:.4,g:.1,life:24})}else if(f.soil&&f.t%8===0&&G.t-(f.hitT||0)>150)f.soil=Math.max(0,f.soil-1);
     if(f.sung>0&&!f.boss){f.sung--;f.t--;f.vx*=.6;if(!f.fly&&!f.thru){f.vy=Math.min((f.vy||0)+.3,6);moveBody(f)}continue} // SCATMAN is singing: he can only sway
-    if(f.boss){f.step();}
-    else{if(Math.abs(f.x-G.cam.x-G.view/2)>G.view/2+150||Math.abs(f.y-G.cam.y-VH/2)>VH/2+120)continue;AI[f.k](f,p);
-      let slow=f.foul?.45:1;if(f.ground&&G.puddles.some(q=>Math.abs(q.x-f.x)<20&&Math.abs(q.y-f.y)<4)){slow*=.5;if(!f.foul&&f.t%20===0)f.soil=Math.min(f.soilMax,f.soil+3)}
+    if(f.boss){f.step();Clench.step(f)}
+    else{if(Math.abs(f.x-G.cam.x-G.view/2)>G.view/2+150||Math.abs(f.y-G.cam.y-VH/2)>VH/2+120)continue;AI[f.k](f,p);Trouble.step(f);
+      let slow=(f.foul?.45:1)*(f.weak>G.t?.5:1);if(f.ground&&G.puddles.some(q=>Math.abs(q.x-f.x)<20&&Math.abs(q.y-f.y)<4)){slow*=.5;if(!f.foul&&f.t%20===0)f.soil=Math.min(f.soilMax,f.soil+3)}
       const vx=f.vx;f.vx*=slow;if(f.thru){f.x+=f.vx;f.y+=f.vy}else moveBody(f);if(f.deck)Lagoon.deck(f);if(STRIDE[f.k]&&f.ground)f.anim=(f.anim||0)+Math.abs(f.vx)/STRIDE[f.k]*6;if(!f.wall)f.vx=vx}
     if(!f.ghost&&!p.dead&&!f.harmless&&f.st!=='wait'&&boxHit({x:f.x,y:f.y-2,w:f.w*.8,h:f.h*.85},p))hurtHero(f.dmg,f.x,false,f);
   }
@@ -172,7 +173,7 @@ function drawFoe(g,f){if(f.ghost&&!f.draw)return;if(f.draw){f.draw(g);drawFlies(
   if(f.sung>0){o.rot=(o.rot||0)+Math.sin(G.t*.26)*.13;o.sy=(o.sy||1)*(1-Math.abs(Math.cos(G.t*.26))*.05)}
   let x=f.x+off+x9,y=f.y+1;if(f.st==='wake'||f.st==='coil')x+=Math.sin(G.t*2)*1.4;
   if(f.dead){o.flash=null;x+=dying(f,o,Math.min(1,f.dead/(POP[f.k]||1)),g)}
-  if(o.mid)y-=9;spr(g,sheet,i,x,y,o);drawFlies(g,f)}
+  if(o.mid)y-=9;Trouble.under(g,f,o);spr(g,sheet,i,x,y,o);Trouble.over(g,f);drawFlies(g,f)}
 function drawFlies(g,f){if(!f.foul||f.dead)return;const n=f.boss?7:4;for(let i=0;i<n;i++){const a=G.t*(.09+i*.013)+i*2.1;spr(g,'fx',12+((G.t+i)>>1)%2,f.x+Math.cos(a)*(f.w*.7+6),f.y-f.h*.6+Math.sin(a*1.7)*f.h*.4,{mid:1,s:.95,flip:Math.sin(a)>0})}}
 // ---- enemy projectiles
 G.bolts=[];

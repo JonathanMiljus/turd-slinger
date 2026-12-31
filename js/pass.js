@@ -122,7 +122,7 @@ const snowBurst=(x,y,n)=>{for(let i=0;i<n;i++)part({c:['#ffffff','#dcebfb','#a9c
 
 // ---- the Abdominable Snowman. Twenty-four abdominals stand between him and the truth.
 const ABS=24;
-function makeSnowman(x,y){const A=G.arena,f={k:'snowman',name:'THE ABDOMINABLE SNOWMAN',boss:1,x,y,w:46,h:108,vx:0,vy:0,face:-1,hp:3300,max:3300,dmg:13,soil:0,soilMax:460,foul:0,flash:0,t:0,st:'stand',ground:true,anim:0,seq:0,phase:1,abs:ABS,harmless:0,hx:0,low:.28},floor=y;
+function makeSnowman(x,y){const A=G.arena,f={k:'snowman',name:'THE ABDOMINABLE SNOWMAN',boss:1,x,y,w:46,h:108,vx:0,vy:0,face:-1,hp:2900,max:2900,dmg:13,soil:0,soilMax:460,foul:0,flash:0,t:0,st:'stand',ground:true,anim:0,seq:0,phase:1,abs:ABS,harmless:0,hx:0,low:.28},floor=y;
   const go=s=>{f.st=s;f.t=0},X=v=>clamp(v,A.x0*T+34,(A.x1+1)*T-34),q=()=>f.phase===2?.82:1;
   f.onFoul=()=>{G.wind=null;f.vx=0;if(f.y<floor)f.y=floor;go('stained');Snd.play('roar');mercy(f)};
   f.onDeath=()=>{G.wind=null;f.ghost=1;f.y=floor;f.vx=0;go('melt');Pass.down()};

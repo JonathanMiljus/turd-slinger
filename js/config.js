@@ -13,15 +13,16 @@ const SPELLS=[
   {id:'spatter',names:['Spatter','Splatterstorm','Blight Bloom'],                        sup:'Brown Tide',short:'Spatter',cost:13, every:24, icon:5},
   {id:'weight', names:['The Great Weight','The Greater Weight','The Final Weight'],      sup:'Monolith',  short:'Weight',cost:26, every:42, icon:2},
 ];
-const EVOLVE=[0,130,430];   // damage dealt with a spell before it reaches forms I, II, III
+const EVOLVE=[0,600,5200];  // damage dealt with a spell before it reaches forms I, II, III. The third waits for Level VII, or for depth 12 of the Descent: see formCap() in js/supers.js
 const SUPER_COST=50;        // half the gold bar. A full bar becomes the Reckoning instead.
 // How hard is it today? hp and dmg multiply what the enemies have and do (never spikes or holy water).
 // crowd: -1 leaves out every third enemy, 1 gives every second one a companion. choir: how many singers the Countess may keep.
+// sling: what the free attack is worth. clench: how much of a blow a boss feels while he is clenched. trouble: how many in ten carry a lid, clench, or catch what is thrown (js/picks.js).
 // The place in this list is what saves and save codes store, so keep the order.
 const DIFFS=[
-  {name:'Liquid Diarrhea',tag:'Easy',hp:.7,dmg:.6,crowd:-1,choir:2,note:'It passes quickly. Fewer of them come, and they go down soft.'},
-  {name:'Bowel Movement',tag:'Medium',hp:1,dmg:1,crowd:0,choir:3,note:'Regular. The day as it was meant to be.'},
-  {name:'Constipation',tag:'Hard',hp:1.4,dmg:1.35,crowd:1,choir:4,note:'Nothing moves without a fight. More of them, and they hurt.'},
+  {name:'Liquid Diarrhea',tag:'Easy',hp:.7,dmg:.6,crowd:-1,choir:2,sling:1.15,clench:1,trouble:0,note:'It passes quickly. Fewer of them come, and they go down soft.'},
+  {name:'Bowel Movement',tag:'Medium',hp:1,dmg:1.1,crowd:0,choir:3,sling:.75,clench:.6,trouble:3,note:'Regular. The day as it was meant to be.'},
+  {name:'Constipation',tag:'Hard',hp:1.4,dmg:1.3,crowd:1,choir:4,sling:.8,clench:.55,trouble:5,note:'Nothing moves without a fight. More of them, and they hurt.'},
 ];
 const Diff=()=>DIFFS[G.save&&G.save.diff!=null?G.save.diff:1];
 // corn, whole, in the three ordinary spells: one Sling lump in this many carries a kernel, one Spatter lump in this many, and this many ride in each Great Weight
@@ -68,5 +69,5 @@ const TUNES={2:['descent','descentboss'],3:['vespers','countess','dread'],4:['pa
 const tune=(kind,s=G.save)=>{const t=TUNES[s.ch];return!t?kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage':kind==='boss'?s.ch===2&&s.depth%6===0?'boss2':t[1]:t[2]&&(s.ch===3?s.cp||s.mid:s.mid)?t[2]:t[0]};
 // The version is the ?v= number in index.html, and version.json must say the same. A page a phone has kept too long sees a newer one there and reloads itself, but never in the middle of a game.
 const VER=+(((document.currentScript||{}).src||'').match(/v=(\d+)/)||[])[1]||0;
-async function newer(){if(!VER||!/github\.io$/.test(location.hostname))return;try{const v=(await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;if(v>VER&&sessionStorage.getItem('turdslinger.tried')!=v&&!/play|ready|pause|results/.test(G.mode)&&document.getElementById('codes').hidden){sessionStorage.setItem('turdslinger.tried',v);location.replace('./?v='+v)}}catch(e){}}
+async function newer(){if(!VER||!/github\.io$/.test(location.hostname))return;try{const v=(await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;if(v>VER&&sessionStorage.getItem('turdslinger.tried')!=v&&!/play|ready|pause|results|pick/.test(G.mode)&&document.getElementById('codes').hidden){sessionStorage.setItem('turdslinger.tried',v);location.replace('./?v='+v)}}catch(e){}}
 addEventListener('load',newer);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});

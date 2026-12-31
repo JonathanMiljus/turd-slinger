@@ -63,17 +63,18 @@ BOSS=r"""()=>{
    if(p.rage>=(G.save.botWait?100:50))In.edge.reckon=7;if(LEVEL.id>5&&Ally.ch>=100)In.edge.ally=7;
    const L=spells();In.held.cast=p.bile>70&&G.t%200<30&&L.length>1;if(In.held.cast)p.spell=G.save.weight&&Math.abs(d)<150?L.length-1:1}
  for(const which of['frank','drac'])for(let n=0;n<8;n++){
-   const s=Save.fresh();Object.assign(s,{diff:window.DF??1,cp:which==='frank'?2:3,gas:1,spatter:1,weight:which==='drac'?1:0,boss1:which==='drac'?1:0,vials:1,xp:which==='frank'?{sling:200,spatter:130,weight:0}:{sling:430,spatter:200,weight:130}});start(s);G.manual=1;G.save.botWait=n%2;
+   const s=Save.fresh();Object.assign(s,{diff:window.DF??1,cp:which==='frank'?2:3,gas:1,spatter:1,weight:which==='drac'?1:0,boss1:which==='drac'?1:0,vials:1,xp:{sling:600,spatter:600,weight:which==='drac'?600:0},up:which==='drac'?1+(n&1):0});start(s);G.manual=1;G.save.botWait=n%2;
    const a=LEVEL.arenas[which];G.hero.x=(a.trigger-1)*16;G.hero.y=a.y*16;In.stick={x:1,y:0};let t=0,fight=0,min=999,phases=[];
    while(t++<60*400){if(G.cut){G.cut.age=20;UI.endTalk();continue}if(!G.arena)In.stick={x:1,y:0};else{const f=G.foes.find(f=>f.k==='dracenstein'&&f.hp>0&&f.st!=='sat')||G.foes.find(f=>f.boss&&f.hp>0);if(f&&f.hp>0)fight++;bot(f&&f.hp>0?f:null,G.hero)}
      tick();if(!phases.includes(G.boss&&G.boss.phase))phases.push(G.boss&&G.boss.phase);min=Math.min(min,G.hero.hp);if(G.hero.dead||G.mode==='results'||which==='frank'&&G.save.boss1)break}
    out.push([which,G.hero.dead?'DEAD':G.mode==='results'||G.save.boss1?'WIN':'TIMEOUT',Math.round(fight/60)+'s',Math.round(G.hero.hp),G.boss?Math.round(G.boss.hp):0,G.mode,G.save.cats])}
  return out}"""
 DEEP=r"""()=>{
+ const UPS_T=(d,n)=>{const k=d/11|0;let u=0;for(let i=0;i<k;i++)u|=((i*7+n*3)%2+1)<<2*i;return u}; // a different build in every run
  G.manual=1;const out=[];
  BOT
  for(const[d,mode]of[[3,'boss'],[6,'boss'],[9,'boss'],[12,'boss'],[15,'boss'],[24,'boss'],[2,'ambush'],[5,'ambush'],[8,'ambush'],[14,'ambush'],[33,'boss'],[33,'ambush'],[44,'boss'],[44,'ambush'],[55,'boss'],[55,'ambush'],[66,'boss'],[66,'ambush'],[77,'boss'],[88,'boss'],[99,'boss']])for(let n=0;n<3;n++){
-   const fx=d>30,s=d===99?Object.assign(House.fresh(),{wolf:1,last:1,doors:3}):d===88?Object.assign(Temple.fresh(),{home:1}):d===77?Object.assign(Lagoon.fresh(),{tomb:1}):d===66?City.fresh():d===55?Arena.fresh():d===44?Pass.fresh():d===33?Vespers.fresh():Descent.fresh(100+n*7);if(fx)Object.assign(s,{heard:1,mid:1,rider:1,night:3,vials:7,xp:{sling:430,spatter:200,weight:200}});else Object.assign(s,{depth:d,told:d,spatter:1,gas:1,weight:d>3?1:0,vials:(1<<Math.min(5,d>>1))-1,xp:d<5?{sling:200,spatter:130,weight:0}:{sling:430,spatter:430,weight:430}});s.diff=window.DF??1;start(s);G.manual=1;
+   const fx=d>30,s=d===99?Object.assign(House.fresh(),{wolf:1,last:1,doors:3}):d===88?Object.assign(Temple.fresh(),{home:1}):d===77?Object.assign(Lagoon.fresh(),{tomb:1}):d===66?City.fresh():d===55?Arena.fresh():d===44?Pass.fresh():d===33?Vespers.fresh():Descent.fresh(100+n*7);if(fx)Object.assign(s,{heard:1,mid:1,rider:1,night:3,vials:7,xp:{sling:5200,spatter:5200,weight:5200},up:UPS_T(d,n)});else Object.assign(s,{depth:d,told:d,spatter:1,gas:1,weight:d>3?1:0,vials:(1<<Math.min(5,d>>1))-1,xp:d<12?{sling:600,spatter:600,weight:600}:{sling:5200,spatter:5200,weight:5200},up:(n&1?5:10)|(d>3?n&1?16:32:0)});s.diff=window.DF??1;start(s);G.manual=1;
    const a=mode==='boss'?LEVEL.arenas.deep:LEVEL.ambush[0];G.hero.x=(a.trigger-1)*16;G.hero.y=a.y*16;let t=0,fight=0,won=false;
    while(t++<60*300){if(G.cut){G.cut.age=20;UI.endTalk();continue}if(!G.arena){if(fight){won=mode==='boss'?(fx?s.done||s.dawn:s.met===d):a.done;if(won)break}In.stick={x:1,y:0}}else{fight++;const L=G.foes.filter(f=>f.hp>0&&!f.dead&&!f.ghost&&f.st!=='sat');L.sort((p,q)=>Math.abs(p.x-G.hero.x)-Math.abs(q.x-G.hero.x));const f=G.boss&&G.boss.hp>0?G.boss:L[0];if(f&&f.fly&&G.t%40<20)In.stick={x:.4*sgn(f.x-G.hero.x),y:-1},In.held.fire=true;else bot(f||null,G.hero)}
      tick();if(G.hero.dead)break;if(fx&&mode==='boss'&&(s.done||s.dawn)){won=true;break}}

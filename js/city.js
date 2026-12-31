@@ -146,7 +146,7 @@ const Ally={
       spr(g,'scat',i,this.x+(st==='chain'?Math.sin(G.t*1.6)*1.2:st==='cut'?this.face*(t<9?-t*.5:7):0),y,{flip:i===9?!F:F,s:.92,sy:k})}if(this.st==='cast')glow(g,this.x+this.face*12,this.y-60,24,'rgba(170,90,255,.9)',.6)}};
 
 // ---- Big Foot, the Sole Survivor. It does not know he is there. It is looking for a leg.
-function makeBigfoot(x,y){const A=G.arena,f={k:'bigfoot',name:'BIG FOOT, THE SOLE SURVIVOR',boss:1,x,y,w:150,h:104,vx:0,vy:0,face:-1,hp:3800,max:3800,dmg:12,soil:0,soilMax:640,foul:0,flash:0,t:0,st:'stand',ground:true,anim:0,seq:0,phase:1,harmless:0,nail:0,open:0,n:0},floor=y;
+function makeBigfoot(x,y){const A=G.arena,f={k:'bigfoot',name:'BIG FOOT, THE SOLE SURVIVOR',boss:1,x,y,w:150,h:104,vx:0,vy:0,face:-1,hp:2600,max:2600,dmg:12,soil:0,soilMax:640,foul:0,flash:0,t:0,st:'stand',ground:true,anim:0,seq:0,phase:1,harmless:0,nail:0,open:0,n:0},floor=y;
   const go=s=>{f.st=s;f.t=0},X=v=>clamp(v,A.x0*T+92,(A.x1+1)*T-92),q=()=>[1,1,.88,.8][f.phase];
   const land=()=>{f.y=floor;f.ghost=0;f.harmless=0;f.vx=f.vy=0;f.open=0;G.movers=G.movers.filter(m=>!m.link)};
   const hit=(r,d)=>{const p=G.hero;Snd.play('boom');G.shake=15;rubble(f.x-86,floor-4,7);rubble(f.x+86,floor-4,7);wave(f.x-92,floor,-1,3.2);wave(f.x+92,floor,1,3.2);for(let i=0;i<9;i++)part({c:'rgba(150,120,120,.5)',r:rnd(3,7),x:f.x+rnd(-96,96),y:floor-rnd(0,8),vx:rnd(-2,2),vy:-rnd(.2,1.4),life:rnd(20,40)|0,puff:1});if(Math.abs(p.x-f.x)<r&&p.y>floor-90)hurtHero(d,f.x)};

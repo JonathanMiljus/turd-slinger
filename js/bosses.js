@@ -30,7 +30,7 @@ function makeFrankula(x,y,second){const f={k:'frankula',name:'FRANKULA',boss:1,x
     if(f.st==='walk'){spr(g,'stomp',Math.floor(f.anim)%6,f.x,f.y+1,{flip:f.face>0,flash:f.flash>1?'rgba(255,255,255,.6)':null,soil:f.soil/f.soilMax});return}
     spr(g,'frank',i,f.x+(tell?Math.sin(G.t*1.7)*1.2:0),f.y+1,{flip:f.face>0,sy:br,flash:f.flash>1?'rgba(255,255,255,.6)':tell&&G.t%8<4?'rgba(255,60,60,.35)':null,soil:f.soil/f.soilMax})};
   return f}
-function makeDracenstein(x,y){const f={k:'dracenstein',name:'DRACENSTEIN',boss:1,x,y,w:22,h:68,vx:0,vy:0,face:-1,hp:2100,max:2100,dmg:10,soil:0,soilMax:480,foul:0,flash:0,t:0,st:'stand',ground:false,a:1,phase:1,seq:0,harmless:0};
+function makeDracenstein(x,y){const f={k:'dracenstein',name:'DRACENSTEIN',boss:1,x,y,w:22,h:68,vx:0,vy:0,face:-1,hp:1500,max:1500,dmg:10,soil:0,soilMax:480,foul:0,flash:0,t:0,st:'stand',ground:false,a:1,phase:1,seq:0,harmless:0};
   const A=G.arena,go=s=>{f.st=s;f.t=0},floor=y,fast=()=>f.phase===3?.68:f.phase===2?.85:1;
   f.onFoul=()=>{f.a=1;f.ghost=0;go('fall');Snd.play('roar');mercy(f)};
   f.onDeath=()=>{f.ghost=1;f.a=1;go('dying');LEVEL.id===2?Descent.bossDown():Story.dracDown()};
@@ -42,7 +42,7 @@ function makeDracenstein(x,y){const f={k:'dracenstein',name:'DRACENSTEIN',boss:1
     switch(f.st){
       case'stand':f.vx=0;f.vy=Math.min(f.vy+.3,6);f.face=sgn(p.x-f.x);moveBody(f);if(!G.cut&&f.t>40)pick();return;
       case'call':if(!G.cut&&f.t>70)pick();return;
-      case'fade':f.harmless=1;if(f.t===1)Snd.play('tele');f.a=1-f.t/16;if(f.t>=16){f.ghost=1;f.a=0;const s=Math.random()<.5?-1:1,n=f.next;
+      case'fade':f.harmless=1;if(f.t===1)Snd.play('tele');f.a=Math.min(1,1-f.t/16);if(f.t>=16){f.ghost=1;f.a=0;const s=Math.random()<.5?-1:1,n=f.next;
           if(n==='slash'){f.x=X(p.x-sgn(p.vx||p.face)*46);f.y=floor}else if(n==='dive'){f.x=X(p.x+s*170);f.y=floor-120}else if(n==='ring'||n==='storm'){f.x=(A.x0+A.x1+1)/2*T;f.y=floor-76}else{f.x=X(p.x+s*rnd(120,190));f.y=floor-rnd(40,96)}
           f.face=sgn(p.x-f.x);go('in')}return;
       case'in':f.a=f.t/14;if(f.t>=14){f.a=1;f.ghost=0;f.harmless=0;go(f.next)}return;

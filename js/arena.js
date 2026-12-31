@@ -65,7 +65,7 @@ const Arena={
     if(c.show==='fire'||c.show==='embers'){g.save();g.globalAlpha=k*clamp((t-16)/24,0,1);g.textAlign='center';g.font='700 26px "Grenze Gotisch",serif';const n=(s=>{const o=s.night|0;return c.show==='fire'?this.count({...s,done:0,night:o}):this.count({...s,done:0,night:Math.min(3,o+1)})})(G.save);g.fillStyle='#0a0612';g.fillText(n,X+1,46);g.fillStyle=c.show==='fire'?'#ffd9a0':'#c9b7c9';g.fillText(n,X,45);g.restore()}},
 };
 // ---- Wherewolf. He is never where he was. Everything he does is said first by the rattle of his collar.
-function makeWherewolf(x,y){const A=G.arena,f={k:'wherewolf',name:'WHEREWOLF',boss:1,x,y,w:46,h:54,vx:0,vy:0,face:-1,hp:2900,max:2900,dmg:12,soil:0,soilMax:420,foul:0,flash:0,t:0,st:'stand',ground:true,anim:0,seq:0,phase:1,harmless:0,a:1},floor=y;
+function makeWherewolf(x,y){const A=G.arena,f={k:'wherewolf',name:'WHEREWOLF',boss:1,x,y,w:46,h:54,vx:0,vy:0,face:-1,hp:2100,max:2100,dmg:12,soil:0,soilMax:420,foul:0,flash:0,t:0,st:'stand',ground:true,anim:0,seq:0,phase:1,harmless:0,a:1},floor=y;
   const go=s=>{f.st=s;f.t=0;f.hit=0},X=v=>clamp(v,A.x0*T+30,(A.x1+1)*T-30),q=()=>[1,1,.9,.82][f.phase],back=()=>{f.a=1;f.ghost=0;f.harmless=0;f.y=floor;f.vx=f.vy=0};
   const away=()=>{f.ghost=1;f.harmless=1;f.a=0;Snd.play('tele')};
   f.onFoul=()=>{back();Arena.rips=[];go('sick');Snd.play('roar');mercy(f)};

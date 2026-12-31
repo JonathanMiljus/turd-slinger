@@ -122,7 +122,7 @@ const Descent={
   // ---- the brothers
   boss(A){const d=G.save.depth,k=bossAt(d),up=1+Math.max(0,d-12)*.09;Story.enter(A);const list=[];
     const F=(hp,x,second)=>{const f=makeFrankula(x*T,A.y*T,second);f.hp=f.max=Math.round(hp*up);f.dmg=Math.round(f.dmg*(1+d*.05));f.harmless=1;list.push(f);return f},D=hp=>{const f=makeDracenstein((A.x1-9)*T,A.y*T);f.hp=f.max=Math.round(hp*up);f.harmless=1;list.push(f);return f};
-    const lead=k==='frank'?F(1500,A.x1-7):k==='drac'?D(2400):k==='both'?D(2900):D(3500);this.pair=k==='both';if(k==='court')F(1500,A.x1-3,true);
+    const lead=k==='frank'?F(1500,A.x1-7):k==='drac'?D(1650):k==='both'?D(2000):D(3500);this.pair=k==='both';if(k==='court')F(1500,A.x1-3,true);
     G.foes=G.foes.filter(f=>!(f.x>A.x0*T-40&&f.x<A.x1*T+40));G.foes.push(...list);
     UI.talk(TALES[d+'b']||Bark.deal('meet'),()=>{for(const f of list)f.harmless=0;G.boss=lead;UI.boss(lead);Snd.music(tune('boss'))})},
   mid(){if(!this.pair)return;const A=G.arena,f=makeFrankula((A.x0+5)*T,(A.y-14)*T,true);f.hp=f.max=700;f.st='jump';f.t=0;f.vy=1;f.face=1;G.foes.push(f);Snd.play('roar');Bark.say(LATE)},

@@ -23,9 +23,9 @@ const V7={
 const Gift={
   belt:()=>(G.save.ch||1)>=6,                                          // Anus Maximus: what he dashes through, he hurts
   breath:()=>(G.save.ch||1)>=7,                                        // Brother Stoolius: once between outhouses, a killing blow leaves him standing
-  tank:()=>(G.save.ch||1)>7||G.save.ch===7&&!!G.save.tomb?150:100,     // the Great Defecatus: half as much bile again
+  tank:()=>(G.save.ch||1)>7||G.save.ch===7&&!!G.save.tomb?150+Up.tank():100+Up.tank(),     // the Great Defecatus: half as much bile again
   tell(){const c=G.save.ch;if(c===6)UI.say('Anus Maximus left him a belt. Whatever he dashes through feels it.');if(c===7)UI.say('Brother Stoolius left him one breath. Once between outhouses, a killing blow leaves him standing.')},
-  list:()=>[Gift.belt()&&'The belt of Anus Maximus',Gift.breath()&&'The last breath of Brother Stoolius',Gift.tank()>100&&'The wide tomb of the Great Defecatus'].filter(Boolean)};
+  list:()=>[Gift.belt()&&'The belt of Anus Maximus',Gift.breath()&&'The last breath of Brother Stoolius',(G.save.ch||1)>=7&&Gift.tank()-Up.tank()>100&&'The wide tomb of the Great Defecatus'].filter(Boolean)};
 const splash=(x,y,n=10,v=1)=>{const c=Lagoon.clear>.5;for(let i=0;i<n;i++)part({c:c?['#bfe6e2','#e8fbf6'][i&1]:['#6d4a1c','#8f6a2c','#4a3010'][i%3],r:rnd(1,2.8),x:x+rnd(-9,9)*v,y,vx:rnd(-2,2)*v,vy:-rnd(1,4.2)*v,g:.2,life:rnd(18,34)|0,drop:1});Snd.hiss(500,1500,.22,{v:.13*Math.min(1.6,v),type:'bandpass',Q:.7})};
 const Lagoon={
   clear:0,flood:0,

@@ -1,6 +1,8 @@
 // Evolution (spells grow with use) and the three super attacks. Half a gold bar buys the super of the spell in hand.
-const form=id=>{const x=G.save.xp[id]||0;return x>=EVOLVE[2]?2:x>=EVOLVE[1]?1:0};
-function gain(id,d){const s=G.save,a=form(id);s.xp[id]=Math.min(EVOLVE[2],(s.xp[id]||0)+d);const b=form(id);if(b>a)evolved(id,b)}
+// The forms are spread over the whole game (Jonathan and Jake, December 31): the third comes during Level VII, and everybody has it after that
+const formCap=(s=G.save)=>{const c=s.ch||1;return c>=7||c===2&&s.depth>=12?2:1};
+const form=id=>{const c=G.save.ch||1;if(c>=8)return 2;const x=G.save.xp[id]||0;return x>=EVOLVE[2]&&formCap()>1?2:x>=EVOLVE[1]||c>2?1:0};
+function gain(id,d){const s=G.save,a=form(id);if(formCap()>1)s.xp[id]=Math.max(s.xp[id]||0,EVOLVE[2]-900);s.xp[id]=Math.min(formCap()>1?EVOLVE[2]:EVOLVE[2]-300,(s.xp[id]||0)+d);const b=form(id);if(b>a)evolved(id,b)}
 function evolved(id,lv){const p=G.hero,s=SPELLS.find(q=>q.id===id);Snd.play('relic');Snd.play('gas');blast(p.x,p.y-26,90);G.shake=Math.max(G.shake,6);G.evo={t:0};
   for(let i=0;i<26;i++){const a=i/26*6.283;part({c:i%2?DUNG[i%4]:BILE[i%3],r:rnd(1.5,3.4),x:p.x,y:p.y-26,vx:Math.cos(a)*rnd(2,4.6),vy:Math.sin(a)*rnd(2,4.6)-1,g:.14,life:44,[i%2?'chunk':'drop']:1})}
   UI.say(s.names[lv-1]+' has evolved. It is now '+s.names[lv]+'.');Save.write()}
@@ -8,7 +10,7 @@ function bloom(b){blast(b.x,b.y,24);gas(b.x,b.y,.7);for(const f of G.foes)if(!f.
 
 function superStart(){const p=G.hero,s=acting(),lv=form(s.id);p.rage-=SUPER_COST;Ledger.d.supers++;Ledger.sling({sling:300,spatter:900,weight:2400}[s.id]);Opt.thump([30,40,80]);p.inv=Math.max(p.inv,s.id==='sling'?96:60);p.dash=0;G.sup={k:s.id,lv,t:0,dx:p.face,dy:0};
   Snd.duck(.45,.05);Snd.buzz(.5,.12);UI.say('');UI.shout(s.sup);Bark.hero(s.id);if(s.id==='sling')Snd.fart('r',.95);if(s.id==='spatter')Snd.fart('h',.8);part({sheet:'fx',i:7,x:p.x,y:p.y-28,life:30,s:1.5,mid:1,fade:1,add:1,vr:.08});if(s.id!=='sling')p.vx=0}
-function superEnd(){G.sup=null;if(LEVEL.snow&&Math.random()<.4)Pass.sick();if(!Snd.vo)Snd.duck(1,.3)}
+function superEnd(){G.sup=null;if(Up.has('p6')&&!G.hero.dead)Cloud.put(G.hero.x+G.hero.face*70,G.hero.y,78,300,2.4);if(LEVEL.snow&&Math.random()<.4)Pass.sick();if(!Snd.vo)Snd.duck(1,.3)}
 const superHit=(f,d,soil)=>{if(Math.random()<.22)part({burst:1,x:f.x,y:f.y-f.h*.5,life:12,s:.24,rot:rnd(0,6)});harm(f,d,soil,0,true);splat(f.x+rnd(-f.w/2,f.w/2),f.y-rnd(4,f.h),4,Math.random()<.3,5)};
 function superStep(){const u=G.sup,p=G.hero;tideStep();monolithStep();if(!u)return;u.t++;if(p.dead)return superEnd();
   if(u.k==='sling'){ // Torrent: a steerable stream of everything he has
