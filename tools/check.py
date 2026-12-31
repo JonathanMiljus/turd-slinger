@@ -105,7 +105,7 @@ try:
     last=[]
     def page(): # one at a time: a page keeps its unpacked music, and a dozen of them fill the memory
       while last: last.pop().close()
-      g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e,getattr(e,'stack','')[:300]));g.goto('http://localhost:8124/');g.click('#loading.ready');g.wait_for_selector('#loading',state='hidden');g.wait_for_function('!more(5).length&&!more(6).length&&!more(7).length&&!more(8).length&&!more(9).length');last.append(g);return g
+      g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('PAGE ERROR',e,getattr(e,'stack','')[:300]));g.goto('http://localhost:8124/');g.click('#loading.ready');g.wait_for_selector('#loading',state='hidden');g.wait_for_function('!more(5).length&&!more(6).length&&!more(7).length&&!more(8).length&&!more(9).length&&!more(10).length');last.append(g);return g
     c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True);t=c.new_page();t.goto('http://localhost:8124/');t.tap('#loading.ready');t.wait_for_selector('#loading',state='hidden');t.evaluate("start(Save.fresh())");t.wait_for_timeout(500);t.tap('#pausebtn');t.wait_for_timeout(200);m1=t.evaluate('G.mode');t.tap('#resume');t.wait_for_timeout(1700);m2=t.evaluate('G.mode');ok&=m1=='pause' and m2=='play';print('PAUSE','ok' if m1=='pause' and m2=='play' else (m1,m2));c.close()
     # the ledger: every page opens, and the plumbing works from every outhouse to every other
     v=page().evaluate("""()=>{const bad=[];start(Object.assign(Save.fresh(),{cp:3,gas:1,spatter:1,weight:1,boss1:1}));G.manual=1;timers.length=0;if(G.cut)UI.endTalk();for(let k=0;k<400;k++)G.seen.add(k);
@@ -120,7 +120,7 @@ try:
     v=page().evaluate(CATS);ok&=not v['bad'] and not v['silent_scene_lines'];print('CATS',f"ok, {v['cats']} of them, each with its own name, picture and meow" if not v['bad'] else v['bad'],'| scene lines with no voice yet:',v['silent_scene_lines'])
     v=page().evaluate("""()=>{const C=['slinger','frankula','dracenstein','countess','snowman','dook','voice','scatman','creature','mummie','deuce'],bad=[],ids=new Set(Object.keys(VOICES));let n=0;
       const walk=(o,seen)=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o)&&C.includes(o[0])&&typeof o[1]==='string'){n++;const v=UI.voiceOf(o);if(!v)bad.push(o[0]+': '+o[1]);else if(!v.startsWith('vo_'))ids.add(v);return}for(const k of Object.values(o))walk(k,seen)};
-      const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3,V4,V5,V6,V7,V8,V9])walk(o,S);return [n,bad,[...ids]]}""")
+      const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3,V4,V5,V6,V7,V8,V9,V10])walk(o,S);return [n,bad,[...ids]]}""")
     lost=[i for i in v[2] if not os.path.exists(f'{ROOT}/assets/say/{i}.mp3')];ok&=not v[1] and not lost and v[0]>100;print('VOICES',f'ok, all {v[0]} scene lines speak' if not v[1] and not lost else ('silent:',v[1],'missing files:',lost))
     v=page().evaluate(DRAWN);ok&=not v;print('DRAWN','ok, nobody goes missing in a fight' if not v else v)
     r=page().evaluate(REACH);need=set('cat1 cat2 cat3 cat4 cat5 cat6 vial1 vial2 gas spatter cp1 cp2 cp3 frank lab2 drac'.split())
@@ -140,7 +140,7 @@ try:
     r=g.evaluate(DEPTHS,[int(g.evaluate('ARENA.seed')),55]);ok&=not r[0];print('THE ARENA','ok, every stray, both ends of every tear and the wolf reachable' if not r[0] else r)
     ok&=not bad;print('DESCENT',f'{16*N-bad} of {16*N} generated depths can be finished, every stray and relic reachable' if not bad else f'{bad} bad',f'({time.time()-t0:.0f}s)')
     # difficulty: codes carry it, a kill gives exactly its orbs, a miss gives none, and the crowd never stands in stone or spikes
-    v=page().evaluate("""()=>{const bad=[];for(const mk of[()=>Object.assign(Save.fresh(),{cp:1,cats:3}),()=>Object.assign(Descent.fresh(77),{depth:9}),()=>Vespers.fresh(),()=>Object.assign(Pass.fresh(),{cats:21,rider:1}),()=>Object.assign(Arena.fresh(),{cats:37,night:2})])for(let d=0;d<3;d++)for(let k=0;k<60;k++){const s=mk();s.diff=d;s.deaths=k;G.save=s;G.time=k*40;const q=Save.parse(Save.code());if(!q||q.diff!==d||q.deaths!==k)bad.push('code '+d+' '+k)}
+    v=page().evaluate("""()=>{const bad=[];for(const mk of[()=>Object.assign(Save.fresh(),{cp:1,cats:3}),()=>Object.assign(Descent.fresh(77),{depth:9}),()=>Vespers.fresh(),()=>Object.assign(Pass.fresh(),{cats:21,rider:1}),()=>Object.assign(Arena.fresh(),{cats:37,night:2}),()=>Object.assign(Last.fresh(),{herd:1067,cp:4,part:3,open:1,wet:1})])for(let d=0;d<3;d++)for(let k=0;k<60;k++){const s=mk();s.diff=d;s.deaths=k;G.save=s;G.time=k*40;const q=Save.parse(Save.code());if(!q||q.diff!==d||q.deaths!==k)bad.push('code '+d+' '+k)}
       if((Save.parse('YALAES-GKE25C')||{}).cats!==5)bad.push('a code from before difficulty no longer loads');
       for(const k in ORBS)for(const foul of[0,1]){start(Save.fresh());G.manual=1;timers.length=0;G.cut=null;G.foes=[];CFG.bileRegen=0;G.hero.bile=0;const f=makeFoe([k,14,40]);G.foes.push(f);f.foul=foul*200;f.st='walk';harm(f,999);for(let i=0;i<220;i++)tick();if(G.hero.bile!==ORBS[k]*(1+foul))bad.push(k+' gave '+G.hero.bile)}
       G.hero.bile=0;surface({x:200,y:639,vx:3,vy:4},1);for(let i=0;i<200;i++)tick();if(G.hero.bile)bad.push('a miss gave bile');

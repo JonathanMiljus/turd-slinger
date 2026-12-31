@@ -26,7 +26,7 @@ const Pass={
   // everyone he has saved so far, in every chapter on this device, walks behind him
   fresh(){const c=Save.load(3)||Save.load(2)||Save.load(1),n=ch=>Save.load(ch)||{},s=Object.assign(Save.fresh(),{ch:4,spatter:1,gas:1,weight:1,strays:0,ruined:0,heard:0,mid:0,rider:0});for(const q of SPELLS)s.xp[q.id]=Math.max(EVOLVE[1],c&&c.xp[q.id]||0);
     s.vials=(1<<Math.max(3,c?Math.min(5,bits(c.vials)):3))-1;s.herd=901+bits((n(1).cats|0)&63)+(n(2).strays|0)+bits(n(3).cats|0);return s},
-  count:(s=G.save)=>s.ch===9?1+bits(s.cats):s.ch===8&&s.dawn?s.cats&1:s.herd+bits(s.cats), // the morning after there is one, if he has waited for it
+  count:(s=G.save)=>s.ch===10?s.done?s.herd:1:s.ch===9?1+bits(s.cats):s.ch===8&&s.dawn?s.cats&1:s.herd+bits(s.cats), // the morning after there is one, if he has waited for it
   start(s,fresh){G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.duck(1);this.load();reset();Descent.beaten=0;G.fade=40;Snd.music(tune('stage'));Save.write();
     if(s.heard)UI.card('Chapter IV',LEVEL.name);else opening(V4.open,()=>{s.heard=1;Save.write();UI.card('Chapter IV',LEVEL.name)})},
   load(){const d=digDepth(PASS.seed,PASS.depth,PASS);useLevel(d.def,d.tiles);G.hinted={};G.mile=Math.floor(G.save.ruined/25);Object.assign(G.zoneMix,{road:0,sewer:0,lab:0,deep:1});Descent.paint();G.curtain=0},

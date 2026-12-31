@@ -29,13 +29,13 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
   // what the chapter marked on the title screen will need first
   async prep(ch){ const s=Save.load(ch),n=ch===1?Save.fresh():ch===2?{ch:2,depth:1}:{ch,cp:0},id=tune('stage',s||n),f=MUSIC[id].file;
     if(this.prepped&&this.prepped!==f&&!(this.mus&&MUSIC[this.mus.id].file===this.prepped))this.forget(this.prepped);this.prepped=f;
-    const L=ch===1?SCRIPT.open:ch===9?V9.open:ch===8?V8.open:ch===7?V7.open:ch===6?V6.open:ch===5?V5.open:ch===4?V4.open:ch===3?V3.open:TALES[s?s.depth:1]||[];await Promise.all([...this.files(L).map(q=>this.load(q)),this.ahead(id)]);if(s)this.raw(MUSIC[tune('stage',n)].file).catch(()=>{}) },
+    const L=ch===1?SCRIPT.open:ch===10?V10.open:ch===9?V9.open:ch===8?V8.open:ch===7?V7.open:ch===6?V6.open:ch===5?V5.open:ch===4?V4.open:ch===3?V3.open:TALES[s?s.depth:1]||[];await Promise.all([...this.files(L).map(q=>this.load(q)),this.ahead(id)]);if(s)this.raw(MUSIC[tune('stage',n)].file).catch(()=>{}) },
   // every spoken line a chapter can need, brought in quietly, four at a time, so no scene waits for its voices
   lines(o,out=[]){ if(Array.isArray(o)&&typeof o[0]==='string'&&typeof o[1]==='string'){const v=UI.voiceOf(o);if(v)out.push(v.startsWith('vo_')?v+'.mp3':'say/'+v+'.mp3')}else if(o&&typeof o==='object')for(const k in o)this.lines(o[k],out);return out },
   async pack(files){ const Q=[...new Set(files)];await Promise.all([0,1,2,3].map(async()=>{while(Q.length)await this.raw(Q.shift()).catch(()=>{})})) },
   // every song a chapter can ask for, downloaded in the order he will meet them. Called when it starts, whichever door he came in by
-  songs(ch){ return this.pack([...(TUNES[ch]||['stage','brothers','stage2','boss']),...({1:['omen'],2:['boss2'],3:['dusk'],4:['omen'],5:['omen'],6:['omen'],7:['omen'],8:['mourn'],9:['omen']}[ch]||[]),'victory','bubastis'].map(m=>MUSIC[m].file).filter((f,i,a)=>a.indexOf(f)===i)) },
-  async rest(ch){ for(const n of['title_hero','title_villains','title_descent','title_countess','title_snowman']){const i=new Image();i.src='assets/'+n+'.webp';this.keep.push(i)}await this.prep(ch);await this.load('farts.mp3');await this.load('gore.mp3');await this.load('meows.mp3');if(ch>5)await this.load('litany.mp3');const all={1:SCRIPT,2:[TALES,CHATTER],3:V3,4:V4,5:V5,6:V6,7:V7,8:V8,9:V9};await this.pack(this.lines(all[ch]));await this.songs(ch);if(ch===9)await this.pack(['strain.mp3','whirl.mp3','groan.mp3','burst.mp3','sigh.mp3','jet.mp3','swallow.mp3','belly.mp3']);if(ch===8)await this.pack(['purr.mp3','wind.mp3','lid.mp3','whirl.mp3','wrap.mp3']);await this.pack([...Object.keys(VOICES).map(v=>'say/'+v+'.mp3'),...this.lines(Object.values(all))]);this.ready(['r1',...Object.values(QUIPS).flat().map(q=>q[2])]) },
+  songs(ch){ return this.pack([...(TUNES[ch]||['stage','brothers','stage2','boss']),...({1:['omen'],2:['boss2'],3:['dusk'],4:['omen'],5:['omen'],6:['omen'],7:['omen'],8:['mourn'],9:['omen'],10:['omen','asleep']}[ch]||[]),'victory','bubastis'].map(m=>MUSIC[m].file).filter((f,i,a)=>a.indexOf(f)===i)) },
+  async rest(ch){ for(const n of['title_hero','title_villains','title_descent','title_countess','title_snowman']){const i=new Image();i.src='assets/'+n+'.webp';this.keep.push(i)}await this.prep(ch);await this.load('farts.mp3');await this.load('gore.mp3');await this.load('meows.mp3');if(ch>5)await this.load('litany.mp3');const all={1:SCRIPT,2:[TALES,CHATTER],3:V3,4:V4,5:V5,6:V6,7:V7,8:V8,9:V9,10:V10};await this.pack(this.lines(all[ch]));await this.songs(ch);if(ch===10)await this.pack(['arch.mp3','surge.mp3','purr.mp3','sew.mp3','light.mp3','gerald.mp3','home.mp3','choir.mp3','swallow.mp3','belly.mp3','burst.mp3','groan.mp3','sigh.mp3']);if(ch===9)await this.pack(['strain.mp3','whirl.mp3','groan.mp3','burst.mp3','sigh.mp3','jet.mp3','swallow.mp3','belly.mp3']);if(ch===8)await this.pack(['purr.mp3','wind.mp3','lid.mp3','whirl.mp3','wrap.mp3']);await this.pack([...Object.keys(VOICES).map(v=>'say/'+v+'.mp3'),...this.lines(Object.values(all))]);this.ready(['r1',...Object.values(QUIPS).flat().map(q=>q[2])]) },
   // nothing at all, for as long as she is not speaking to him
   still(on){ if(this.ctx&&!this.muted&&!!on!==!!this.stilled){this.stilled=on?1:0;this.master.gain.setTargetAtTime(on?0:1,this.ctx.currentTime,on?.12:.3)} },
   levels(){if(!this.ctx)return;const c=this.ctx.currentTime;for(const[n,k]of[['mv','music'],['vv','voice'],['fv','fx']])this[n].gain.setTargetAtTime(Opt[k],c,.03)},
@@ -50,7 +50,7 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
     if(!m.once){s.loop=true;if(m.end){s.loopStart=m.start;s.loopEnd=m.end}}else s.onended=()=>{if(this.want===id)this.music(m.then||id,true)}; // a song with an end is followed by something
     s.start();this.mus={s,g,id};
   },
-  duck(v,t=.08){ if(this.ctx)this.mg.gain.setTargetAtTime(v,this.ctx.currentTime,t) },
+  duck(v,t=.08){ if(this.mum)v=0;if(this.ctx)this.mg.gain.setTargetAtTime(v,this.ctx.currentTime,t) },
   async voice(id){ if(!this.ctx)return;const k=this.tk=(this.tk||0)+1,b=await(this.pend=this.load(id+'.mp3'));if(this.tk===k)this.pend=null;if(!b||this.tk!==k)return;this.hush();const s=this.ctx.createBufferSource(),g=this.ctx.createGain();g.gain.value=1.1;s.buffer=b;s.connect(g);g.connect(this.vv);s.start();this.vo=s;
     this.duck(.35);s.onended=()=>{if(this.vo===s){this.vo=null;if(!G.reck)this.duck(1,.4)}} },
   // one spoken line, assets/say/<id>.mp3. Each is its own small file, so a phone never has to unpack minutes of speech at once.
@@ -119,6 +119,9 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
       case'jet':this.clip('jet.mp3',.8);break;
       case'swallow':this.clip('swallow.mp3',1);break;
       case'belly':this.clip('belly.mp3',.9);break;
+      case'sew':this.clip('sew.mp3',.9);break;
+      case'light':this.clip('light.mp3',1);break;
+      case'gerald':this.clip('gerald.mp3',1);break;
       case'ui':this.tone(660,880,.06,{v:.07});break;
     }},
   buzz(d,v=.13){ const c=this.ctx;if(!c)return;const t=c.currentTime,o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),b=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.value=185;l.frequency.value=7;lg.gain.value=22;l.connect(lg);lg.connect(o.frequency);b.type='bandpass';b.frequency.value=900;b.Q.value=1.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.12);g.gain.linearRampToValueAtTime(v*.5,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);o.connect(b);b.connect(g);g.connect(this.sg);o.start(t);l.start(t);o.stop(t+d);l.stop(t+d) },
@@ -127,6 +130,8 @@ const Snd={ctx:null,buf:{},packed:{},here:{},keep:[],mus:null,want:null,muted:fa
   // one cat, by name (MEOWS in js/cats.js). m_ is Mr. Meow Meow. A new meow cuts the last one short
   // one recorded sound, once: the lagoon's own (Chapter VII)
   clip(f,v=.6,rate=1){ if(!this.ctx)return;this.load(f).then(b=>{if(!b)return;const c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate*rnd(.95,1.06);g.gain.value=v;s.connect(g);g.connect(this.sg);s.start()}) },
+  // the same, exactly as it was recorded
+  clip10(f,v=1){ if(!this.ctx)return;this.load(f).then(b=>{if(!b)return;const c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(this.sg);s.start()}) },
   // a place that breathes: one quiet loop under everything (Chapter VIII: the cats' purring, then the wind). Called every step it is wanted; watch() ends it when nobody asks any more
   air(f,v){ if(!this.ctx)return;const c=this.ctx,o=this.aw;this.airAt=performance.now();if(o&&o.f===f){if(Math.abs(o.v-v)>.01){o.v=v;if(o.g)o.g.gain.setTargetAtTime(v,c.currentTime,.5)}return}this.calm();const m=this.aw={f,v};this.load(f).then(b=>{if(!b||this.aw!==m)return;const s=c.createBufferSource(),g=m.g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=8.2;g.gain.value=0;g.gain.setTargetAtTime(m.v,c.currentTime,.7);s.connect(g);g.connect(this.sg);s.start(0,.2);m.s=s}) },
   calm(){ const o=this.aw;this.aw=null;if(o&&o.s)try{o.g.gain.setTargetAtTime(0,this.ctx.currentTime,.3);o.s.stop(this.ctx.currentTime+1.5)}catch(e){} },

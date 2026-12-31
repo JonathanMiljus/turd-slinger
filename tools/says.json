@@ -1527,5 +1527,258 @@
 "Somewhere inside Frankula, somebody complains."
 ],
 "cuts": []
+},
+{
+"take": "nar_x1",
+"who": "narrator",
+"lines": [
+"The same road. The same arches. The moon has gone red, and nobody has looked up.",
+"Nothing in the world has gone in nine days.",
+"SCATMAN walks on his left. Deuce Lee walks on his right. The cat walks where it likes.",
+"The gate is shut. Wherewolf opens it. He has stopped pretending that he cannot.",
+"The arches are coming down, one at a time, and in order.",
+"The water in the sewer has stopped. Then it remembers.",
+"The Countess is standing in the dark. She has never washed it out.",
+"Frankula is waiting where he waited the first time.",
+"A small silver bell rings. It is inside him."
+],
+"cuts": [
+8.2,
+11.98,
+19.02,
+25.4,
+29.96,
+34.4,
+39.1,
+42.58
+]
+},
+{
+"take": "nar_x2",
+"who": "narrator",
+"lines": [
+"He is swallowed, politely.",
+"It is warm in here, and very dark, and it is purring.",
+"A thousand cats are asleep. One of them is not. He looks at the Slinger as if this were his fault.",
+"Nobody can carry a thousand cats. He asks them to wait. They were going to.",
+"Dracenstein hangs over the square like a weight. He has stopped making speeches.",
+"He takes out a needle, and he stitches his brother to himself. It takes a while. They argue.",
+"The Slinger lowers both hands.",
+"One fly lands."
+],
+"cuts": [
+2.82,
+8.54,
+16.24,
+22.24,
+28.1,
+34.81,
+37.36
+]
+},
+{
+"take": "nar_x3",
+"who": "narrator",
+"lines": [
+"Three hundred years of everybody’s days go up into the sky, and home.",
+"In every house in the world, somebody closes a small door, and sits down, and is very surprised.",
+"Then something enormous, slowly.",
+"SCATMAN sings the end of it, alone. Then he is not alone.",
+"Then the cats. One at a time, unharmed and disgusted.",
+"They do not get up again.",
+"Neither does the Slinger. He is lying on the stones where the bell first rolled.",
+"A small weight settles on his chest.",
+"It has seven left. That will do."
+],
+"cuts": [
+6.1,
+14.13,
+18.04,
+23.56,
+28.58,
+30.73,
+35.79,
+38.86
+]
+},
+{
+"take": "drac_x",
+"who": "dracenstein",
+"lines": [
+"You gave me one day. I have taken all the others.",
+"I do not release. I withhold.",
+"This is what they never said.",
+"This is what they never wept.",
+"And this is dinner.",
+"Hold still, Frankula.",
+"At last. I am whole.",
+"Do not talk with my mouth, Frankula.",
+"Strike me. I will keep it.",
+"Why have you stopped?",
+"What is that sound?",
+"No. Not in front of him.",
+"Goodbye, Gerald.",
+"No, Frankula. Nor am I."
+],
+"cuts": [
+4.66,
+8.04,
+10.38,
+13.0,
+15.18,
+17.34,
+20.0,
+22.84,
+25.36,
+27.08,
+28.9,
+31.31,
+33.04
+]
+},
+{
+"take": "frankula_x",
+"who": "frankula",
+"lines": [
+"Hello again, magician. I ate everything.",
+"I am still hungry. I thought you should know.",
+"Excuse me.",
+"Please hold still. It is easier.",
+"You are very small in there.",
+"That tickles.",
+"They are asleep, brother. Can I keep them?",
+"Are we one brother now?",
+"I do not like it in here, brother. I can hear you thinking.",
+"Brother, I feel funny.",
+"Brother. I’m not hungry."
+],
+"cuts": [
+4.38,
+7.88,
+9.56,
+12.28,
+15.08,
+16.93,
+20.28,
+22.2,
+26.44,
+29.08
+]
+},
+{
+"take": "scat_x",
+"who": "scatman",
+"lines": [
+"I have walked this road before. I was somebody else.",
+"The sky is coming down. Walk between.",
+"He is standing on my foot.",
+"He has swallowed him. Give him a moment.",
+"My scythe goes in. It does not come out.",
+"Put your hands down, magician.",
+"I can hear the city from here. It is relieved.",
+"It was never a weapon. It was how we called them home."
+],
+"cuts": [
+4.42,
+8.0,
+10.18,
+12.88,
+16.28,
+18.5,
+21.84
+]
+},
+{
+"take": "deuce_x",
+"who": "deuce",
+"lines": [
+"I counted them out. I will count them back in.",
+"Left. Then right. Then do not be there.",
+"Somebody has loosened that one.",
+"He does not dodge. He keeps it.",
+"Be still. I have seen you be still. It was for a kitten.",
+"All of them. (last)",
+"And one who walked."
+],
+"cuts": [
+3.34,
+7.58,
+9.74,
+12.55,
+17.0,
+18.22
+]
+},
+{
+"take": "slinger_x",
+"who": "slinger",
+"lines": [
+"I know the way.",
+"It’s their day.",
+"Give them back.",
+"Wait here.",
+"I’ll be back.",
+"Not for long. (last)",
+"You’re about to have a shitty day.",
+"How many? (last)",
+"Good. (last)",
+"There you are. (last)",
+"Mr. Meow Meow. (last)"
+],
+"cuts": [
+1.66,
+3.38,
+5.2,
+6.46,
+7.84,
+9.44,
+12.0,
+13.18,
+14.14,
+15.96
+]
+},
+{
+"take": "dook_x",
+"who": "dook",
+"lines": [
+"My son. The pipe is broken. I must be brief.",
+"Never force what must come naturally.",
+"You were my most difficult student. I am glad that it was you.",
+"All that is surrendered shall return."
+],
+"cuts": [
+5.4,
+8.7,
+13.72
+]
+},
+{
+"take": "countess_x",
+"who": "countess",
+"lines": [
+"One candle. It is all I have left that is clean.",
+"Stay close. I do not do this for guests.",
+"They have nine lives each. They lend them out, if they like you.",
+"Go on. I will hold the light."
+],
+"cuts": [
+4.38,
+8.14,
+13.08
+]
+},
+{
+"take": "creature_x",
+"who": "creature",
+"lines": [
+"It is all behind me. All of it. I cannot hold the water any longer.",
+"Nobody has paid for this crossing.",
+"Hold your breath, magician."
+],
+"cuts": [
+7.14,
+10.34
+]
 }
 ]

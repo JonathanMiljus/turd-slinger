@@ -114,9 +114,16 @@ section{position:absolute;inset:0;touch-action:auto}
 .touch.twospells #bark{--w:calc(100% - 156px - var(--sl,0px) - var(--sr,0px) - 326px*var(--u,1));max-width:var(--w);left:calc(152px + var(--sl,0px) + var(--w)/2)}.touch.twospells.lefty #bark{left:calc(100% - 152px - var(--sr,0px) - var(--w)/2)}
 @container stage (max-width:640px){.touch.twospells #bark{font-size:15px;line-height:1.12;bottom:calc(3% + var(--sb))}}
 
-/* nine chapters: five in the first row, so the title page keeps its height */
+/* ten chapters: five in each row, so the title page keeps its height */
 .chap.five [data-ch]{flex-basis:17.5%!important;font-size:12.5px;padding-left:1px;padding-right:1px}
 
 @container stage (max-width:720px){.chap.five [data-ch]{flex-basis:16%!important;font-size:11px;padding:0}#title .chap{gap:5px}#title .sub{font-size:13px}}
 /* Mummie's Guilt Trip: the stick shows it */
 body.guilt #base{border-color:#ff9ec8!important;box-shadow:0 0 18px rgba(255,120,180,.7)}body.guilt #nub{background:#ff9ec8!important}
+
+/* the last chapter: its picture, the moment he takes his hands off, and who sits on the title when it is over */
+#title.ch10 .art.r{background-image:url(assets/title_whole.webp);background-position:50% 22%}
+#controls{transition:opacity .9s}body.hush #controls,body.hush #pausebtn{opacity:.1}
+body.finale #hud{opacity:0}#hud{transition:opacity 1s}
+#title.ch10.over .art.r{background-image:url(assets/seven.webp);background-position:62% 50%}
+.name{position:relative;display:block}.name h1{display:block}.name #titlecat{position:absolute;left:73%;right:auto;top:auto;bottom:66%;margin:0;width:min(11vmin,42px);height:min(11vmin,42px);filter:drop-shadow(0 2px 3px #000)}.name #titlecat[hidden]{display:none}

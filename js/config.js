@@ -58,11 +58,13 @@ const MUSIC={
   temple:{file:'temple.mp3',vol:.42,start:5.0968,end:176.1932},           // TS_11_Temple_Sunset. Level VIII: the temple, where nothing attacks
   tombs:{file:'tombs.mp3',vol:.62,start:25.6232,end:115.2232},             // TS_12_Tombs_Stage: the tombs under it
   mummie:{file:'mummie.mp3',vol:.62,start:15.8012,end:152.3712},           // TS_13_Mummie_Boss
+  lastroad:{file:'lastroad.mp3',vol:.62,start:27.1906,end:158.3889},       // TS_15_Last_Road. Level X
+  asleep:{file:'asleep.mp3',vol:.6,start:15.9289,end:106.8301},            // TS_16_A_Thousand_Asleep: inside Frankula
   victory:{file:'victory.mp3',vol:.7,once:true,then:'bubastis'},
 };
 // Which song plays where. Every level has its own songs and no song belongs to two levels (Jonathan, December 29: "I want everything to have its own thing"). Only the brothers' theme, the title and the victory may return.
 // Level I: Suno stage, the brothers' own theme for Frankula, first stage theme after him, Suno boss for Dracenstein
-const TUNES={2:['descent','descentboss'],3:['vespers','countess','dread'],4:['pass','snowman'],5:['arena','wherewolf'],6:['mourning2','mourning'],7:['lagoon','creature'],8:['temple','mummie','tombs'],9:['inferno','constipator']}; // [road, fight, second half of the road]
+const TUNES={2:['descent','descentboss'],3:['vespers','countess','dread'],4:['pass','snowman'],5:['arena','wherewolf'],6:['mourning2','mourning'],7:['lagoon','creature'],8:['temple','mummie','tombs'],9:['inferno','constipator'],10:['lastroad','brothers']}; // [road, fight, second half of the road]
 const tune=(kind,s=G.save)=>{const t=TUNES[s.ch];return!t?kind==='boss'?(s.boss1?'boss':'brothers'):s.boss1?'stage2':'stage':kind==='boss'?s.ch===2&&s.depth%6===0?'boss2':t[1]:t[2]&&(s.ch===3?s.cp||s.mid:s.mid)?t[2]:t[0]};
 // The version is the ?v= number in index.html, and version.json must say the same. A page a phone has kept too long sees a newer one there and reloads itself, but never in the middle of a game.
 const VER=+(((document.currentScript||{}).src||'').match(/v=(\d+)/)||[])[1]||0;

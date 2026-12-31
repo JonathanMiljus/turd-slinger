@@ -1,14 +1,15 @@
 """Is there ever silence where a song should be? Opens the real title page the way a phone does (slow line, slow processor), picks a chapter,
 starts it, stands there, and measures what comes out of the music channel four times a second. Lists every hole longer than a second and a half.
-Run: python3 tools/check_music.py [seconds] [chapters...]   or   python3 tools/check_music.py boss [chapters...]  (the talk before each boss, the fight, and the whole ending)"""
+Run: python3 tools/check_music.py [seconds] [chapters...]   or   python3 tools/check_music.py boss [chapters...]  (the talk before each boss, the fight, and the whole ending)
+Level X is silent on purpose when he has to take his hands off (part 4 of the fight) and in the dark after the ledger is closed."""
 import subprocess,sys,time,os
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT='8367'
 srv=subprocess.Popen([sys.executable,'-m','http.server',PORT,'-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.7)
-BOSS=sys.argv[1:2]==['boss'];SECS=175 if BOSS else int(sys.argv[1]) if len(sys.argv)>1 else 130;CH=list(map(int,sys.argv[2:])) or list(range(1,10))
+BOSS=sys.argv[1:2]==['boss'];SECS=175 if BOSS else int(sys.argv[1]) if len(sys.argv)>1 else 130;CH=list(map(int,sys.argv[2:])) or list(range(1,11))
 TAP="""()=>{const c=Snd.ctx,a=c.createAnalyser();a.fftSize=2048;Snd.mv.connect(a);const d=new Float32Array(2048);window.M=[];window.M0=performance.now();
  setInterval(()=>{a.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;if(G.hero&&G.mode==='play'){G.hero.inv=99;G.hero.hp=G.hero.max}M.push([+((performance.now()-M0)/1000).toFixed(2),Math.sqrt(s/2048),Snd.want||'',Snd.mus?Snd.mus.id:'',G.mode+(G.cut?' scene':''),+Snd.mg.gain.value.toFixed(2)])},250)}"""
-FIGHT="""ch=>{const F={1:()=>Object.assign(Save.fresh(),{cp:3,boss1:1,gas:1,spatter:1,weight:1}),2:()=>Object.assign(Descent.fresh(7),{depth:3,told:3,spatter:1,gas:1}),3:()=>Vespers.fresh(),4:()=>Pass.fresh(),5:()=>Object.assign(Arena.fresh(),{night:3}),6:()=>City.fresh(),7:()=>Object.assign(Lagoon.fresh(),{tomb:1}),8:()=>Object.assign(Temple.fresh(),{home:1}),9:()=>Object.assign(House.fresh(),{wolf:1,last:1,doors:3})};
+FIGHT="""ch=>{const F={1:()=>Object.assign(Save.fresh(),{cp:3,boss1:1,gas:1,spatter:1,weight:1}),2:()=>Object.assign(Descent.fresh(7),{depth:3,told:3,spatter:1,gas:1}),3:()=>Vespers.fresh(),4:()=>Pass.fresh(),5:()=>Object.assign(Arena.fresh(),{night:3}),6:()=>City.fresh(),7:()=>Object.assign(Lagoon.fresh(),{tomb:1}),8:()=>Object.assign(Temple.fresh(),{home:1}),9:()=>Object.assign(House.fresh(),{wolf:1,last:1,doors:3}),10:()=>Object.assign(Last.fresh(),{open:1,wet:1,cp:4,part:3})};
  if(G.cut)UI.endTalk();const s=Object.assign(F[ch](),ch>2?{heard:1,mid:1,cp:2,rider:1}:{});start(s);const a=ch===1?LEVEL.arenas.drac:LEVEL.arenas.deep;G.hero.x=(a.trigger+1)*16;G.hero.y=a.y*16;camera(true);let n=0;
  setInterval(()=>{const f=G.boss;if(!G.arena&&!G.cut&&!f&&G.mode==='play'&&!G.save.done&&!G.save.dawn&&!n){G.hero.x=(a.trigger+1)*16;G.hero.y=a.y*16}if(f&&!f.dead&&!G.cut&&G.mode==='play'&&++n===10){for(const q of G.foes)if(q.boss){q.phase=3;q.hp=0;q.open=1}try{(f.onDeath||(()=>{}))()}catch(e){M.push(['ERR'+e])}}},1000)}"""
 bad=0

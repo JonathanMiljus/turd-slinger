@@ -11,6 +11,7 @@ Run: `python3 -m http.server` in this folder, open http://localhost:8000. Hostin
 | Chapter II: generated halls, ambushes, boss order and strength, the way down | `js/descent.js` |
 | Chapter III: the Countess's house, its darkness, her fight, its story and its room plan | `js/vespers.js` |
 | Chapter IV: the mountain, the herd behind him, the cold, cats in ice, still air, the kitten, the Abdominable Snowman | `js/pass.js` |
+| Chapters V to X: the arena, the city (and SCATMAN), the lagoon, the temple, the house, the last level | `js/arena.js`, `js/city.js`, `js/lagoon.js`, `js/temple.js`, `js/house.js`, `js/last.js` |
 | Every spoken one-liner, the brothers' bickering, Chapter II story, wall carvings, house rules, area colours | `js/barks.js` |
 | Every cat: name, look, trait, meow, ledger line, and the ten that walk behind him | `js/cats.js` |
 | What the player sees during a line of a scene (close-ups, the bell, the road) | `js/scenes.js` |
@@ -124,8 +125,15 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 - The Stopper sets `G.hero.cork`: the chosen spell stays in, then `G.hero.big` makes the next one three times as strong.
 - The Constipator has two speaker names: `voice` ("A voice") before he is seen, `constip` after. One recording serves both, see the end of js/house.js.
 - After the ending the save keeps `herd`, the number of cats from Chapter VIII, for Level X.
-- Chapters V to IX load their pictures after the title page (`EXTRA` and `more()` in js/main.js). A test must wait for `!more(5).length&&` ... `&&!more(9).length` before it calls `start()`.
+- Chapters V to X load their pictures after the title page (`EXTRA` and `more()` in js/main.js). A test must wait for `!more(5).length&&` ... `&&!more(10).length` before it calls `start()`.
 - One-off recorded sounds go through `Snd.clip(file, volume)`.
-- Save codes: Chapter VI is 16 characters and Chapter VII is 17 and Chapter VIII is 18 and Chapter IX is 19. Taken lengths are 3, 9, 10 and 12 to 19. Never change an old one.
+- Save codes: Chapter VI is 16 characters and Chapter VII is 17 and Chapter VIII is 18 and Chapter IX is 19 and Chapter X is 20. Taken lengths are 3, 9, 10 and 12 to 20. Never change an old one.
 - The Dookmeister's voice is ElevenLabs "Eldrin", `LvmvHEBEmMJBJw9UuhwO`, `eleven_v4`, "[ancient, slow, immensely dignified, a prophet speaking]".
 - A picture sheet at medium quality with no reference picture costs 102 credits and looks as good as high (352).
+- **Chapter X is js/last.js** (`LASTDEF`, `V10`, `Last`, `Duo`, `CREDITS`, `makeFilled`, `makeWithheld`, `makeWhole`), with art from `python3 tools/build_last.py "../Source Art/level10"` in atlas12 (`filled`, `whole`, `duo`, `over`, `rest`; never open js/sprites12.js). It is built by hand like Level I: road, arches that fall, a ride through the whole sewer (`flood()`, `river()`), the Countess's candle (`Last.cand`), the courtyard. `Duo` is Deuce Lee walking along.
+- The last fight has five parts, kept in `G.save.part`: 0 Frankula filled, 1 inside him (no enemies, a climb), 2 Dracenstein withheld, 3 the two sewn together, 4 hands off, 5 let go. He starts again at the part he reached.
+- **Hands off (`Last.stop()`).** The boss cannot be hurt. A bar (`Last.q`) fills only while the player touches nothing: any push of the stick or any button empties it. A thumb that merely rests on the glass does not count as a push. The hints get plainer the longer he fights. Do not add another way out: it is the point of the whole game.
+- `Snd.mum=1` is the one silence made on purpose (hands off, the song at the end, the dark). Everything else still follows the rule that music never stops. The title page and `reset()` clear it, with the body classes `hush` (controls fade) and `finale` (no bars or counters).
+- The ending is `Last.fin.k`: free, song, walk, count, dark, credits, over. The cats who walk out are the player's own `herd`, by name. Show names in V10 must not repeat one in js/scenes.js `Show.over`.
+- `LEVEL.dark` belongs to Chapter III. The dark part of Chapter X is `gloom`.
+- `python3 tools/check_last.py [rounds]` plays Chapter X from the first step to the credits on all three difficulties, draws every frame, and tests the hands-off moment with real touches. Run it alone: several Chromes at once run a small computer out of memory.
