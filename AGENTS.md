@@ -146,3 +146,11 @@ Never open `js/sprites.js`, `js/sprites2.js`, `js/sprites3.js`, `js/sprites4.js`
 - The ending is `Last.fin.k`: free, song, walk, count, dark, credits, over. The cats who walk out are the player's own `herd`, by name. Show names in V10 must not repeat one in js/scenes.js `Show.over`.
 - `LEVEL.dark` belongs to Chapter III. The dark part of Chapter X is `gloom`.
 - `python3 tools/check_last.py [rounds]` plays Chapter X from the first step to the credits on all three difficulties, draws every frame, and tests the hands-off moment with real touches. Run it alone: several Chromes at once run a small computer out of memory.
+
+## The size of a level, and hazards (version 43)
+- `LW` and `LH` are the size of the level being played, in tiles. `useLevel()` sets them from `LEVEL.lw`/`lh`; a level without those is `W0` x `H0` (340 x 60). Level I is `W1` x `H1` (960 x 128). `map` is allocated at the largest size. Code that builds one of the smaller levels shadows them with `const LW=W0,LH=H0`. Give the next bigger level `lw` and `lh` and check W1/H1 are large enough.
+- `SC` is the number of 8-tile squares in a row of `G.seen`: 160 in a big level, 50 in the others. Never write 50.
+- Things that used to be fixed places are in the level: `LEVEL.cage`, `LEVEL.heavy`, `LEVEL.iron`.
+- Hazards live in `js/hazards.js` and are listed in `LEVEL.haz`: `jet`, `censer`, `gas`, `crumble`, `flood`, `frame`. All hurt his enemies too. They sleep off screen, so a test must move the camera first. The tired stones over the aqueduct are Level I's own hazard: do not give them to another level as its signature.
+- Save codes: Level I has 12 outhouses, 4 vials and room for 7 cracked walls. What the old code cannot hold rides behind a second plus sign (`more()`/`unmore()`), three characters. Old codes still load. Outhouse indexes 0 to 3 must stay where they are in the list.
+- A save from before version 43 has no `big`: its map notes are dropped once, everything else is kept.

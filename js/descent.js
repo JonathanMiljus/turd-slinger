@@ -1,13 +1,14 @@
 // CHAPTER II: the descent. Every depth is dug from (seed, depth), so the same three letters always give the same halls.
 // digDepth() is pure: it returns level data plus tiles. Descent runs it: loading, story beats, ambushes, bosses, the way down.
 const CH1={def:{...LEVEL},tiles:map.slice()},CFG0={...CFG};
-function useLevel(def,tiles){for(const k in LEVEL)delete LEVEL[k];Object.assign(LEVEL,def);BASE_MAP.set(tiles);Object.assign(CFG,CFG0,def.cfg||{})}
+let SC=160; // how many squares of 8 tiles there are in a row of G.seen
+function useLevel(def,tiles){for(const k in LEVEL)delete LEVEL[k];Object.assign(LEVEL,def);LW=def.lw||W0;LH=def.lh||H0;SC=def.lw?160:50;BASE_MAP.set(tiles);Object.assign(CFG,CFG0,def.cfg||{})}
 const rng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const stratum=d=>d<=12?Math.floor((d-1)/3):Math.floor((d-13)/3)%4;       // four movements, then they repeat
 const bossAt=d=>d%3?null:d>12?(d%2?'both':'court'):['frank','drac','both','court'][stratum(d)];     // every third depth ends with the brothers
 
 function digDepth(seed,depth,V){ // V: a fixed chapter's own plan, see js/vespers.js
-  const R=rng(Math.imul(seed+1,7919)+Math.imul(depth,104729)),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],odds=p=>R()<p;
+  const LW=W0,LH=H0,R=rng(Math.imul(seed+1,7919)+Math.imul(depth,104729)),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],odds=p=>R()<p;
   const M=new Uint8Array(LW*LH).fill(1),st=stratum(depth),boss=V?V.boss:bossAt(depth),look=V?V.look:LOOKS[st],maxCats=V?V.strays:2;
   const fill=(x,y,w,h,t=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>1&&j>1&&i<LW-1&&j<LH)M[j*LW+i]=t},carve=(x,y,w,h)=>fill(x,y,w,h,0),at=(x,y)=>M[y*LW+x];
   const ledge=(x,y,w)=>{for(let i=x;i<x+w;i++)if(at(i,y)===0)M[y*LW+i]=2},room=(x,y,w,h)=>carve(x,y-h,w,h);   // a room stands on floor row y

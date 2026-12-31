@@ -65,7 +65,7 @@ const Clench={
 // lid: a coffin lid held in front. Get behind him, wait for him to swing, or drop the Weight on it. shut: clenched until he has swung. toss: she catches it and hands it back
 const TROUBLE={skeleton:'lid',thrall:'shut',attendant:'toss',netman:'shut',lampman:'shut',breathless:'toss',flat:'lid',pilgrim:'lid',shabti:'lid',embalm:'shut',footman:0,guest:'shut'};
 const Trouble={
-  give(f,x,y){const k=TROUBLE[f.k],c=G.save&&G.save.ch||1,m=Diff().trouble;if(!k||!m||f.elite||c===1&&x<120)return f;if((x*7+y*13)%10<m)f[k]=k==='toss'?1:k==='lid'?1:1;return f},
+  give(f,x,y){const k=TROUBLE[f.k],c=G.save&&G.save.ch||1,m=Diff().trouble;if(!k||!m||f.elite||c===1&&x<180)return f;if((x*7+y*13)%10<m)f[k]=k==='toss'?1:k==='lid'?1:1;return f},
   hint(k){G.trHint=G.trHint||{};if(G.trHint[k]||G.cut)return;G.trHint[k]=1;UI.say({lid:'A coffin lid. Get behind him, wait until he swings, or drop something heavy on it.',shut:'This one is clenched. Let him swing and miss. Then he is open.',toss:'She is catching it. What she catches, she hands back.'}[k])},
   front:f=>(G.hero.x-f.x)*f.face>0,busy:f=>/^(wind|coil|lunge|dive|sing|rise)$/.test(f.st),
   // how much of a thrown thing gets through

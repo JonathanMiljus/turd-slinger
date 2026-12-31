@@ -78,7 +78,7 @@ function wire(){
   on('copy',async()=>{try{await navigator.clipboard.writeText(el('code').textContent);el('codemsg').textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents(el('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);el('codemsg').textContent='Selected. Copy it by hand.'}});
   on('load',function(){const s=Save.parse(el('codein').value);if(!s){el('codemsg').textContent='That code does not read. Check each letter.';return}el('codein').blur();Snd.duck(1);const old=s.ch===2&&Save.load(2);if(old&&old.depth>1&&this.sure!==el('codein').value){this.sure=el('codein').value;el('codemsg').textContent=`This replaces your descent at depth ${old.depth}. Press Load it again to go ahead.`;return}G.save=s;Save.wipe();start(s,s.ch===2&&s.depth===1&&!s.told)});
   for(const id of ['mute1','mute2'])on(id,()=>{Snd.mute(!Snd.muted);for(const i of['mute1','mute2'])el(i).textContent=Snd.muted?'Sound off':'Sound on'});
-  on('again',()=>{G.save.cp=G.save.ch===10?4:G.save.ch>=3?2:3;Save.write();UI.title()});for(const id of['full','full2'])on(id,()=>Full.toggle());on('homeback',()=>Full.back());on('homecode',()=>UI.codes(Full.from));
+  on('again',()=>{G.save.cp=G.save.ch===10?4:G.save.ch>=3?2:11;Save.write();UI.title()});for(const id of['full','full2'])on(id,()=>Full.toggle());on('homeback',()=>Full.back());on('homecode',()=>UI.codes(Full.from));
   for(const k of[0,1])el('pick'+k).addEventListener('click',e=>{if(e.detail===0&&Pick.t0>performance.now()-60)return;Snd.init();Pick.take(k)});on('pickall',()=>Pick.all());
   Full.setup();Pause.wire();Ledger.load();Opt.load();
   el('talk').addEventListener('pointerdown',e=>{if(!e.target.closest('#skip')){Snd.init();UI.tap()}});

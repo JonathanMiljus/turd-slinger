@@ -1,5 +1,5 @@
 // The Turd Slinger: movement, spells, damage, and the Reckoning.
-function makeHero(s){const q=LEVEL.sanctums[s.cp];return{x:q.x*T+30,y:q.y*T,w:13,h:40,vx:0,vy:0,face:1,held:0,hp:CFG.hp+bits(s.vials)*CFG.vialHp+Up.hp(),max:CFG.hp+bits(s.vials)*CFG.vialHp+Up.hp(),bile:Gift.tank(),rage:0,spell:0,act:'sling',cool:0,castCool:0,inv:0,dash:0,dashCd:0,coy:0,air:0,cast:0,castUp:0,anim:0,ground:true,dead:0,hurt:0,kneel:0}}
+function makeHero(s){const q=LEVEL.sanctums[s.cp]||LEVEL.sanctums[0];return{x:q.x*T+30,y:q.y*T,w:13,h:40,vx:0,vy:0,face:1,held:0,hp:CFG.hp+bits(s.vials)*CFG.vialHp+Up.hp(),max:CFG.hp+bits(s.vials)*CFG.vialHp+Up.hp(),bile:Gift.tank(),rage:0,spell:0,act:'sling',cool:0,castCool:0,inv:0,dash:0,dashCd:0,coy:0,air:0,cast:0,castUp:0,anim:0,ground:true,dead:0,hurt:0,kneel:0}}
 const bits=n=>{let c=0;while(n){c+=n&1;n>>=1}return c};
 const spells=()=>SPELLS.filter(s=>s.id==='sling'||G.save[s.id]);
 // Two attack buttons: Sling is free and always there. The other throws the chosen spell, which costs bile. p.spell is that choice, p.act is whatever he threw last (it names the super attack).

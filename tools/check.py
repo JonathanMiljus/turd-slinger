@@ -16,7 +16,7 @@ REACH=r"""()=>{
      else if(kind==='wait'){In.x=0;if(f>40)break}
      else if(kind==='drop'){In.y=1;if(f===0){In.edge.jump=7;In.held.jump=true}if(f>12)In.y=0;if(f>6&&H.ground)break;if(f<6)In.x=0}
      else{const [,j2,dash,steer]=kind.split(':').map((v,i)=>i?+v:v);if(f===0){In.edge.jump=7;In.held.jump=true}if(f===20)In.held.jump=false;if(j2&&f===j2){In.edge.jump=7;In.held.jump=true}if(dash&&f===dash)In.edge.dash=7;if(steer&&f<steer)In.x=0;if(f>4&&H.ground)break}
-     heroStep();if(H.hp<9999||H.y>58*16){bad=true;break}}
+     heroStep();if(H.hp<9999||H.y>(LH-2)*16){bad=true;break}}
    if(bad||!H.ground)return null;return{x:H.x,y:H.y}}
  function flood(gas,x0,y0,wallsOpen){G.save.gas=gas;map.set(BASE_MAP);if(wallsOpen)LEVEL.walls.forEach((w,i)=>breakWall(i,true));
    const key=p=>Math.floor(p.x/8)+','+Math.round(p.y/4),seen=new Map(),Q=[{x:x0*16+8,y:y0*16}];seen.set(key(Q[0]),Q[0]);
@@ -25,9 +25,9 @@ REACH=r"""()=>{
      for(const m of[[0,'drop'],[0,'wait']]){const q=run(p,m,0);if(q){const kk=key(q);if(!seen.has(kk)){seen.set(kk,q);Q.push(q)}}}}
    return[...seen.values()]}
  const near=p=>G.movers.some(m=>Math.abs(p.x-m.x0)<200&&Math.abs(p.y-m.y)<130);
- const T2={cat1:[40,30],cat2:[76,26],cat3:[74,55],cat4:[111,40],cat5:[245,24],cat6:[281,34],vial1:[103,26],vial2:[287,34],gas:[159,55],spatter:[92,55],cp1:[87,55],cp2:[174,40],cp3:[291,22],frank:[206,40],lab1:[231,40],lab2:[246,40],drac:[318,22],mid275:[273,22]};
+ const T2={cat1:[40,70],cat2:[143,23],cat3:[274,95],cat4:[436,101],cat5:[707,64],cat6:[743,74],vial1:[303,66],vial2:[749,74],vial3:[206,80],vial4:[563,91],gas:[357,95],spatter:[292,95],top:[108,38],deck:[188,38],end:[240,38],cp1:[287,95],cis:[374,118],shaft:[472,118],out:[507,80],cp2:[634,80],cp3:[753,62],frank:[668,80],lab1:[693,80],lab2:[708,80],waste:[842,98],bell:[855,69],high:[905,40],drac:[934,40]};
  const chk=S=>Object.keys(T2).filter(k=>S.some(p=>Math.abs(p.x/16-T2[k][0]-.5)<1.6&&Math.abs(p.y/16-T2[k][1])<1.2)).join(' ');
- const o={};o.start=chk(flood(0,7,40,false));o.gas_from_relic=chk(flood(1,159,55,false));o.all_from_cp2=chk(flood(1,174,40,true));o.back_from_lower=chk(flood(1,281,34,true));o.nogas_shaft_up=chk(flood(0,97,55,false));return o}"""
+ const o={};o.start=chk(flood(0,7,80,false));o.all_from_cp2=chk(flood(1,7,80,true));return o}"""
 # the descent: walk every generated hall with the real jump physics and prove the way down, both strays, the vial and the relics can be reached
 DEPTHS=r"""([seed,depth])=>{
  if(depth===99){HOUSE.seed=seed;G.save=Object.assign(House.fresh(),{wolf:1,mid:1,last:1,doors:3});House.load()}else if(depth===88){TEMPLE.seed=seed;G.save=Object.assign(Temple.fresh(),{mid:1,home:1});Temple.load()}else if(depth===77){LAGOON.seed=seed;G.save=Lagoon.fresh();Lagoon.load()}else if(depth===66){CITY.seed=seed;G.save=City.fresh();City.load()}else if(depth===55){ARENA.seed=seed;G.save=Arena.fresh();Arena.load()}else if(depth===44){PASS.seed=seed;G.save=Pass.fresh();Pass.load()}else if(depth===33){VESPERS.seed=seed;G.save=Vespers.fresh();Vespers.load()}else{G.save=Descent.fresh(seed);G.save.depth=depth;G.save.gas=1;G.save.weight=1;Descent.load()}reset();G.mode='x';G.manual=1;timers.length=0;G.cut=null;map.set(BASE_MAP);
@@ -124,8 +124,8 @@ try:
       const S=new Set();for(const o of [SCRIPT,TALES,CHATTER,V3,V4,V5,V6,V7,V8,V9,V10])walk(o,S);return [n,bad,[...ids]]}""")
     lost=[i for i in v[2] if not os.path.exists(f'{ROOT}/assets/say/{i}.mp3')];ok&=not v[1] and not lost and v[0]>100;print('VOICES',f'ok, all {v[0]} scene lines speak' if not v[1] and not lost else ('silent:',v[1],'missing files:',lost))
     v=page().evaluate(DRAWN);ok&=not v;print('DRAWN','ok, nobody goes missing in a fight' if not v else v)
-    r=page().evaluate(REACH);need=set('cat1 cat2 cat3 cat4 cat5 cat6 vial1 vial2 gas spatter cp1 cp2 cp3 frank lab2 drac'.split())
-    miss=need-set(r['all_from_cp2'].split());early=set(r['start'].split())&{'cp3','lab2','drac','cat3','cat5','cat6','vial2'}
+    r=page().evaluate(REACH);need=set('cat1 cat2 cat3 cat4 cat5 cat6 vial1 vial2 vial3 vial4 gas spatter top deck end cp1 cis shaft out cp2 cp3 frank lab2 waste bell high drac'.split())
+    miss=need-set(r['all_from_cp2'].split());early=set(r['start'].split())&{'cp3','lab2','drac','waste','high','cat3','cat5','cat6','vial2'}
     ok&=not miss and not early;print('REACH','ok' if not miss else f'cannot reach {miss}','| gating','ok' if not early else f'{early} open too early')
     N=int(sys.argv[1]) if len(sys.argv)>1 else 3;g=page();bad=0;t0=time.time()
     for d in range(1,17):
@@ -143,8 +143,8 @@ try:
     # difficulty: codes carry it, a kill gives exactly its orbs, a miss gives none, and the crowd never stands in stone or spikes
     v=page().evaluate("""()=>{const bad=[];for(const mk of[()=>Object.assign(Save.fresh(),{cp:1,cats:3}),()=>Object.assign(Descent.fresh(77),{depth:9}),()=>Vespers.fresh(),()=>Object.assign(Pass.fresh(),{cats:21,rider:1}),()=>Object.assign(Arena.fresh(),{cats:37,night:2}),()=>Object.assign(Last.fresh(),{herd:1067,cp:4,part:3,open:1,wet:1})])for(let d=0;d<3;d++)for(let k=0;k<60;k++){const s=mk();s.diff=d;s.deaths=k;G.save=s;G.time=k*40;const q=Save.parse(Save.code());if(!q||q.diff!==d||q.deaths!==k)bad.push('code '+d+' '+k)}
       if((Save.parse('YALAES-GKE25C')||{}).cats!==5)bad.push('a code from before difficulty no longer loads');
-      for(const k in ORBS)for(const foul of[0,1]){start(Save.fresh());G.manual=1;timers.length=0;G.cut=null;G.foes=[];CFG.bileRegen=0;G.hero.bile=0;const f=makeFoe([k,14,40]);G.foes.push(f);f.foul=foul*200;f.st='walk';harm(f,999);for(let i=0;i<220;i++)tick();if(G.hero.bile!==ORBS[k]*(1+foul))bad.push(k+' gave '+G.hero.bile)}
-      G.hero.bile=0;surface({x:200,y:639,vx:3,vy:4},1);for(let i=0;i<200;i++)tick();if(G.hero.bile)bad.push('a miss gave bile');
+      for(const k in ORBS)for(const foul of[0,1]){start(Save.fresh());G.manual=1;timers.length=0;G.cut=null;G.foes=[];CFG.bileRegen=0;G.hero.bile=0;const f=makeFoe([k,14,80]);G.foes.push(f);f.foul=foul*200;f.st='walk';harm(f,999);for(let i=0;i<220;i++)tick();if(G.hero.bile!==ORBS[k]*(1+foul))bad.push(k+' gave '+G.hero.bile)}
+      G.hero.bile=0;surface({x:200,y:1279,vx:3,vy:4},1);for(let i=0;i<200;i++)tick();if(G.hero.bile)bad.push('a miss gave bile');
       for(let d=1;d<17;d++)for(let s=0;s<4;s++){start(Object.assign(Descent.fresh(s*911+d),{depth:d,told:d,diff:2}));for(const e of crowd(LEVEL.enemies).slice(LEVEL.enemies.length)){const t=tile(e[1],e[2]-1);if(hard(t)||t>3)bad.push('crowd at '+e)}}return bad.slice(0,8)}""")
     import re,json
     H=open(ROOT+'/index.html').read();vs=set(re.findall(r'\?v=(\d+)',H))

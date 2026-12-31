@@ -9,8 +9,8 @@ const Story={
   frank(){const a=LEVEL.arenas.frank;this.enter(a);Snd.music('omen');const f=makeFrankula((a.x1-7)*T,a.y*T),d={k:'drac',ghost:1,x:(a.x1-2)*T,y:a.y*T,w:20,h:70,a:1,t:0,step(){},boss:1,draw(g){spr(g,'drac',this.i||0,this.x,this.y+1,{a:this.a})}};f.ghost=0;f.harmless=1;G.foes.push(f,d);
     UI.talk(SCRIPT.frank,()=>{f.harmless=0;let n=0;const iv=()=>{d.i=6;d.a-=.05;if(d.a>0)setTimeout(iv,25);else G.foes=G.foes.filter(q=>q!==d)};iv();Snd.play('tele');G.boss=f;UI.boss(f);Snd.music(tune('boss'))})},
   frankDown(){G.bolts.length=0;UI.boss(null);Snd.music('stage2');G.hero.inv=200;
-    after(90,()=>{UI.talk(SCRIPT.frankEnd,()=>{const s=G.save;s.boss1=1;G.boss=null;const a=G.arena;setGates(a,0);G.arena=null;Snd.play('stone');G.items.push({k:'relic',id:'weight',f:13,x:206*T,y:a.y*T-6,t:0});Snd.music(tune('stage'));s.cp=2;Save.write()})})},
-  drac(){const a=LEVEL.arenas.drac;this.enter(a);const f=makeDracenstein(326*T,a.y*T);f.harmless=1;G.foes.push(f);
+    after(90,()=>{UI.talk(SCRIPT.frankEnd,()=>{const s=G.save;s.boss1=1;G.boss=null;const a=G.arena;setGates(a,0);G.arena=null;Snd.play('stone');G.items.push({k:'relic',id:'weight',f:13,x:LEVEL.heavy*T,y:a.y*T-6,t:0});Snd.music(tune('stage'));s.cp=2;Save.write()})})},
+  drac(){const a=LEVEL.arenas.drac;this.enter(a);const f=makeDracenstein((a.x1-9)*T,a.y*T);f.harmless=1;G.foes.push(f);
     UI.talk(SCRIPT.drac,()=>{f.harmless=0;G.boss=f;UI.boss(f);Snd.music(tune('boss'))})},
   dracMid(){G.bolts.length=0;UI.talk(SCRIPT.dracMid.slice(0,1),()=>{const a=G.arena,f=makeFrankula((a.x0+5)*T,(a.y-14)*T,true);f.st='jump';f.t=0;f.vy=1;f.face=1;G.foes.push(f);after(50,()=>UI.talk(SCRIPT.dracMid.slice(1)))})},
   dracDown(){const s=G.save;G.bolts.length=0;UI.boss(null);Snd.music('omen');G.hero.inv=9999;for(const f of G.foes)if(f.k==='frankula'&&f.st!=='sat'){f.hp=0;f.ghost=1;f.st='sat';f.t=0;f.vx=0}

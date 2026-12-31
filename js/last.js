@@ -1,7 +1,7 @@
 // CHAPTER X: Beneath the Aqueduct. The first level again, end to end, and everything in it is overdue. This is the last one.
 // Built by hand like Level I, in the same order: road, arches, sewer, courtyard. What is its own here: the Overdue, the falling arches, the Backflow (river), the Countess and her candle,
 // the inside of Frankula, a fight in five parts (save.part 0 to 4), and the end. The whole game has taught one move: let go of everything and wait. Here it wins.
-const LASTDEF={id:10,name:'Beneath the Aqueduct',w:LW,last:1,gold:1,look:{back:'lastroad',low:'belly',pal:['rgba(92,22,34,.36)','#d99a86','#3c1a1e','#e8b09c'],pal2:['rgba(170,58,84,.52)','#f0b0a8','#7a2f40','#f6c4ba']},
+const LASTDEF={id:10,name:'Beneath the Aqueduct',w:W0,last:1,gold:1,look:{back:'lastroad',low:'belly',pal:['rgba(92,22,34,.36)','#d99a86','#3c1a1e','#e8b09c'],pal2:['rgba(170,58,84,.52)','#f0b0a8','#7a2f40','#f6c4ba']},
   zone:(x,y)=>x>=308*T?'lab':(y>43.5*T&&x>95*T&&x<198*T)?'sewer':'deep',scale(){},
   sanctums:[{x:7,y:40},{x:65,y:40},{x:106,y:55},{x:202,y:40},{x:260,y:40}],cats:[],vials:[],relics:[],walls:[],movers:[],ambush:[],hints:[],roofs:[],
   gate:59,arch:[71,78,85,92,99],gloom:[205,257],
@@ -67,7 +67,7 @@ const Last={
   named(){const m=Ledger.d.met,L=[...HERD.slice(1).map(q=>q.c),SNOWBALL,...Object.values(CATS).flat()];return L.filter((c,i)=>L.indexOf(c)===i&&c.n!=='Midnight'&&(m[c.n]||i<HERD.length-1))},
   start(s,fresh){if(s.done)s.part=0;G.time=s.time||0;G.seen=new Set(s.seen||[]);if(fresh)Save.wipe();G.mode='play';UI.show(null);Snd.duck(1);this.load();reset();Descent.beaten=0;G.fade=40;Snd.music(tune('stage'));Save.write();
     if(s.heard)UI.card('Chapter X',LEVEL.name);else opening(V10.open,()=>{s.heard=1;Save.write();UI.card('Chapter X',LEVEL.name)})},
-  tiles(s){const M=new Uint8Array(LW*LH),fill=(x,y,w,h,t=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&j>=0&&i<LW&&j<LH)M[j*LW+i]=t},carve=(x,y,w,h)=>fill(x,y,w,h,0),ledge=(x,y,w)=>fill(x,y,w,1,2);
+  tiles(s){const LW=W0,LH=H0,M=new Uint8Array(LW*LH),fill=(x,y,w,h,t=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&j>=0&&i<LW&&j<LH)M[j*LW+i]=t},carve=(x,y,w,h)=>fill(x,y,w,h,0),ledge=(x,y,w)=>fill(x,y,w,1,2);
     fill(0,40,LW,20);fill(0,0,2,40);ledge(24,36,5);ledge(31,33,5);ledge(38,30,5);carve(44,40,4,4);fill(44,43,4,1,4);
     carve(104,40,6,15);ledge(104,51,3);ledge(107,48,3);ledge(104,45,3);ledge(107,42,3);fill(110,0,3,46);carve(96,46,101,9);if(s.cp<3)carve(192,40,5,6);
     fill(306,0,34,60);carve(312,6,26,32);for(const[x,y,w]of LEDGES10)ledge(x,y,w);return M},

@@ -146,8 +146,8 @@ function camera(snap){const p=G.hero,c=G.cam,V=G.view;
   x=clamp(x,0,LW*T-V);y=clamp(y,0,LH*T-VH+(In.touch?44:0));if(snap){c.x=x;c.y=y}else{c.x+=(x-c.x)*.10;c.y+=(y-c.y)*(Math.abs(y-c.y)>70?.2:.09)}}
 function tiled(g,im,h,off,y){const w=im.width*h/im.height;let i=Math.floor(off/w);for(let x=i*w-off;x<G.view;x+=w,i++){g.save();if(i&1){g.translate(x+w,y);g.scale(-1,1)}else g.translate(x,y);g.drawImage(im,0,0,w+.6,h);g.restore()}}
 function drawBack(g){const c=G.cam,V=G.view,z=G.zoneMix;
-  if(z.road>0){const h=292,w=IMG.sky.width*h/IMG.sky.height;g.drawImage(IMG.sky,-(w-V)*clamp(c.x/(228*T),0,1),-8,w,h);
-    tiled(g,IMG.aqueduct,236,c.x*.28,VH-222+clamp((26*T-c.y)*.16,-50,60));
+  if(z.road>0){const h=292,w=IMG.sky.width*h/IMG.sky.height;g.drawImage(IMG.sky,-(w-V)*clamp(c.x/((LEVEL.lw?660:228)*T),0,1),-8,w,h);
+    tiled(g,IMG.aqueduct,236,c.x*.28,VH-222+(LEVEL.lw?clamp((62*T-c.y)*.1,-14,60):clamp((26*T-c.y)*.16,-14,60)));
     const f=g.createLinearGradient(0,VH*.45,0,VH);f.addColorStop(0,'rgba(70,84,150,0)');f.addColorStop(1,'rgba(58,70,132,.5)');g.fillStyle=f;g.fillRect(0,0,V,VH)}
   if(z.sewer>0){g.globalAlpha=z.sewer;tiled(g,IMG.sewer,330,c.x*.4,-34+clamp((40*T-c.y)*.12,-26,34));g.globalAlpha=1}
   if(z.deep>0&&IMG.deep)tiled(g,IMG.deep,330,c.x*.38,-34+clamp((34*T-c.y)*.1,-26,34));
