@@ -45,8 +45,7 @@ const Bark={bags:{},q:[],cur:null,last:null,
     if(id)Snd.line(id).then(s=>{if(s)c.life=Math.max(70,s*60+16)})},
   inscription(d){return CARVED[d-1]||CARVED[12+Math.imul(d,7)%(CARVED.length-12)]},
 };
-const master=()=>G.save&&(G.save.ch>=3||G.save.ch===2&&G.save.met>=12);
-const WHO=w=>w==='slinger'?(master()?'The Turd Slinging Master':'The Turd Slinger'):w===F?'Frankula':w===D?'Dracenstein':({countess:'Countess Cloaca',dook:'Dookmeister Flatulous',snowman:'The Abdominable Snowman',meow:'Mr. Meow Meow',voice:'A voice',scatman:'SCATMAN',creature:'The Creature',mummie:'Mummie',deuce:'Deuce Lee',constip:'The Constipator'})[w]||'';
+const WHO=w=>w==='slinger'?'The Slinger':w===F?'Frankula':w===D?'Dracenstein':({countess:'Countess Cloaca',dook:'Dookmeister Flatulous',snowman:'The Abdominable Snowman',meow:'Mr. Meow Meow',voice:'A voice',scatman:'SCATMAN',creature:'The Creature from the Brown Lagoon',mummie:'Mummie',deuce:'Deuce Lee',constip:'The Constipator'})[w]||'';
 
 // ---- the four movements. pal: wash over the stone, lit edge, moss, ledge edge
 const LOOKS=[

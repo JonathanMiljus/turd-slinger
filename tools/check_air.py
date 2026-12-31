@@ -12,7 +12,7 @@ J="""([ch,mins])=>{const A={5:()=>Arena.fresh(),6:()=>City.fresh(),7:()=>Lagoon.
   if(G.boss){break}if(ch===10&&(Last.ride||Last.up)){tick();continue}
   if(rest>0){rest--;In.stick={x:0,y:0};In.held.fire=false;In.held.jump=false}else{In.stick={x:dir,y:0};In.held.fire=(t%200)<90;if((p.wall&&p.ground)||r()<.02){In.edge.jump=7;In.held.jump=true}if(p.vy>=0)In.held.jump=false;if(!p.ground&&p.vy>1&&p.air&&r()<.05)In.edge.jump=7;if(r()<.008)rest=60+r()*90|0;if(Math.abs(p.x-lx)<.2)stuck++;else stuck=0;lx=p.x;if(stuck>200){p.y-=70;p.x+=20;stuck=0}}
   tick();if(p.dead)continue;
-  if(ch===10)see('SCATMAN Deuce Lee '+Duo.st,Duo.x,Duo.y,{});if(ch>5)see('SCATMAN '+Ally.st,Ally.x,Ally.y,{st:Ally.st,water:ch===7&&LEVEL.lag});
+  if(ch===10)see('SCATMAN Deuce Lee '+Duo.st,Duo.x,Duo.y,{});if(ch>5&&!Ally.off&&Ally.st!=='in'&&Ally.st!=='out')see('SCATMAN '+Ally.st,Ally.x,Ally.y,{st:Ally.st,water:ch===7&&LEVEL.lag});
   Pass.line.forEach((f,i)=>see('cat'+i,f.x,f.y));for(const f of G.foes)if(!f.dead&&!f.ghost&&onScreen(f,60)){f.id9??=(window.I9=(window.I9||0)+1);see(f.k+(f.fly?' (flies)':'')+' '+f.st+' #'+0*f.id9,f.x,f.y,{st:f.st})}
  }
  return [out,t,Math.round(G.hero.x/16),!!G.boss]}"""

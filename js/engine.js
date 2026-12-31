@@ -100,16 +100,16 @@ function drawMotes(g){for(const m of G.motes){glow(g,m.x,m.y,7,'rgba(170,255,90,
 function rope(g,P,w,flat){if(P.length<2)return;g.lineCap=g.lineJoin='round';const n=P.length;
   for(const[c,k,o]of[['#1d0f04',flat?1.14:1.34,0],['#5a3512',1,0],['#8f6a1e',.52,-1.2],['#e6c05a',.16,-2.4]])for(let i=1;i<n;i++){const f=flat?.9:1-i/n,z=w*k*(.22+.78*f)*(1+.28*Math.sin(i*1.9+G.t*.7));g.strokeStyle=c;g.lineWidth=Math.max(.6,z);g.beginPath();g.moveTo(P[i-1][0],P[i-1][1]+o*f);g.lineTo(P[i][0],P[i][1]+o*f);g.stroke()}}
 function drawShots(g){const S=G.shots;for(const b of S){if(!b.h)b.h=[];if(b.i==null)b.i=0}
-  for(let k=0;k<S.length;k++){const b=S[k],big=b.k==='weight',w=big?19+b.lv*5:b.k==='spatter'||b.k==='chunk'?7:11+(b.lv||0)*1.5;
+  for(let k=0;k<S.length;k++){const b=S[k],big=b.k==='weight',w=big?14+b.lv*7:b.k==='spatter'||b.k==='chunk'?4+(b.lv||0)*1.2:6.5+(b.lv||0)*1.8;
     // stringy bile joining each lump to the one behind it
-    const c=S[k+1];if(c&&b.k==='sling'&&c.k==='sling'&&Math.hypot(b.x-c.x,b.y-c.y)<120){const L=b.h.length?b.h[b.h.length-1]:[b.x,b.y];for(const[o,cw]of[[7,2.6],[-3,1.5],[13,1.2]]){g.strokeStyle=o===7?'#7a5418':'#c29a38';g.lineWidth=cw;g.beginPath();g.moveTo(L[0],L[1]);g.quadraticCurveTo((L[0]+c.x)/2,(L[1]+c.y)/2+o+Math.sin(G.t*.5+k)*3,c.x,c.y);g.stroke()}}
+    const c=S[k+1];if(c&&b.k==='sling'&&c.k==='sling'&&Math.hypot(b.x-c.x,b.y-c.y)<120){const L=b.h.length?b.h[b.h.length-1]:[b.x,b.y];for(const[o,cw]of[[4,1.6],[-2,1]]){g.strokeStyle=o===4?'#7a5418':'#c29a38';g.lineWidth=cw;g.beginPath();g.moveTo(L[0],L[1]);g.quadraticCurveTo((L[0]+c.x)/2,(L[1]+c.y)/2+o+Math.sin(G.t*.5+k)*3,c.x,c.y);g.stroke()}}
     rope(g,[[b.x,b.y],...b.h.map((q,i)=>[q[0]+Math.sin(G.t*.6+i*1.4+k)*i*.35,q[1]+Math.cos(G.t*.5+i*1.7)*i*.4+i*.25])],w)}
   for(const b of S){const big=b.k==='weight',i=big?2+((b.life>>3)&1):b.i;if(big)glow(g,b.x,b.y,46,'rgba(120,255,60,.7)',.55);
-    spr(g,'fx',i,b.x,b.y,{mid:1,s:big?1.75+b.lv*.4:b.k==='spatter'||b.k==='chunk'?1.05:(i>1?.92:1.55)*(b.s||1),rot:i>1?b.life*-.22:Math.atan2(b.vy,b.vx)});
+    spr(g,'fx',i,b.x,b.y,{mid:1,s:big?(1.3+b.lv*.45)*(b.s||1):b.k==='spatter'||b.k==='chunk'?(.65+(b.lv||0)*.17)*(b.s>1?b.s:1):(i>1?.55:.93)*(b.s||1),rot:i>1?b.life*-.22:Math.atan2(b.vy,b.vx)});
     if(b.corn){const r=i>1?b.life*-.22:Math.atan2(b.vy,b.vx);for(const[a,d,q]of b.corn)kernel(g,b.x+Math.cos(a+r)*d,b.y+Math.sin(a+r)*d,q+r)}
-    if(!big&&b.life%3===0)spr(g,'fx',12+(b.life&1),b.x+rnd(-14,14),b.y+rnd(-12,10),{mid:1,s:.8})}}
+    if(!big&&b.life%6===0)spr(g,'fx',12+(b.life&1),b.x+rnd(-9,9),b.y+rnd(-8,7),{mid:1,s:.6})}}
 // Corn comes out the same way it went in. stud() sets kernels in a lump as it is thrown, shed() lets the same ones out where it lands.
-const stud=b=>{const n=b.k==='weight'?CORN.weight:CORN[b.k]&&(G.corn=(G.corn||0)+1)%CORN[b.k]===0?1:0;if(n)b.corn=Array.from({length:n},(_,i)=>[i/n*6.283+rnd(-.4,.4),(b.k==='weight'?10+b.lv*2:b.k==='spatter'?1:3.5)*rnd(.75,1),rnd(0,6)])};
+const stud=b=>{const n=b.k==='weight'?CORN.weight:CORN[b.k]&&(G.corn=(G.corn||0)+1)%CORN[b.k]===0?1:0;if(n)b.corn=Array.from({length:n},(_,i)=>[i/n*6.283+rnd(-.4,.4),(b.k==='weight'?10+b.lv*2:b.k==='spatter'?.8:2.2)*rnd(.75,1),rnd(0,6)])};
 const shed=b=>{if(b.corn)for(const _ of b.corn)part({corn:1,x:b.x-b.vx,y:b.y-b.vy,vx:-sgn(b.vx)*rnd(.2,1.5)+rnd(-.7,.7),vy:rnd(-3.6,-2),g:.2,life:rnd(62,84),rot:rnd(0,6),vr:rnd(-.3,.3)})};
 function kernel(g,x,y,rot,a=1){g.save();g.globalAlpha=a;g.translate(x,y);g.rotate(rot);const p=(k,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,3.1*k);g.bezierCurveTo(-1.5*k,2.4*k,-3*k,-.4*k,-2.3*k,-2*k);g.bezierCurveTo(-1.6*k,-3.1*k,1.6*k,-3.1*k,2.3*k,-2*k);g.bezierCurveTo(3*k,-.4*k,1.5*k,2.4*k,0,3.1*k);g.fill()};
   p(1.34,'#2a1605');p(1,'#eeb41f');g.fillStyle='#fbe07a';g.beginPath();g.ellipse(-.5,-1.2,1.1,.8,0,0,7);g.fill();g.fillStyle='rgba(74,43,14,.8)';g.beginPath();g.ellipse(.5,1.9,.9,.8,0,0,7);g.fill();g.restore()}

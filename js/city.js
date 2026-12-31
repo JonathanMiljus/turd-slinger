@@ -6,7 +6,7 @@ const CITY={id:6,name:'The City of SCATMAN',seed:4,depth:9,open:1,city:1,square:
   plan1:['street','roofs','tread','ambush'],plan2:['street','alley','tread','roofs']};
 const V6={
   open:[['','A city under a red moon. It is being stamped flat, one street at a time.',0,'stamp'],['','People run past him, screaming, on fire.',0,'run'],['','He is looking under a cart.',0,'under'],
-    [M5,'I am what this city has become.',0,'by'],[S,'I can tell.',0,'by'],[M5,'We must evacuate the city.',0,'by'],[S,'I intend to.',0,'by'],['meow','Mr. Meow Meow does not evacuate. He leaves.','m_sigh','by','worse'],['','From here on, SCATMAN walks with him.',0,'by']],
+    [M5,'I am what this city has become.',0,'by'],[S,'I can tell.',0,'by'],[M5,'We must evacuate the city.',0,'by'],[S,'I intend to.',0,'by'],['meow','Mr. Meow Meow does not evacuate. He leaves.','m_sigh','by','worse'],],
   mid:[['dook','You are in the city, my son. Is it still standing?'],[S,'Parts of it.'],['dook','A man of ours went that way once. He carried a shield. He never arrived.'],[S,'What happened to him?'],['dook','I have always assumed it was something he ate.']],
   meet:[['','The square is very quiet. Something enormous has stopped to listen.'],[M5,'It is looking for the rest of itself.',0,'by'],[S,'Which way did the rest go?',0,'by'],[M5,'Up.',0,'by']],
   end:[[M5,'The foot has gone to sleep.',0,'by'],[S,'They do that.',0,'by'],['','Under the cathedral there is a crypt.',0,'door'],['','Brother Stoolius lies in it. He was a martyr. He looks relieved.',0,'tomb'],['','He left his last breath to whoever came next.',0,'tomb'],['','Beside him is a pilgrim’s shield with a winged turd on it.',0,'shield'],
@@ -33,7 +33,7 @@ const City={
   down(){const s=G.save;s.ruined++;G.bolts.length=0;UI.boss(null);Snd.music(tune('stage'));Bark.clear();G.hero.inv=9999;for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);G.movers=G.movers.filter(m=>!m.link);
     after(150,()=>{UI.talk(V6.end,()=>{s.done=1;s.herd+=88;Save.write();Snd.play('bell');G.hero.kneel=9999;after(90,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V6.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
   // one of his lines, if nobody else is speaking
-  says(k,gap=700){if(G.cut||Bark.cur||Bark.q.length||G.t-this.told<gap)return;this.told=G.t;const L=V6.play[k],l=L.length>1?Bark.bag('city'+k,L):L[0];Bark.say([[M5,l[1],SAYS[M5+'|'+l[1]]]])},
+  says(k,gap=700){if(G.cut||Bark.cur||Bark.q.length||G.t-this.told<gap)return;const L=V6.play[k],l=L.length>1?Bark.bag('city'+k,L):L[0];if(!Ally.may(k,l))return;this.told=G.t;Bark.say([[M5,l[1],SAYS[M5+'|'+l[1]]]])},
 
   chat(){const p=G.hero,free=!G.cut&&!G.arena&&!Bark.cur&&!Bark.q.length&&!this.feet.length;if(!free)return;
     if(!G.catHint&&LEVEL.cats.some((c,i)=>!(G.save.cats>>i&1)&&Math.abs(c.x*T-p.x)<230&&Math.abs(c.y*T-p.y)<170)){G.catHint=1;this.says('cat',200);return}
@@ -76,10 +76,29 @@ const NOTES=[[[S,'What was that.'],[M5,'The Litany of the Order. We sang it befo
 const fury=(g,k)=>{const p=G.hero,t=G.t;if(p.dead||k<=0)return;glow(g,p.x,p.y-22,50+k*44,'rgba(255,30,14,.85)',(.3+Math.sin(t*.13)*.07)*k+.08);if(k>=1){glow(g,p.x,p.y-26,34,'rgba(255,120,50,.9)',.5);for(const d of[-1,1])glow(g,p.x+d*2.4+p.face*2,p.y-37,5,'rgba(255,60,30,1)',.9)}if(t%(k>.8?2:6)===0)part({c:t%4?'#7a1210':'#ff4a22',r:rnd(.7,1.8),x:p.x+rnd(-11,11),y:p.y-rnd(4,44),vx:rnd(-.2,.2),vy:-rnd(.5,1.5),life:rnd(16,30)|0})};
 // ---- SCATMAN. He walks between him and the cats, goes for whatever comes close, and comes back. Nothing hurts him, and he is never in the way.
 const Ally={
-  reset(){Object.assign(this,{x:G.hero.x-26,y:G.hero.y,face:1,st:'walk',t:0,cd:60,a:0,go:0,vy:0,stood:true,mark:null,fire:[],v:0,ph:0,run:0,air:0,hit:0,up:0,base:G.hero.y,lit:360,rings:[],notes:[],tune:-1,beat:0});Snd.hymn(-1)},
+  reset(){Object.assign(this,{x:G.hero.x-26,y:G.hero.y,face:1,st:'walk',t:0,cd:60,a:0,go:0,vy:0,stood:true,mark:null,fire:[],v:0,ph:0,run:0,air:0,hit:0,up:0,base:G.hero.y,rings:[],notes:[],tune:-1,beat:0,off:true,want:0,idle:0});if(this.of!==G.save){this.of=G.save;this.ch=60;this.told=new Set()}Snd.hymn(-1)},
+  // He does not follow the Slinger about. He rides in for a scene, a boss, the boat, a line he has to say, or when he is called, and then he rides off. need() is the whole list
+  need(){const c=G.cut,A=LEVEL.arenas&&LEVEL.arenas.deep,m=l=>l[0]===M5,n=l=>m(l)&&!this.told.has(l[1]);return !!(this.want||this.st==='sing'||c&&(c.lines.some(m)||Show.is('by')||Show.is('point')||Show.is('rage'))||G.arena&&(G.boss||G.arena===A)||LEVEL.lag&&Lagoon.riding&&Lagoon.boat.st!=='over'||Bark.cur&&n(Bark.cur.l)||Bark.q.some(h=>n(h.l)))},
+  // a warning on the road is only his voice, from somewhere near, and only once in each level. A conversation brings him in
+  may(k,l){if(l[0]!==M5||!this.off)return true;if(this.told.has(k))return false;this.told.add(k).add(l[1]);return true},
+  // the button fills by itself in about 35 seconds, and faster with every kill
+  ready(){return this.ch>=100&&!G.cut&&!G.reck&&!G.hero.dead&&!/corner|chain/.test(this.st)&&!(LEVEL.temple&&(Temple.mute>0||G.save.dawn))&&!(LEVEL.last&&(G.save.part>=3||Last.ride||Last.up||Last.in||Last.fin))},
+  call(){if(!this.ready())return;this.ch=0;this.want=1;if(this.st==='out')this.st='walk'},
+  charge(n){const was=this.ch;this.ch=Math.min(100,this.ch+n);if(was<100&&this.ch>=100&&!G.cut){Snd.play('bell');float(G.hero.x,G.hero.y-66,'SCATMAN IS NEAR','#c79bff');if(!G.callHint){G.callHint=1;UI.say(In.touch?'SCATMAN comes when he is called. Tap the violet button.':'SCATMAN comes when he is called. Press G.')}}},
+  puff(){for(let i=0;i<14;i++)part({c:i%2?'#c79bff':'#4a2380',r:rnd(1.2,3.2),x:this.x+rnd(-16,16),y:this.y-rnd(2,56),vx:rnd(-1,1),vy:-rnd(.1,1.1),life:rnd(18,34)|0})},
+  // as far away as there is open road, but never further than just out of the picture
+  far(d){const p=G.hero,e=d<0?G.cam.x-50:G.cam.x+G.view+50,A=G.arena;let x=p.x;while((e-x)*d>0&&!solidAt(x+d*22,p.y-24)&&!(A&&(x+d*30<A.x0*T||x+d*30>(A.x1+1)*T)))x+=d*8;return x},
+  arrive(){const p=G.hero,d=Math.abs(this.far(-p.face)-p.x)>90||Math.abs(this.far(p.face)-p.x)<90?-p.face:p.face;this.off=false;this.st='in';this.t=0;this.idle=0;this.side=d;this.x=this.far(d);this.y=this.floor(this.x,p.y)??p.y;this.vy=0;this.air=0;this.hit=0;this.v=0;this.face=-d;Snd.play('dash');if(onScreen(this))this.puff()},
+  gallop(v){const p=G.hero,f=this.floor(this.x+this.face*v,this.y);this.x+=this.face*v;if(f!=null)this.y+=(f-this.y)*.45;else if(this.st==='in')this.y+=(p.y-this.y)*.3;if(this.t%7===0){Snd.play('step');if(f!=null)footfall(this.x,this.y,this.face,4,1)}},
+  ride(){const p=G.hero;if(this.st==='in'){const d=p.x+this.side*46-this.x;this.face=sgn(d)||this.face;this.gallop(Math.min(6.4,Math.abs(d)));if(Math.abs(d)<9||this.t>80){this.st='walk';this.t=0;this.cd=30;this.vy=0;this.puff()}return}
+    const n=this.x+this.face*40;this.gallop(Math.min(6.8,1.5+this.t*.22));if(this.x<G.cam.x-60||this.x>G.cam.x+G.view+60||this.t>90||solidAt(n,this.y-24)||this.floor(n,this.y)==null){if(onScreen(this))this.puff();this.off=true;this.st='walk'}},
   floor(x,y){const m=G.movers.find(m=>m.boat&&Math.abs(x-m.x)<m.w/2&&y<m.y+34&&y>m.y-60);if(m)return m.y;for(let j=Math.floor((y-20)/T);j<Math.floor(y/T)+4;j++){const t=tile(Math.floor(x/T),j);if(hard(t)||t===2)return j*T}return null},
   // his legs follow the ground he really covers: a walk, a run when he is late, a leap when there is no floor under him, and a landing. A boat that carries him is not walking
-  step(){const x=this.x,y=this.y;this.act();const b=G.movers.find(m=>m.boat&&Math.abs(this.x-m.x)<m.w/2&&Math.abs(this.y-m.y)<12),dx=this.x-x-(b&&b.dx||0),dy=this.y-y,far=Math.abs(dx)>40||Math.abs(dy)>60;if(far)return;
+  step(){if(!G.cut)this.charge(100/2100);if(In.hit('ally'))this.call();const need=this.need();
+    if(this.off){if(!need){this.waves();return}this.arrive()}
+    if(need){this.idle=0;if(this.st==='out')this.st='walk'}else if(!G.cut&&++this.idle>100&&this.st==='walk'&&(this.stood||this.idle>150)){this.st='out';this.t=0;this.face=Math.abs(this.far(-1)-this.x)>Math.abs(this.far(1)-this.x)?-1:1}
+    if(this.st==='in'||this.st==='out'){this.t++;this.waves();this.ride();return}
+    const x=this.x,y=this.y;this.act();const b=G.movers.find(m=>m.boat&&Math.abs(this.x-m.x)<m.w/2&&Math.abs(this.y-m.y)<12),dx=this.x-x-(b&&b.dx||0),dy=this.y-y,far=Math.abs(dx)>40||Math.abs(dy)>60;if(far)return;
     this.v+=(Math.abs(dx)-this.v)*.3;this.up+=(dy-this.up)*.4;this.run=this.v>(this.run?1.3:1.75)?1:0;this.ph+=Math.abs(dx)/(this.run?15:8.8);if(this.v<.22)this.ph=.4;
     const off=!b&&(this.st==='walk'||this.st==='go')&&!this.under(this.x,this.y);if(off){this.air++;this.leap=this.air<4?0:this.up<-1.7?13:Math.max(this.leap||0,this.up<-1?13:this.up<1.1?14:15)}else{if(this.air>9)this.hit=9;this.air=0;if(this.hit)this.hit--}},
   pose(){if(this.air>3)return this.leap||14;if(this.hit&&this.v<1.4)return 16;if(this.v<.22)return -1;return(this.run?6:0)+Math.floor(this.ph)%6},
@@ -89,13 +108,14 @@ const Ally={
     while(this.beat<n&&t>=L[2][this.beat]){const last=++this.beat===n;this.rings.push({x:this.x,y:this.y-34,t:0,last});for(let i=0;i<(last?7:2);i++)this.notes.push({x:this.x+rnd(-6,6),y:this.y-58,vx:rnd(-1.7,1.7)+this.face*.5,vy:-rnd(.5,1.5),t:0,k:Math.random()<.4,a:rnd(0,6)});G.shake=Math.max(G.shake,last?8:1.5);
       for(const f of this.crowd()){f.hitT=G.t;if(f.boss){harm(f,last?26:5,f.soilMax<1e6?f.soilMax*(last?.09:.02):0,0,1);continue}f.sung=last?34:Math.max(f.sung||0,50);harm(f,last?9:2,last?f.soilMax:f.soilMax*.7/n,0,1);if(last){for(let i=0;i<9;i++)part({c:DUNG[i%4],r:rnd(1.2,3.2),x:f.x+rnd(-6,6),y:f.y-rnd(4,14),vx:rnd(-1.6,1.6),vy:-rnd(.2,1.6),g:.16,life:40,drop:1});splat(f.x,f.y,5)}}
       if(last){Snd.fart('huge',.55);G.hero.rage=Math.min(100,G.hero.rage+6)}}
-    if(t>L[1]+.1){this.st='walk';this.t=0;this.cd=90;this.lit=1380;this.tune=-1;this.after()}},
+    if(t>L[1]+.1){this.st='walk';this.t=0;this.cd=90;this.tune=-1;this.after()}},
   // the first time, somebody has to ask
   after(){const s=G.save,k=Math.max(...[6,7,8,9,10].map(c=>c===s.ch?s.sang|0:(Save.load(c)||{}).sang|0));if(k<NOTES.length){s.sang=k;const go=()=>{if(G.cut||G.arena||(s.sang|0)!==k)return;s.sang=k+1;Bark.say(NOTES[k].map(l=>[l[0],l[1],SAYS[l[0]+'|'+l[1]]]))};after(30,go)}},
   hymn(){this.tune=(this.last=((this.last??Math.random()*4|0)+1)%4);this.st='sing';this.t=0;this.beat=0;Snd.hymn(this.tune)},
-  act(){const p=G.hero;this.t++;if(this.cd)this.cd--;if(this.lit>0&&!G.cut)this.lit--;for(const r of this.rings)r.t++;this.rings=this.rings.filter(r=>r.t<(r.last?44:26));for(const n of this.notes){n.t++;n.x+=n.vx;n.y+=n.vy;n.vy-=.01}this.notes=this.notes.filter(n=>n.t<64);
-    if(this.st==='sing'){if(G.cut||this.tune<0||G.reck){Snd.hymn(-1);this.st='walk';this.tune=-1;this.lit=900}else return this.sing()}
-    if(!G.cut&&this.lit<=0&&this.stood&&(this.st==='walk')&&!G.reck&&!G.sup&&!Snd.vo&&!Bark.cur&&!p.dead&&!(LEVEL.temple&&Temple.mute>0)&&Math.abs(this.x-p.x)<200){const L=this.crowd(180);if(L.length>1||L.some(f=>f.boss)&&G.boss&&G.t%90===0)return this.hymn()}
+  waves(){for(const r of this.rings)r.t++;this.rings=this.rings.filter(r=>r.t<(r.last?44:26));for(const n of this.notes){n.t++;n.x+=n.vx;n.y+=n.vy;n.vy-=.01}this.notes=this.notes.filter(n=>n.t<64)},
+  act(){const p=G.hero;this.t++;if(this.cd)this.cd--;this.waves();
+    if(this.st==='sing'){if(G.cut||this.tune<0||G.reck){Snd.hymn(-1);this.st='walk';this.tune=-1}else return this.sing()}
+    if(this.want&&!G.cut&&this.st==='walk'&&this.stood&&!G.reck&&!p.dead){if((Snd.vo||Bark.cur||Bark.q.length)&&this.want++<50)return this.land();Bark.clear();this.want=0;return this.hymn()}
     for(const b of this.fire){b.t++;const f=b.f;if(!f||f.dead||f.ghost){b.gone=1;continue}const dx=f.x-b.x,dy=f.y-f.h*.5-b.y,d=Math.hypot(dx,dy);b.x+=dx/d*4.6;b.y+=dy/d*4.6;if(b.t%2===0)part({c:b.t%4?'#c79bff':'#7a3fd0',r:rnd(1,2.4),x:b.x,y:b.y,vx:rnd(-.4,.4),vy:rnd(-.6,.2),life:18});if(d<30+f.w*.3||b.t>150){b.gone=1;harm(f,20,8);flower(b.x,b.y,.2);Snd.play('splat')}}this.fire=this.fire.filter(b=>!b.gone);
     if(G.cut&&(Show.is('by')||Show.is('rage')||Show.is('point'))){const x=LEVEL.last?p.x-46:p.x+(p.x>G.cam.x+G.view-110?-52:52);if(Math.abs(x-this.x)>3){this.face=sgn(x-this.x);this.x+=clamp((x-this.x)*.12,-2.4,2.4);this.go=8;this.a+=.12}else{this.face=sgn(p.x-this.x);if(this.go)this.go--}this.y=this.floor(this.x,p.y)??p.y;this.st='walk';return}
     if(this.st==='corner'){const a=G.arena,b=G.boss;if(!a||!b||b.hp<=0){this.st='walk';return}const x=a.x0*T+22,d=x-this.x;this.y=a.y*T;if(Math.abs(d)>3){this.x+=clamp(d,-2.6,2.6);this.face=sgn(d);this.go=8;this.a+=.18}else{this.face=-1;if(this.go)this.go--}return} // she told him to
@@ -103,7 +123,7 @@ const Ally={
     if(this.st==='go'){const f=this.mark,d=f?f.x-this.x:0;if(!f||f.dead||f.ghost||Math.abs(f.y-this.base)>40||this.t>70){this.st='walk';return}this.face=sgn(d);const nx=this.x+this.face*4.4,fl=this.floor(nx,this.base);if(fl==null||Math.abs(fl-this.base)>18||solidAt(nx+this.face*8,this.y-12)){this.st='walk';this.cd=50;return}this.x=nx;this.base=fl;this.y+=(fl-this.y)*.4;this.a+=.3;this.go=8;if(Math.abs(d)<f.w/2+24){this.st='cut';this.t=0}return}
     if(this.st==='cut'){this.y+=(this.base-this.y)*.4;if(this.t===9){Snd.play('throw');for(const f of G.foes)if(!f.dead&&!f.ghost&&!f.boss&&(f.x-this.x)*this.face>-16&&(f.x-this.x)*this.face<62&&Math.abs(f.y-this.y)<44)harm(f,16,12,this.face)}if(this.t>30){this.st='walk';this.cd=95}return}
     if(this.st==='cast'){this.land();if(this.t===18&&this.mark){this.fire.push({x:this.x+this.face*14,y:this.y-46,t:0,f:this.mark});Snd.play('orb')}if(this.t>44){this.st='walk';this.cd=230}return}
-    if(!G.cut&&!this.cd&&this.stood){const b=G.boss;if(b&&!b.ghost&&b.hp>0&&b.st!=='asleep'){this.mark=b;this.face=sgn(b.x-this.x);this.st='cast';this.t=0;return}
+    if(!G.cut&&!this.cd&&this.stood&&!this.want&&this.idle<90){const b=G.boss;if(b&&!b.ghost&&b.hp>0&&b.st!=='asleep'){this.mark=b;this.face=sgn(b.x-this.x);this.st='cast';this.t=0;return}
       const fl=this.floor(this.x,this.y),f=fl!=null&&G.foes.find(f=>!f.dead&&!f.ghost&&!f.boss&&!f.fly&&f.st!=='wait'&&Math.abs(f.x-this.x)<150&&Math.abs(f.y-fl)<26);if(f){this.base=fl;this.mark=f;this.st='go';this.t=0;if(Math.random()<.35)(LEVEL.last?Last:LEVEL.house?House:LEVEL.temple?Temple:LEVEL.lag?Lagoon:City).says('near',1300);return}}
     // otherwise he keeps to the path his friend has just walked
     const L=Pass.trail,go=G.t-Pass.moved<8;let n=L.length-10;while(n>0&&n>L.length-70&&Math.hypot(L[n][0]-p.x,L[n][1]-p.y)<44)n--;n=Math.max(0,n);
@@ -116,7 +136,8 @@ const Ally={
   land(){const f=this.floor(this.x,this.y);this.vy=Math.min((this.vy||0)+.34,7);if(f!=null&&this.y+this.vy>=f){this.y=this.y>f+8?this.y+(f-this.y)*.4:f;this.vy=0;this.stood=true}else if(f==null&&this.y>LH*T){this.x=G.hero.x;this.y=G.hero.y}else{this.y+=this.vy;this.stood=false}},
   music(g){g.save();for(const r of this.rings){const m=r.last?44:26,k=r.t/m,R=(r.last?230:150)*(1-(1-k)**2);g.globalAlpha=(1-k)*(r.last?.9:.55);g.strokeStyle=r.last?'#ffcf5a':'#b98cff';g.lineWidth=(r.last?5:2.4)*(1-k)+.4;g.beginPath();g.ellipse(r.x,r.y,R,R*.5,0,0,7);g.stroke()}
     for(const n of this.notes){const k=n.t/64;g.globalAlpha=Math.min(1,2.2*(1-k));const x=n.x+Math.sin(n.t*.14+n.a)*4,y=n.y;for(const[c,w]of[['#1a0b22',1.2],[n.t%64>40?'#a8743a':'#ffd76a',0]]){g.fillStyle=g.strokeStyle=c;g.lineWidth=1.5+w*1.4;g.beginPath();g.ellipse(x,y,3.4+w,2.5+w,-.4,0,7);g.fill();g.beginPath();g.moveTo(x+3,y-1);g.lineTo(x+3,y-12);if(n.k){g.lineTo(x+12,y-14);g.lineTo(x+12,y-3)}else g.quadraticCurveTo(x+5,y-8,x+8.5,y-6);g.stroke();if(n.k){g.beginPath();g.ellipse(x+9,y-2.4,3.4+w,2.5+w,-.4,0,7);g.fill()}}}g.restore()},
-  draw(g){this.music(g);for(const b of this.fire){glow(g,b.x,b.y,30,'rgba(170,90,255,.9)',.7);spr(g,'fx',0,b.x,b.y,{mid:1,s:1.1,rot:b.t*.3})}
+  draw(g){this.music(g);if(this.off)return;if(this.st==='in'||this.st==='out'){const k=this.t*.2;glow(g,this.x-this.face*8,this.y-40,60,'rgba(150,80,240,.7)',.4);return spr(g,'scat',2+Math.floor(k)%4,this.x,this.y+1-Math.abs(Math.sin(k*.8))*3,{flip:this.face<0,a:this.st==='in'?Math.min(1,.3+this.t/8):1})}
+    for(const b of this.fire){glow(g,b.x,b.y,30,'rgba(170,90,255,.9)',.7);spr(g,'fx',0,b.x,b.y,{mid:1,s:1.1,rot:b.t*.3})}
     if(this.st==='chain'&&G.boss){const f=G.boss,x0=this.x+this.face*14,y0=this.y-30,x1=f.x-f.face*62,y1=f.y-84,n=Math.max(4,Math.round(Math.hypot(x1-x0,y1-y0)/20));for(let i=0;i<=n;i++){const k=i/n;spr(g,'town',i&1?16:15,x0+(x1-x0)*k,y0+(y1-y0)*k+Math.sin(k*3.14)*(f.st==='trip'?2:16),{mid:1,s:.82,rot:Math.atan2(y1-y0,x1-x0)+1.57})}}
     const st=this.st,t=this.t,F=this.face>0,y=this.y+1,q=st==='walk'||st==='go'||st==='corner'?this.pose():st==='cut'&&t>21?12:-1;
     if(q>=0)spr(g,'scat2',q,this.x+(st==='cut'?this.face*5:0),y,{flip:F,s:.88});
@@ -149,7 +170,7 @@ function makeBigfoot(x,y){const A=G.arena,f={k:'bigfoot',name:'BIG FOOT, THE SOL
           if(f.hits>=14){land();f.x=X(f.x);G.shake=18;Snd.play('roar');Snd.play('boom');rubble(nx,ny,8);harm(f,150,0,0,true);if(f.st==='hang'){go('hurt');f.open=1.7}return}if(f.t>520){land();hit(96,18);go('rest')}return}
       case'hurt':if(f.t%22===0)gas(f.x+rnd(-50,50),f.y-60,.6);if(f.t>190){f.open=0;go('stand')}return;
       // three hops across the square, and somebody has hold of the chain
-      case'hop':{if(f.t===1){f.n++;turn();Ally.st='chain';Ally.x=clamp(f.x-f.face*190,A.x0*T+20,(A.x1+1)*T-20);Ally.y=floor;Ally.face=sgn(f.x-Ally.x);if(f.n===1)City.says('chain',300)}if(f.t<20*k)return;const u=f.t-Math.round(20*k);if(u===0){f.vy=-7.4;f.vx=clamp((p.x-f.x)/48,-4.4,4.4);Snd.play('jump')}f.vy+=.31;f.x=X(f.x+f.vx);f.y+=f.vy;f.harmless=f.vy<0&&f.y<floor-50?1:0;if(f.y>=floor&&f.vy>0){land();hit(92,17);if(f.n>=3){f.n=0;go('trip');f.open=1.5;Snd.play('stone');Snd.play('roar')}else go('hop')}return}
+      case'hop':{if(f.t===1){f.n++;turn();Ally.off=false;Ally.st='chain';Ally.x=clamp(f.x-f.face*190,A.x0*T+20,(A.x1+1)*T-20);Ally.y=floor;Ally.face=sgn(f.x-Ally.x);if(f.n===1)City.says('chain',300)}if(f.t<20*k)return;const u=f.t-Math.round(20*k);if(u===0){f.vy=-7.4;f.vx=clamp((p.x-f.x)/48,-4.4,4.4);Snd.play('jump')}f.vy+=.31;f.x=X(f.x+f.vx);f.y+=f.vy;f.harmless=f.vy<0&&f.y<floor-50?1:0;if(f.y>=floor&&f.vy>0){land();hit(92,17);if(f.n>=3){f.n=0;go('trip');f.open=1.5;Snd.play('stone');Snd.play('roar')}else go('hop')}return}
       case'trip':if(f.t>150){f.open=0;go('stand')}return;
       case'slip':if(f.t%16===0)gas(f.x+f.face*40,f.y-20,.7);f.x=X(f.x+Math.sin(f.t*.12)*.8);if(f.t>112&&!f.foul||f.t>190)go('stand');return;
     }};

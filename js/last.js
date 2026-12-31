@@ -93,6 +93,7 @@ const Last={
   // ---- every tick
   step(){const p=G.hero,t=G.t;for(const q of this.thanks){q.t++;if(q.t>26)q.x+=q.d*1.5}this.thanks=this.thanks.filter(q=>q.t<150);
     if(p.dead){Snd.mum=0;document.body.classList.remove('hush');p.held=false;Ally.land();Duo.land();return}
+    if(this.fin||this.ride||this.up||this.in){Ally.off=false;if(/^(in|out)$/.test(Ally.st))Ally.st='walk'}
     if(this.fin)return this.ending();if(this.ride)return this.river();if(this.up)return this.fly();if(this.in)return this.inside();
     const w=this.wolf;if(w&&!w.done){w.t++;w.x=Math.min(w.x+3.4,LEVEL.gate*T-66)}
     Pass.herd();Ally.step();Duo.step();this.arches();this.candle();this.stop()},
@@ -141,9 +142,9 @@ const Last={
 
   // ---- Stop. The gold bar will not fill for a man who is pushing. He takes both thumbs off, and it fills by itself
   hush(){this.q=0;this.busy=0;this.stuck=0;G.supHint=1;const f=G.boss;f.harmless=1;UI.talk(V10.stop,()=>{f.harmless=0;f.st='wait4';f.t=0})},
-  stop(){const s=G.save,p=G.hero,f=G.boss;if(!f||f.k!=='whole'||s.part<3)return;p.rage=0;Ally.lit=900;if(G.cut){this.calmed(0);return}
+  stop(){const s=G.save,p=G.hero,f=G.boss;if(!f||f.k!=='whole'||s.part<3)return;p.rage=0;if(G.cut){this.calmed(0);return}
     if(s.part===3){const t=f.age;if(t>150)this.once('scythe',120);if(t>520)this.once('think',120);if(t>1020)this.once('strike',120);if(t>1380)this.once('keeps',120);if(t>200&&!G.keepHint){G.keepHint=1;UI.say('Nothing hurts them. The gold bar will not fill.')}if(t>1750&&f.st==='stand'&&!Bark.cur&&!Bark.q.length&&p.ground){s.part=4;Save.write();G.bolts.length=0;p.hp=Math.min(p.max,p.hp+p.max*.5);this.hush()}return}
-    Ally.cd=60;const h=In.held,e=In.edge,push=In.fire||In.cast||Math.abs(In.x)>.3||Math.abs(In.y)>.3||h.jump||h.dash||e.jump>0||e.dash>0||e.fire>0||e.cast>0||e.reckon>0;
+    Ally.cd=60;const h=In.held,e=In.edge,push=In.fire||In.cast||Math.abs(In.x)>.3||Math.abs(In.y)>.3||h.jump||h.dash||e.jump>0||e.dash>0||e.fire>0||e.cast>0||e.reckon>0||e.ally>0;
     if(push||!p.ground||p.hurt){if(this.q>40){this.tries++;Snd.play('page');UI.caption('');Bark.clear();this.told=-9e3;if(this.tries===1)this.says('down',0);else if(this.tries===2)this.says('kitten',0);else UI.say(In.touch?'Take both thumbs off the screen. Touch nothing until the gold bar is full.':'Let go of every key. Touch nothing until the gold bar is full.')}this.q=0;this.calmed(0);
       if(++this.stuck===600)this.says('down',0);if(this.stuck===1100)this.says('kitten',0);if(this.stuck%900===300&&this.stuck>1100)UI.say(In.touch?'Take both thumbs off the screen. Touch nothing until the gold bar is full.':'Let go of every key. Touch nothing until the gold bar is full.');return}
     const q=++this.q;p.vx=0;if(q<24)return;this.calmed(1);p.rage=clamp((q-150)/480*100,0,100);if(q===30)this.says('lower',0);if(q===170){Snd.buzz(1.1,.05)}if(q===196)this.says('fly',0);if(q===320)this.says('why',0);if(q===430)this.says('funny',0);if(q===530)this.says('sound',0);if(q>430&&q%46===0){Snd.tone(46,34,.7,{type:'sine',v:.35});G.shake=Math.max(G.shake,(q-400)/60)}if(q===620)this.says('no',0);if(q>=630&&!Bark.cur&&!Bark.q.length&&!Snd.vo||q>800)this.part(5)},
@@ -227,7 +228,7 @@ const Last={
   credits(g){const e=this.fin,V=G.view,X=V/2,L=CREDITS,y0=VH*.74-e.t*.42;let y=y0;g.textAlign='center';for(const[k,s]of L){const h={t:44,h:26,n:18,s:20,g:34}[k];y+=h;if(y<-20||y>VH-46||k==='g')continue;const a=clamp((VH-46-y)/40,0,1)*clamp((y+10)/40,0,1);g.globalAlpha=a;g.fillStyle=k==='t'?'#f4ecd8':k==='h'?'#e0b04a':'#e8dcc8';g.font=k==='t'?'700 32px "Grenze Gotisch",serif':k==='h'?'600 12px Grenze,Georgia,serif':k==='s'?'600 17px Grenze,Georgia,serif':'400 14px Grenze,Georgia,serif';g.fillText(s,X,y)}g.globalAlpha=1;
     const C=e.cats,step=34;for(let i=0;i<C.length;i++){const x=V+20+i*step-e.t*1.35;if(x<-20||x>V+20)continue;this.trot(g,C[i],x,VH-16,e.t,1);if(i%2===0||C.length<30){}g.font='600 8.5px Grenze,Georgia,serif';g.fillStyle='rgba(255,233,176,.75)';g.fillText(C[i].n,x,VH-5-(i%2)*0)}
     e.stop=Math.max((C.length*step+V+60)/1.35,(y-y0+VH)/.42)}};
-const CREDITS=[['t','The Turd Slinger'],['s','A game by Jacob Lash and Jonathan M. Miljuš'],['g'],['h','WITH, IN ORDER OF RELIEF'],['n','The Turd Slinger'],['n','Frankula and Dracenstein'],['n','Countess Cloaca'],['n','The Abdominable Snowman'],['n','Wherewolf'],['n','Big Foot'],['n','SCATMAN'],['n','The Creature'],['n','Mummie and Deuce Lee'],['n','The Constipator'],['n','Dookmeister Flatulous'],['n','Gerald'],['g'],['h','CATS DRAWN FROM LIFE'],['n','Sansa, Izzy, Maple, Freddy, King Louis, Abby'],['n','Tom, Jerry and Muffin'],['g'],['h','MUSIC'],['n','Jonathan M. Miljuš'],['n','“Parce Mundo”'],['g'],['s','Every cat in the ledger is home.'],['g'],['t','Mister.']];
+const CREDITS=[['t','The Turd Slinger'],['s','A game by Jacob Lash and Jonathan M. Miljuš'],['g'],['h','WITH, IN ORDER OF RELIEF'],['n','The Slinger'],['n','Frankula and Dracenstein'],['n','Countess Cloaca'],['n','The Abdominable Snowman'],['n','Wherewolf'],['n','Big Foot'],['n','SCATMAN'],['n','The Creature from the Brown Lagoon'],['n','Mummie and Deuce Lee'],['n','The Constipator'],['n','Dookmeister Flatulous'],['n','Gerald'],['g'],['h','CATS DRAWN FROM LIFE'],['n','Sansa, Izzy, Maple, Freddy, King Louis, Abby'],['n','Tom, Jerry and Muffin'],['g'],['h','MUSIC'],['n','Jonathan M. Miljuš'],['n','“Parce Mundo”'],['g'],['s','Every cat in the ledger is home.'],['g'],['t','Mister.']];
 
 // ---- FRANKULA, FILLED. He has eaten everything, and he says excuse me
 function makeFilled(x,y){const A=G.arena,floor=y,f={k:'filled',name:'FRANKULA, FILLED',boss:1,x,y,w:78,h:172,vx:0,vy:0,face:-1,hp:2900,max:2900,dmg:11,soil:0,soilMax:560,foul:0,flash:0,t:0,st:'stand',ground:true,seq:0,phase:1,n:0,open:0},half=()=>f.hp<f.max*.5;

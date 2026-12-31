@@ -18,7 +18,7 @@ RUN=r"""([diff,seed])=>{G.manual=1;let R=seed*7919+13;Math.random=()=>(R=(R*1680
    else if(f){const d=f.x-p.x,A=G.arena,far=f.k==='filled'?150:120;In.held.fire=true;if(Math.abs(d)<far)x=-sgn(d);else if(Math.abs(d)>far+90)x=sgn(d);
      const th=G.bolts.find(b=>b.k==='wave'&&Math.abs(b.x-p.x)<44&&(p.x-b.x)*b.vx>0)||G.bolts.find(b=>b.k==='burp'&&b.y>p.y-34&&Math.abs(b.x-p.x)<48&&(p.x-b.x)*b.vx>0),g=G.bolts.find(b=>(b.k==='grief'&&b.t>8||b.k==='leak')&&Math.abs(b.x-p.x)<20);
      if(th&&p.ground)J();if(g)x=p.x>=g.x?1:-1;if(f.st==='dinner'&&f.t>40&&(p.x-f.x)*f.sd>0&&Math.abs(d)<100&&p.ground)J();if(f.k==='filled'&&f.st==='breath'&&Math.abs(d)<260)x=-sgn(d);
-     if(p.x<(A.x0+3)*T&&x<0||p.x>(A.x1-2)*T&&x>0){x=0;if(Math.abs(d)<96){x=sgn(d);if(p.ground)J();else if(p.vy>0)In.edge.dash=7}}if(!x&&p.face!==sgn(d))x=sgn(d)*.4;if(p.rage>=50)In.edge.reckon=7;In.held.cast=p.bile>60&&G.t%180<24}
+     if(p.x<(A.x0+3)*T&&x<0||p.x>(A.x1-2)*T&&x>0){x=0;if(Math.abs(d)<96){x=sgn(d);if(p.ground)J();else if(p.vy>0)In.edge.dash=7}}if(!x&&p.face!==sgn(d))x=sgn(d)*.4;if(p.rage>=50)In.edge.reckon=7;if(Ally.ch>=100)In.edge.ally=7;In.held.cast=p.bile>60&&G.t%180<24}
    else{x=1;In.held.fire=G.t%60<34;if(p.x>42.6*T&&p.x<44.4*T&&p.ground)J();if(p.x>43*T&&p.x<49*T&&!p.ground&&!p.air&&p.vy>.6)J();if(p.wall&&p.ground)J();
      if(Last.fall)LEVEL.arch.forEach((a,i)=>{const n=Last.fallen(i),X=a*T+8,d=X-p.x;if(n>=0&&n<57){if(Math.abs(d)<50)x=n>30&&d>0||n<=30&&d>24?-1:1;else if(d>0&&d<84)x=0}});
      const c=Last.cand;if(c&&!c.end)x=c.x-p.x>34?1:c.x-p.x<6?-1:0;if(p.x>103*T&&p.x<111*T)x=p.ground&&p.y>41*T?(Math.round(p.y/T/3)%2?1:-1):p.y>41*T?0:x}
@@ -26,7 +26,7 @@ RUN=r"""([diff,seed])=>{G.manual=1;let R=seed*7919+13;Math.random=()=>(R=(R*1680
   tick();if(G.mode!=='play')break;if(p.hp<hp&&!p.dead)note(out.hits,w,Math.round(hp-p.hp));hp=G.hero.hp;
   if(t%3===0){log=[];try{draw()}catch(e){note(out.bad,'drawing failed '+e.message+' '+w)}
    if(G.hero&&!G.cut&&!p.dead&&!p.gone&&!(p.inv&&p.hurt)&&!Last.fin&&!log.some(l=>/hero|stride|gaps/.test(l[0])&&Math.abs(l[1]-p.x)<18&&Math.abs(l[2]-p.y)<14&&l[3]>.3))note(out.bad,'the hero not drawn, '+w);
-   for(const f of G.foes)if(f.boss&&!f.ghost&&!log.some(l=>(l[0]===f.k||l[0]==='drac2')&&Math.abs(l[1]-f.x)<16&&l[3]>.3))note(out.bad,f.k+' not drawn '+f.st);if(!Last.in&&!Last.fin&&!p.dead&&!log.some(l=>/^scat/.test(l[0])))note(out.bad,'SCATMAN not drawn '+w);if(!Last.in&&!Last.fin&&!p.dead&&!log.some(l=>/^(duo|deuce)$/.test(l[0])))note(out.bad,'Deuce Lee not drawn '+w)}
+   for(const f of G.foes)if(f.boss&&!f.ghost&&!log.some(l=>(l[0]===f.k||l[0]==='drac2')&&Math.abs(l[1]-f.x)<16&&l[3]>.3))note(out.bad,f.k+' not drawn '+f.st);if(!Last.in&&!Last.fin&&!p.dead&&!Ally.off&&!log.some(l=>/^scat/.test(l[0])))note(out.bad,'SCATMAN not drawn '+w);if(!Last.in&&!Last.fin&&!p.dead&&!log.some(l=>/^(duo|deuce)$/.test(l[0])))note(out.bad,'Deuce Lee not drawn '+w)}
   // stuck
   const k=w+Math.round(G.hero.x/40)+G.save.part;if(k===lp)still++;else{still=0;lp=k}if(still>60*75){note(out.bad,'STUCK '+w+' at '+Math.round(G.hero.x/T)+','+Math.round(G.hero.y/T));break}}
  spr=real;for(const k in out.time)out.time[k]=Math.round(out.time[k]/60);out.mode=G.mode;out.done=G.save.done;out.cp=G.save.cp;out.part=G.save.part;out.t=Math.round(t/60);return out}"""

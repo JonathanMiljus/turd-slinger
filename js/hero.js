@@ -63,19 +63,19 @@ function sling(ix,iy,s){const p=G.hero;
   let best=9,ba=null;for(const f of G.foes){if(f.dead||f.ghost)continue;const ex=f.x-ox,ey=f.y-f.h*.55-oy,d=Math.hypot(ex,ey);if(d>265)continue;const a=Math.abs(Math.atan2(dx*ey-dy*ex,dx*ex+dy*ey)),c=a+d/900;if(a<.42&&c<best&&sees(ox,oy,ox+ex,oy+ey)){best=c;ba=[ex/d,ey/d]}}
   if(ba&&s.id!=='weight'){dx=ba[0];dy=ba[1]}
   const lv=form(s.id),had=G.shots.length;
-  if(s.id==='sling'){const a0=Math.atan2(dy,dx);for(const o of[[0],[-.075,.075],[0,-.13,.13]][lv]){const a=a0+o;G.shots.push({k:'sling',lv,x:ox,y:oy,vx:Math.cos(a)*7.2+p.vx*.25,vy:Math.sin(a)*7.2,g:lv>1?.01:.035,r:6+lv*2,dmg:lv?3:4,soil:lv?7:9,life:70,s:1+lv*.12,pierce:lv>1?1:0,home:lv>1})}Snd.play('sling');G.puff=(G.puff||0)+1;Snd.fart('s',G.puff%3?.34:.6)}
+  if(s.id==='sling'){const a0=Math.atan2(dy,dx);for(const o of[[0],[-.075,.075],[0,-.13,.13]][lv]){const a=a0+o;G.shots.push({k:'sling',lv,x:ox,y:oy,vx:Math.cos(a)*7.2+p.vx*.25,vy:Math.sin(a)*7.2,g:lv>1?.01:.035,r:6+lv*2,dmg:lv?3:4,soil:lv?7:9,life:70,s:1+lv*.22,pierce:lv>1?1:0,home:lv>1})}Snd.play('sling');G.puff=(G.puff||0)+1;Snd.fart('s',G.puff%3?.34:.6)}
   if(s.id==='spatter'){for(let i=-2-lv;i<=2+lv;i++){const a=Math.atan2(dy,dx)+i*(.15-lv*.012),v=rnd(5,6.6+lv*.5);G.shots.push({k:'spatter',lv,x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.6,g:.17,r:5,dmg:4,soil:15,life:46,s:.65})}Snd.play('spatter');Snd.fart('w',.72);p.vx-=p.face*.8}
   if(s.id==='weight'){G.shots.push({k:'weight',lv,x:ox,y:oy,vx:dx*4.6+p.vx*.3,vy:dy*5.4-(dy<0?1.5:1.7),g:.15,r:11,dmg:30,soil:36,life:130});Snd.play('weight');Snd.fart('h',.9);p.vx-=p.face*1.6;G.shake=Math.max(G.shake,3)}
   if(p.big&&s.cost){p.big=0;for(const b of G.shots.slice(had)){b.dmg*=3;b.soil*=2;b.r*=1.7;b.s=(b.s||1)*1.8;b.vx*=1.15}G.shake=Math.max(G.shake,12);Snd.play('boom');Snd.fart('h',1,.6);float(p.x,p.y-60,'THREE HUNDRED YEARS','#ffe08a')}
-  part({sheet:'fx',i:7,x:ox,y:oy,life:12,s:s.id==='weight'?1.1:.62,mid:1,fade:1,add:1,vr:.12});part({sheet:'fx',i:4,x:ox+dx*8,y:oy+dy*8,life:7,s:1.05,rot:rnd(0,6),mid:1});
-  for(let i=0;i<(s.id==='sling'?6:16);i++)part({c:i%2?DUNG[i%4]:BILE[i%3],r:rnd(1,2.8),x:ox,y:oy,vx:dx*rnd(1,6)+rnd(-1.3,1.3),vy:dy*rnd(1,6)+rnd(-1.8,.8),g:.2,life:rnd(14,32),[i%2?'chunk':'drop']:1});if(s.id!=='sling')gas(ox,oy,.8);
+  part({sheet:'fx',i:7,x:ox,y:oy,life:12,s:s.id==='weight'?1.1:.4,mid:1,fade:1,add:1,vr:.12});part({sheet:'fx',i:4,x:ox+dx*8,y:oy+dy*8,life:7,s:s.id==='sling'?.6:1.05,rot:rnd(0,6),mid:1});
+  for(let i=0;i<(s.id==='sling'?3:16);i++)part({c:i%2?DUNG[i%4]:BILE[i%3],r:rnd(1,2.8),x:ox,y:oy,vx:dx*rnd(1,6)+rnd(-1.3,1.3),vy:dy*rnd(1,6)+rnd(-1.8,.8),g:.2,life:rnd(14,32),[i%2?'chunk':'drop']:1});if(s.id!=='sling')gas(ox,oy,.8);
 }
-function shotStep(){const S=G.shots;G.shots=[];let n=0;for(const b of S){if(!b.h){b.h=[];b.i=[0,2,1,3][G.lump=(G.lump||0)+1&3];stud(b)}b.h.unshift([b.x,b.y]);if(b.h.length>(b.k==='weight'?14:b.k==='spatter'?6:9))b.h.pop();
-    if(b.life%2===0)part({c:b.life%4?BILE[b.life%3]:DUNG[b.life%4],r:rnd(1,b.k==='weight'?3.6:2.2),x:b.x-b.vx*rnd(0,3),y:b.y-b.vy*rnd(0,3)+3,vx:b.vx*.15+rnd(-.5,.5),vy:rnd(0,1.2),g:.2,life:rnd(16,34),[b.life%4?'drop':'chunk']:1});
+function shotStep(){const S=G.shots;G.shots=[];let n=0;for(const b of S){if(!b.h){b.h=[];b.i=[0,2,1,3][G.lump=(G.lump||0)+1&3];stud(b)}b.h.unshift([b.x,b.y]);if(b.h.length>(b.k==='weight'?14:b.k==='spatter'?5:5+b.lv))b.h.pop();
+    if(b.life%(b.k==='sling'?4:2)===0)part({c:b.life%4?BILE[b.life%3]:DUNG[b.life%4],r:rnd(1,b.k==='weight'?3.6:1.7),x:b.x-b.vx*rnd(0,3),y:b.y-b.vy*rnd(0,3)+3,vx:b.vx*.15+rnd(-.5,.5),vy:rnd(0,1.2),g:.2,life:rnd(16,34),[b.life%4?'drop':'chunk']:1});
     if(b.home){let t=null,bd=130;for(const f of G.foes){if(f.dead||f.ghost||f===b.hit)continue;const d=Math.hypot(f.x-b.x,f.y-f.h*.5-b.y);if(d<bd){bd=d;t=f}}if(t){const a=Math.atan2(t.y-t.h*.5-b.y,t.x-b.x);b.vx+=(Math.cos(a)*7.2-b.vx)*.11;b.vy+=(Math.sin(a)*7.2-b.vy)*.11}}
     b.life--;b.vy+=b.g;b.x+=b.vx;b.y+=b.vy;let end=b.life<=0;
     if(solidAt(b.x,b.y)){end=true;landed(b)}
-    if(!end)for(const f of G.foes){if(f.dead||f.ghost||f===b.hit)continue;if(Math.abs(b.x-f.x)<f.w/2+b.r&&b.y>f.y-f.h-b.r&&b.y<f.y+b.r){if(b.k==='weight')landed(b);else{harm(f,b.dmg,b.soil,b.vx);if(b.k!=='chunk')gain(b.k,b.dmg);splat(b.x,b.y,4,false,4);if(b.k==='spatter'&&b.lv>1)bloom(b)}if(b.pierce){b.pierce--;b.hit=f}else end=true;break}}
+    if(!end)for(const f of G.foes){if(f.dead||f.ghost||f===b.hit)continue;if(Math.abs(b.x-f.x)<f.w/2+b.r&&b.y>f.y-f.h-b.r&&b.y<f.y+b.r){if(b.k==='weight')landed(b);else{harm(f,b.dmg,b.soil,b.vx);if(b.k!=='chunk')gain(b.k,b.dmg);splat(b.x,b.y,b.k==='sling'?2:4,false,b.k==='sling'?3:4);if(b.k==='spatter'&&b.lv>1)bloom(b)}if(b.pierce){b.pierce--;b.hit=f}else end=true;break}}
     if(!end)for(const u of G.items)if(u.k==='urn'&&!u.gone&&Math.abs(b.x-u.x)<14&&b.y>u.y-26&&b.y<u.y+4){breakUrn(u);end=b.k!=='weight';break}
     if(!end)S[n++]=b;else shed(b)}S.length=n;G.shots=S.concat(G.shots)}
 function landed(b){if(b.k==='weight'){splat(b.x,b.y,18,true,6);splat(b.x,b.y-8,8,true);surface(b,2.3);for(let i=0;i<4;i++)stain(b.x+rnd(-34,34),b.y+rnd(-22,2),false,rnd(.7,1.2));blast(b.x,b.y,46);Snd.play('boom');G.shake=Math.max(G.shake,8);for(let i=0;i<5;i++)gas(b.x+rnd(-20,20),b.y+rnd(-14,8),.7);
@@ -83,7 +83,7 @@ function landed(b){if(b.k==='weight'){splat(b.x,b.y,18,true,6);splat(b.x,b.y-8,8
     for(let i=0;i<b.lv*3;i++)G.shots.push({k:'chunk',lv:0,x:b.x-b.vx*2,y:b.y-b.vy*2-6,vx:rnd(-3.6,3.6),vy:rnd(-6,-3.4),g:.2,r:6,dmg:6,soil:10,life:90});
     LEVEL.walls.forEach((w,i)=>{if(!(G.save.walls>>i&1)&&b.x>w.x*T-14&&b.x<(w.x+w.w)*T+14&&b.y>w.y*T-14&&b.y<(w.y+w.h)*T+14)breakWall(i)});
     for(const u of G.items)if(u.k==='urn'&&!u.gone&&Math.hypot(u.x-b.x,u.y-b.y)<50)breakUrn(u);return}
-  splat(b.x-b.vx*.5,b.y-b.vy*.5,3);surface(b,b.k==='spatter'?1:1.35);Snd.play('splat');
+  splat(b.x-b.vx*.5,b.y-b.vy*.5,b.k==='sling'?2:3);surface(b,b.k==='spatter'?.9:.8+(b.lv||0)*.2);Snd.play('splat');
   if(b.k==='spatter'&&b.lv>1)bloom(b);
   if(b.k==='spatter'&&b.vy>0&&G.puddles.length<14){const j=Math.floor(b.y/T);if(!solidAt(b.x,j*T-3))G.puddles.push({x:b.x,y:j*T,t:260})}}
 // stains stick to whichever face of the stone was hit

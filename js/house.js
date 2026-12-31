@@ -51,7 +51,7 @@ const House={
     if(G.near===1&&!s.mid&&p.ground){p.vx=0;UI.talk(V9.mid,()=>{s.mid=1;Save.write()});return true}
     if(G.near===2&&!s.last&&p.ground){p.vx=0;UI.talk(V9.last,()=>{s.last=1;Save.write();UI.say('His master’s medallion. The gold bar fills a third faster.')});return true}
     tell('wait',LEVEL.wait,60,'The guests have been waiting for three hundred years. Nobody has told them what for.');tell('shelf',LEVEL.shelf,80,'Every jar on these shelves is something somebody kept to himself.');tell('bed',LEVEL.cart,110,'A very large bed, made up neatly. It is still warm.')},
-  says(k,gap=700,from=V9.play,all){if(G.cut||Bark.cur||Bark.q.length||G.t-this.told<gap)return false;this.told=G.t;const L=from[k],pick=all?L:[L.length>1?Bark.bag('hou'+k,L):L[0]];Bark.say(pick.map(l=>[l[0],l[1],SAYS[l[0]+'|'+l[1]]]));return true},
+  says(k,gap=700,from=V9.play,all){if(G.cut||Bark.cur||Bark.q.length||G.t-this.told<gap)return false;const L=from[k],pick=all?L:[L.length>1?Bark.bag('hou'+k,L):L[0]];if(!Ally.may(k,pick[0]))return false;this.told=G.t;Bark.say(pick.map(l=>[l[0],l[1],SAYS[l[0]+'|'+l[1]]]));return true},
 
   // ---- everything in here takes what it is given, until it cannot. Returns how much landed in the box
   fed(x0,x1,y0,y1){let n=0;for(const b of G.shots)if(!b.dead&&b.x>x0&&b.x<x1&&b.y>y0&&b.y<y1){n+=b.k==='weight'?6:1;b.dead=1;splat(b.x,b.y,4)}if(n)G.shots=G.shots.filter(b=>!b.dead);const u=G.sup,cy=(y0+y1)/2;

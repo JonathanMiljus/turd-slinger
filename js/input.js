@@ -12,9 +12,9 @@ const In={x:0,y:0,fire:false,held:{},edge:{},touch:matchMedia('(pointer:coarse)'
   pad(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);if(!p){this.gp=null;this.gpFire=this.gpCast=false;return}
     const b=i=>p.buttons[i]&&p.buttons[i].pressed,d=v=>Math.abs(v)>.35?v:0;
     this.gp={x:d(p.axes[0])||((b(15)?1:0)-(b(14)?1:0)),y:d(p.axes[1])||((b(13)?1:0)-(b(12)?1:0))};this.gpFire=b(2);this.gpCast=b(6)||b(7);
-    this.pv=this.pv||{};for(const[i,k]of[[0,'jump'],[1,'dash'],[5,'dash'],[3,'reckon'],[4,'spell'],[9,'pause']]){if(b(i)&&!this.pv[i])this.press(k);if(!b(i)&&this.pv[i])this.release(k);this.pv[i]=b(i)}},
+    this.pv=this.pv||{};for(const[i,k]of[[0,'jump'],[1,'dash'],[5,'dash'],[3,'reckon'],[4,'spell'],[8,'ally'],[9,'pause']]){if(b(i)&&!this.pv[i])this.press(k);if(!b(i)&&this.pv[i])this.release(k);this.pv[i]=b(i)}},
 };
-{const K={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyJ:'fire',KeyX:'fire',KeyU:'cast',KeyV:'cast',KeyK:'jump',Space:'jump',KeyZ:'jump',KeyL:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyC:'dash',KeyQ:'spell',KeyE:'spell',KeyF:'reckon',KeyR:'reckon',Escape:'pause',KeyP:'pause',Enter:'ok'};
+{const K={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyJ:'fire',KeyX:'fire',KeyU:'cast',KeyV:'cast',KeyK:'jump',Space:'jump',KeyZ:'jump',KeyL:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyC:'dash',KeyQ:'spell',KeyE:'spell',KeyF:'reckon',KeyR:'reckon',KeyG:'ally',Escape:'pause',KeyP:'pause',Enter:'ok'};
  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=K[e.code];if(!k)return;if(e.target.tagName!=='BUTTON'||k!=='ok'&&e.code!=='Space')e.preventDefault();if(!e.repeat){In.press(k);UI.key(k)}});
  addEventListener('keyup',e=>{const k=K[e.code];if(k)In.release(k)});addEventListener('blur',()=>In.clear());}
 In.bindTouch=function(){

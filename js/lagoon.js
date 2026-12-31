@@ -41,7 +41,7 @@ const Lagoon={
   boss(A){Story.enter(A);const f=makeCreature((A.x1-6)*T,A.y*T);f.harmless=1;G.foes=G.foes.filter(q=>!(q.x>A.x0*T-40&&q.x<A.x1*T+40));G.foes.push(f);UI.talk(V7.meet,()=>{f.harmless=0;G.boss=f;UI.boss(f);Snd.music(tune('boss'))})},
   down(){const s=G.save;s.ruined++;G.bolts.length=0;this.waves=[];this.want=0;this.hold=0;UI.boss(null);Snd.music(tune('stage'));Bark.clear();G.hero.inv=9999;for(const f of G.foes)if(!f.boss&&!f.dead)killFoe(f);
     after(150,()=>{UI.talk(V7.end,()=>{s.done=1;Save.write();Snd.play('bell');G.hero.kneel=9999;after(90,()=>{G.curtain=1;Snd.music('omen');UI.card('Elsewhere','');after(110,()=>UI.talk(V7.brothers,()=>{Snd.music('victory');UI.results()}))})})})},
-  says(k,gap=700,from=V7.play){if(G.cut||Bark.cur||Bark.q.length||G.t-this.told<gap)return;this.told=G.t;const L=from[k],l=L.length>1?Bark.bag('lag'+k,L):L[0];Bark.say([[l[0],l[1],SAYS[l[0]+'|'+l[1]]]])},
+  says(k,gap=700,from=V7.play){if(G.cut||Bark.cur||Bark.q.length||G.t-this.told<gap)return;const L=from[k],l=L.length>1?Bark.bag('lag'+k,L):L[0];if(!Ally.may(k,l))return;this.told=G.t;Bark.say([[l[0],l[1],SAYS[l[0]+'|'+l[1]]]])},
 
   // ---- every tick
   step(){const p=G.hero;this.level();if(p.dead){this.dry();Ally.land();return}Pass.herd();Pass.mother();Pass.loud();Pass.mutter();Pass.kitten();Ally.step();this.swim();this.ferry();this.afloat();this.surge();this.drown();City.tail.call(this);if(Show.is('clear'))this.clear=Math.min(1,this.clear+.012)},

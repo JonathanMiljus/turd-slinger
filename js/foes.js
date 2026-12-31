@@ -24,7 +24,7 @@ function harm(f,d,soil=0,vx=0,quiet){if(f.dead||f.ghost)return;d/=Diff().hp;if(L
   if(!f.foul){f.soil+=soil;if(f.soil>=f.soilMax){f.soil=f.soilMax;f.foul=f.boss?130:260;Snd.play('full');float(f.x,f.y-f.h-10,'BEFOULED','#c8ff5a');if(f.boss){freeze(9);orbs(f.x,f.y-f.h/2,BOSS_ORBS)}f.onFoul&&f.onFoul()}}
   if(f.hp<=0){f.hp=0;if(f.boss){freeze(16);Ledger.kill(f.k);undone(f)}else f.over=d*m>=20;f.onDeath?f.onDeath():killFoe(f)}}
 // The body gets a moment to know it, then burst() in js/gore.js takes it apart its own way.
-function killFoe(f){freeze(f.k==='gargoyle'?5:3);Ledger.kill(f.k);if(LEVEL.id>1)Descent.ruin(f);f.dead=1;f.t=0;f.vy=0;f.vx=sgn(f.x-G.hero.x)*(f.over?1.4:.6);Snd.play('kill');if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
+function killFoe(f){freeze(f.k==='gargoyle'?5:3);Ledger.kill(f.k);if(LEVEL.id>1)Descent.ruin(f);if(LEVEL.id>5)Ally.charge(3);f.dead=1;f.t=0;f.vy=0;f.vx=sgn(f.x-G.hero.x)*(f.over?1.4:.6);Snd.play('kill');if(Math.random()<.3)G.items.push({k:'heart',x:f.x,y:f.y-14,vy:-2,t:0})}
 function foeStep(){const p=G.hero;
   for(const f of G.foes){f.t++;if(f.flash)f.flash--;
     if(f.dead){f.vx*=.92;f.vy+=.3;if(!f.thru||f.boss)moveBody(f);if(!f.boss&&f.dead===(POP[f.k]||1))burst(f);f.dead++;continue}
