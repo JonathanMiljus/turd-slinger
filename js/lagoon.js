@@ -128,8 +128,8 @@ function makeCreature(x,y){const A=G.arena,floor=y,f={k:'creature',name:'THE CRE
       case'worms':if(a===24||a===38||a===52&&f.phase>2)if(G.foes.filter(o=>o.k==='worm'&&!o.dead).length<4){const o=makeFoe(['worm',0,0]);o.x=f.x+f.face*24;o.y=f.y-46;o.st='lunge';o.t=0;o.vx=f.face*rnd(1.4,2.8);o.vy=-rnd(3,4.4);G.foes.push(o);Snd.play('splat');splat(o.x,o.y,5,false,6)}if(a>84)go('stand');return;
       // Septic Undertow: he goes down, and then something comes up where you are
       case'dive':{const w=Math.round(88*k);if(a===2)line('dive');if(a<28){f.harmless=1;if(a%5===0)splash(f.x+rnd(-30,30),floor-3,5,1);return}if(a===28){f.ghost=1;f.hx=f.x;return}const u=a-28;if(u<w)f.hx+=clamp(p.x-f.hx,-2.35,2.35);if(u%6===0)part({c:'rgba(226,212,150,.7)',r:rnd(1.2,3),x:f.hx+rnd(-18,18),y:floor-2,vy:-rnd(.5,1.2),life:20});
-          if(u===w)Snd.tone(90,50,.5,{type:'sine',v:.3});if(u===w+20){f.x=X(f.hx);f.ghost=0;f.harmless=1;Snd.clip('rises.mp3',.75);splash(f.hx,floor-3,22,1.8);if(Math.abs(p.x-f.hx)<25&&p.y>floor-28&&!p.dead&&!(p.dash)&&!G.cut){L.hold=120;L.hx=f.hx;p.dash=0;go('grip');if(!G.gripHint){G.gripHint=1;UI.say(In.touch?'It has him. Tap anything, fast.':'It has him. Press anything, fast.')}}else{f.open=1.25;go('up')}}return}
-      case'grip':f.x=X(L.hx-f.face*70);if(!L.hold){f.harmless=0;go('up')}return;
+          if(u===w)Snd.tone(90,50,.5,{type:'sine',v:.3});if(u===w+20){f.x=X(f.hx);f.ghost=0;f.harmless=1;Snd.clip('rises.mp3',.75);splash(f.hx,floor-3,22,1.8);if(Math.abs(p.x-f.hx)<25&&p.y>floor-28&&!p.dead&&!(p.dash)&&!G.cut){L.hold=120;L.hx=f.hx;p.dash=0;go('grip');f.x=X(L.hx-f.face*70);if(!G.gripHint){G.gripHint=1;UI.say(In.touch?'It has him. Tap anything, fast.':'It has him. Press anything, fast.')}}else{f.open=1.25;go('up')}}return}
+      case'grip':f.x=X(L.hx-f.face*70);if(!L.hold){f.harmless=0;go('up');f.t=14}return; // he is already out of the water: 14 skips the climb
       case'up':f.harmless=a<20?1:0;if(a>58*k){f.open=0;go('stand')}return;
       // Baptism of Filth: the square fills up, and he is at home in it
       case'flood':if(a===4){Snd.clip('rises.mp3',.7);line('flood')}if(a===30){L.want=1;Snd.clip('surge.mp3',.7,.8);L.says('rise',200);Snd.tone(60,40,1.6,{type:'sine',v:.3});for(const m of[.2,.5,.8]){const x=(A.x0+(A.x1-A.x0+1)*m)*T;G.movers.push({raft:1,x,x0:x,y:floor,w:62,rx:0,p:1,dx:0})}}if(a>74){f.n=0;f.h=52;go('swim')}return;
@@ -144,10 +144,12 @@ function makeCreature(x,y){const A=G.arena,floor=y,f={k:'creature',name:'THE CRE
       case'sick':if(a%18===0)gas(f.x+f.face*20,f.y-70,.7);if(a>112&&!f.foul||a>190)go('stand');return;
     }};
   f.draw=g=>{const a=f.t,k=q(),S=1.12;if(f.st==='dive'&&a>=28){const u=a-28;g.save();g.globalAlpha=.5+Math.min(.4,u*.006);g.fillStyle='#1c1206';g.beginPath();g.ellipse(f.hx,floor+1,25+Math.sin(G.t*.2)*2,6,0,0,7);g.fill();g.strokeStyle=u>88*k?'#ff5a3c':'#d8c070';g.lineWidth=1.5;for(let i=0;i<2;i++){g.beginPath();g.ellipse(f.hx,floor+1,(25-i*9),6-i*2,0,G.t*.15+i,G.t*.15+i+4.4);g.stroke()}g.restore()}
-    if(f.ghost&&f.st!=='beaten')return;const sh=f.phase>2&&!(f.st==='crack'&&a<36)?'overflow':'creature',w=36*k;let i={stand:0,walk:1+(a>>3)%3,spit:a<42*k?7:8,rest:0,swing:a<w?10:11,throw:a<34*k?10:9,worms:13,dive:6,grip:9,up:a<18?12:0,flood:4,swim:15,aim:15,dash:15,drain:15,back:a<34?4:12,kneel:16,crack:a<36?13:4,sick:14,beaten:a<90?16:17}[f.st];
+    if(f.ghost&&f.st!=='beaten'){f.ly=null;return}const sh=f.phase>2&&!(f.st==='crack'&&a<36)?'overflow':'creature',w=36*k;let i={stand:0,walk:1+(a>>3)%3,spit:a<42*k?7:8,rest:0,swing:a<w?10:11,throw:a<34*k?10:9,worms:13,dive:6,grip:9,up:a<18?12:0,flood:4,swim:15,aim:15,dash:15,drain:15,back:a<34?4:12,kneel:16,crack:a<36?13:4,sick:14,beaten:a<90?16:17}[f.st];
     const tell=f.st==='swing'&&a<w||f.st==='spit'&&a<42*k||f.st==='aim'||f.st==='throw'&&a<34*k,wet=/swim|aim|dash|drain/.test(f.st),o={flip:f.face>0,s:S,flash:f.flash>1?'rgba(255,255,255,.5)':tell&&G.t%8<4?'rgba(255,60,60,.3)':null,soil:f.st==='beaten'?0:f.soil/f.soilMax,sy:1+Math.sin(G.t*.05)*.008};
-    let x=f.x+(tell?Math.sin(G.t*1.7)*1.3:0),y=f.y+2;if(wet)y=f.st==='drain'?f.y+4:L.sq.y+18+Math.sin(G.t*.08)*2;const sink=f.st==='dive'?a*4.2:f.st==='up'&&a<14?(14-a)*7:0;
-    if(sink){g.save();g.beginPath();g.rect(f.x-140,floor-260,280,260);g.clip()}spr(g,sh,i,x,y+sink,o);if(sink)g.restore();
+    let x=f.x+(tell?Math.sin(G.t*1.7)*1.3:0),y=f.y+2;if(wet)y=f.st==='drain'?f.y+4:L.sq.y+18+Math.sin(G.t*.08)*2;y+=f.st==='dive'?a*4.2:f.st==='up'&&a<14?(14-a)*7:f.st==='grip'&&a<9?(9-a)*11:0;
+    // he never snaps to a new height: whatever he was doing, he gets there in a few frames
+    if(f.ly!=null&&f.ls!==f.st&&Math.abs(y-f.ly)>7){f.lo=f.ly-y;f.lt=0}f.ls=f.st;if(f.lo){const u=++f.lt/14; /* pictures, not ticks: a hit that stops the clock does not stop him */if(u<1)y+=f.lo*(1-u)*(1-u);else f.lo=0}f.ly=y;const sink=y>floor+3;
+    if(sink){g.save();g.beginPath();g.rect(f.x-140,floor-260,280,260);g.clip()}spr(g,sh,i,x,y,o);if(sink)g.restore();
     if(f.st==='kneel')glow(g,f.x+f.face*22,f.y-66,36,'rgba(255,210,90,.9)',.5+Math.sin(G.t*.2)*.2);
     if(f.st==='spit'&&f.reach){const[mx,my]=mouth(),ex=f.x+f.face*f.reach,P=[];for(let j=0;j<=12;j++){const t=j/12;P.push([mx+(ex-mx)*t+Math.sin(G.t*.8+j)*1.4,my-24*Math.sin(t*2.2)*(f.reach/300)+(floor-my)*t*t])}rope(g,P,17,1);glow(g,ex,floor-6,30,'rgba(190,255,90,.6)',.4)}};
   return f}
